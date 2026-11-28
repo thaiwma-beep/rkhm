@@ -134,17 +134,18 @@ function searchBar(statuses){return `<div class="toolbar"><input placeholder="�
 
 const NAV=[
  {k:'dashboard',t:'แดชบอร์ด',i:'📊',g:'หลัก'},
- {k:'orders',t:'ออเดอร์ / ขาย',i:'🧾',g:'ขาย'},
- {k:'customers',t:'ลูกค้า',i:'👥',g:'ขาย'},
- {k:'products',t:'สินค้า',i:'🥫',g:'สินค้า'},
- {k:'stock',t:'สต็อกวัตถุดิบ',i:'📦',g:'สินค้า'},
- {k:'production',t:'ผลิต',i:'🏭',g:'ผลิต'},
- {k:'suppliers',t:'ซัพพลายเออร์',i:'🚚',g:'ซื้อ'},
+ {k:'documents',t:'เอกสาร',i:'📄',g:'หลัก'},
+ {k:'orders',t:'ออร์เดอร์',i:'🧾',g:'ขาย'},
+ {k:'customers',t:'ทะเบียนลูกค้า',i:'👥',g:'ขาย'},
+ {k:'products',t:'ทะเบียนสินค้า',i:'🥫',g:'ขาย'},
+ {k:'production',t:'ทะเบียนผลิต',i:'🏭',g:'ผลิต'},
+ {k:'stock',t:'สต็อกวัตถุดิบ',i:'📦',g:'ผลิต'},
+ {k:'suppliers',t:'ซัพพลายเออร์',i:'🚚',g:'ผลิต'},
  {k:'accounting',t:'บัญชี / ล็อคยอดเดือน',i:'🧮',g:'บัญชี'},
  {k:'users',t:'ผู้ใช้ / บทบาท',i:'👤',g:'ตั้งค่า'},
  {k:'settings',t:'ตั้งค่าเชื่อม Sheet',i:'⚙️',g:'ตั้งค่า'},
 ];
-var PERMS={owner:['dashboard','orders','customers','products','stock','production','suppliers','accounting','users','settings'],admin:['dashboard','orders','customers','products','stock','production','suppliers','accounting','settings'],staff:['dashboard','orders','production','stock','products'],accounting:['dashboard','orders','customers','accounting']};
+var PERMS={owner:['dashboard','documents','orders','customers','products','stock','production','suppliers','accounting','users','settings'],admin:['dashboard','documents','orders','customers','products','stock','production','suppliers','accounting','settings'],staff:['dashboard','orders','production','stock','products'],accounting:['dashboard','documents','orders','customers','accounting']};
 function allowedPages(){return PERMS[ROLE]||PERMS['owner'];}
 function userList(){var live=[];try{live=dataFor('Users');}catch(e){}if(live&&live.length)return live;return DEMO.Users;}
 function refreshLoginUsers(){var sel=document.getElementById('loginName');if(!sel)return;var users=userList();var cur=sel.value;sel.innerHTML=users.map(function(u){return '<option value="'+(u.name||'')+'">'+(u.name||'')+' ('+(u.role||'')+')</option>';}).join('');if(cur)sel.value=cur;}
@@ -159,8 +160,56 @@ function toggleMobileMenu(forceClose){
 function renderNav(){let g='';var allow=allowedPages();document.getElementById('nav').innerHTML=`<button class="logoutNav" onclick="doLogout()">🚪 ออกจากระบบ</button><button class="closeNav" onclick="toggleMobileMenu(true)">✕ ปิดเมนู</button>`+NAV.filter(function(n){return allow.indexOf(n.k)>=0;}).map(function(n){let h='';if(n.g!==g){g=n.g;h=`<h4>${g.toUpperCase()}</h4>`;}return h+`<button class="${CURRENT===n.k?'active':''}" onclick="go('${n.k}')">${n.i} ${n.t}</button>`;}).join('');renderMobileNav();}
 function renderMobileNav(){var el=document.getElementById('mobileNav');if(!el)return;var allow=allowedPages();el.innerHTML=NAV.filter(function(n){return allow.indexOf(n.k)>=0;}).map(function(n){return `<button class="${CURRENT===n.k?'active':''}" onclick="go('${n.k}')">${n.i} ${n.t}</button>`;}).join('')+`<button style="background:#a00!important" onclick="doLogout()">🚪 ออก</button>`;}
 function go(k){if(allowedPages().indexOf(k)<0){toast('บทบาทนี้ไม่มีสิทธิ์เข้าเมนูนี้');return;}CURRENT=k;var nv=document.getElementById('nav');if(nv)nv.classList.remove('open');var bd=document.getElementById('navBackdrop');if(bd)bd.style.display='none';document.body.style.overflow='';var hb=document.querySelector('.hamburger');if(hb)hb.textContent='☰ เมนู';render();}
-function render(){refreshLoginUsers();renderNav();const el=document.getElementById('page');if(CURRENT==='dashboard')el.innerHTML=pageDashboard();else if(CURRENT==='orders')el.innerHTML=pageOrders();else if(CURRENT==='products')el.innerHTML=pageProducts();else if(CURRENT==='stock')el.innerHTML=pageStock();else if(CURRENT==='customers')el.innerHTML=pageCustomers();else if(CURRENT==='suppliers')el.innerHTML=pageSuppliers();else if(CURRENT==='production')el.innerHTML=pageProduction();else if(CURRENT==='accounting')el.innerHTML=pageAccounting();else if(CURRENT==='users')el.innerHTML=pageUsers();else if(CURRENT==='settings')el.innerHTML=pageSettings();window.scrollTo(0,0);}
+function render(){refreshLoginUsers();renderNav();const el=document.getElementById('page');if(CURRENT==='dashboard')el.innerHTML=pageDashboard();else if(CURRENT==='documents')el.innerHTML=pageDocuments();else if(CURRENT==='orders')el.innerHTML=pageOrders();else if(CURRENT==='products')el.innerHTML=pageProducts();else if(CURRENT==='stock')el.innerHTML=pageStock();else if(CURRENT==='customers')el.innerHTML=pageCustomers();else if(CURRENT==='suppliers')el.innerHTML=pageSuppliers();else if(CURRENT==='production')el.innerHTML=pageProduction();else if(CURRENT==='accounting')el.innerHTML=pageAccounting();else if(CURRENT==='users')el.innerHTML=pageUsers();else if(CURRENT==='settings')el.innerHTML=pageSettings();window.scrollTo(0,0);}
 
+function pageDocuments(){
+ const orders=dataFor('Orders');
+ const prods=dataFor('Production');
+ const docTitle='OK1 — ใบส่งของ / ใบเสร็จ';
+ return `<h1>📄 เอกสาร</h1><p class="muted">เอกสารทั้งหมดสร้างจากข้อมูลจริงในระบบ — เปิดดูแล้วกดดาวน์โหลด PNG เพื่อส่งต่อให้ลูกค้า / สำนักงานบัญชี ได้เลย (ไม่ต้องพิมพ์กระดาษ)</p>
+ <div class="card"><h3>🧾 เอกสารขาย — ใบส่งของ / ใบเสร็จ (${orders.length})</h3><p class="muted">ดึงจากออเดอร์ในกลุ่ม “ขาย” — สถานะจัดส่งและยอดตรงกับหน้าออเดอร์เสมอ</p>${table(['วันที่','เลขที่เอกสาร','ลูกค้า','สินค้า','จำนวน','ยอด','สถานะจัดส่ง','จัดการ'],orders.map((o,i)=>[o.date,'DOC-'+(o.no||''),o.customer,o.product,o.qty+' '+(o.unit||''),money(o.total),badge(o.status),`<button class="btn small gold" onclick="viewDoc(${i})">👁️ ดูเอกสาร</button> <button class="btn small" onclick="downloadDocPNG(${i})">🖼️ ดาวน์โหลด PNG</button> <button class="btn small" onclick="copyDoc(${i})">📋 คัดลอก</button>`]))}</div>
+ <div id="docPreview"></div>
+ <div class="card"><h3>🏭 เอกสารผลิต — ใบสั่งผลิต (${prods.length})</h3><p class="muted">ดึงจากทะเบียนผลิตในกลุ่ม “ผลิต” — วัตถุดิบที่แสดงคือตามสูตร (BOM)</p>${table(['วันที่','สินค้า','จำนวน','คนผลิต','กะ','วัตถุดิบที่ใช้ (ตามสูตร)','สถานะ'],prods.map(x=>[x.date,x.product,x.qty+' '+(x.unit||''),x.worker||'',x.shift||'',bomText(x.product,x.qty),badge(x.status)]))}</div>`;
+}
+function docText(o){
+  return 'OK1 — ใบส่งของ / ใบเสร็จ\n'
+    + 'เลขที่เอกสาร: DOC-'+(o.no||'')+'\n'
+    + 'วันที่: '+(o.date||'')+'\n'
+    + 'ลูกค้า: '+(o.customer||'')+'\n'
+    + 'สินค้า: '+(o.product||'')+'\n'
+    + 'จำนวน: '+(o.qty||'')+' '+(o.unit||'')+'\n'
+    + 'ยอดรวม: '+(Number(o.total||0)).toLocaleString('th-TH')+' บาท\n'
+    + 'ช่องทาง: '+(o.channel||'')+'\n'
+    + 'สถานะ: '+(o.status||'')+'\n'
+    + 'วันที่จัดส่ง: '+(o.deliveryDate||'-')+'\n'
+    + 'หลักฐานจัดส่ง: '+(o.deliveryNote||'-');
+}
+function viewDoc(i){
+  var o=dataFor('Orders')[i]; if(!o) return;
+  var el=document.getElementById('docPreview');
+  if(el) el.innerHTML=`<div class="card" style="border:2px solid #f5c451"><h3>🧾 DOC-${o.no||''} — ${o.customer||''}</h3><pre style="white-space:pre-wrap;font-family:inherit;font-size:14px;line-height:1.8">${docText(o)}</pre><button class="btn gold" onclick="downloadDocPNG(${i})">🖼️ ดาวน์โหลด PNG</button> <button class="btn" onclick="copyDoc(${i})">📋 คัดลอกข้อความ</button></div>`;
+  if(el) el.scrollIntoView({behavior:'smooth'});
+}
+function copyDoc(i){
+  var o=dataFor('Orders')[i]; if(!o) return;
+  var txt=docText(o);
+  if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(function(){ toast('คัดลอกเอกสารแล้ว ✅'); }); }
+  else { var ta=document.createElement('textarea'); ta.value=txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); toast('คัดลอกเอกสารแล้ว ✅'); }
+}
+function downloadDocPNG(i){
+  var o=dataFor('Orders')[i]; if(!o) return;
+  var c=document.createElement('canvas'); c.width=760; c.height=560;
+  var x=c.getContext('2d');
+  x.fillStyle='#ffffff'; x.fillRect(0,0,760,560);
+  x.fillStyle='#22123e'; x.fillRect(0,0,760,70);
+  x.fillStyle='#f5c451'; x.font='bold 26px sans-serif'; x.fillText('OK1 — ใบส่งของ / ใบเสร็จ',24,45);
+  x.fillStyle='#222'; x.font='18px sans-serif';
+  var lines=docText(o).split('\n').slice(1);
+  lines.forEach(function(ln,idx){ x.fillText(ln,24,110+idx*38); });
+  x.fillStyle='#888'; x.font='14px sans-serif'; x.fillText('เอกสารนี้สร้างจากระบบ OK1 ERP — ข้อมูลตรงกับออเดอร์ในระบบ',24,530);
+  var a=document.createElement('a'); a.href=c.toDataURL('image/png'); a.download='DOC-'+(o.no||'doc')+'.png'; a.click();
+  toast('ดาวน์โหลด PNG แล้ว ✅');
+}
 function pageDashboard(){
  const d=DEMO.Dashboard;const orders=dataFor('Orders');const stock=dataFor('Stock');
  const low=stock.filter(s=>String(s.status||'').includes('ใกล้หมด'));
@@ -173,13 +222,13 @@ function pageDashboard(){
 function pageOrders(){
  const rows=filterRows(dataFor('Orders'),['customer','product','no','status']);
  const flow=`<div class="card" style="background:#efe7ff"><b>วงจรกลุ่มที่ 1:</b> ออเดอร์ใหม่ → เช็คสต็อกสินค้า → ตัดสต็อกทันที → ผลิตเติมไม่ได้ถ้าของไม่พอ → <b>จัดส่ง</b> (บันทึกวันที่ + หลักฐานจัดส่ง) → สำเร็จ &nbsp;|&nbsp; แก้ไขออเดอร์ = คืนสต็อกเดิมแล้วตัดใหม่ &nbsp;|&nbsp; ยกเลิก = คืนสต็อก</div>`;
- return `<h1>🧾 ออเดอร์ / ขาย / จัดส่ง</h1>${flow}<p class="muted">สถานะ: รอคอนเฟิร์ม → รอผลิต → พร้อมจัดส่ง → จัดส่งแล้ว → สำเร็จ (กด “เลื่อนสถานะ →” เพื่อเดินไปขั้นถัดไป)</p>${searchBar(['รอคอนเฟิร์ม','รอผลิต','พร้อมจัดส่ง','จัดส่งแล้ว','สำเร็จ','ยกเลิก'])}
+ return `<h1>🧾 ออร์เดอร์ / ขาย / จัดส่ง</h1>${flow}<p class="muted">สถานะ: รอคอนเฟิร์ม → รอผลิต → พร้อมจัดส่ง → จัดส่งแล้ว → สำเร็จ (กด “เลื่อนสถานะ →” เพื่อเดินไปขั้นถัดไป)</p>${searchBar(['รอคอนเฟิร์ม','รอผลิต','พร้อมจัดส่ง','จัดส่งแล้ว','สำเร็จ','ยกเลิก'])}
  <div class="card"><h3 id="ordFormTitle">➕ เพิ่มออเดอร์ใหม่</h3><div class="row r4"><div><label>ลูกค้า (เลือกจากฐานลูกค้า)</label><select id="oCustomer">${dataFor('Customers').map(c=>`<option value="${c.name}">${c.name} (${c.type||''})</option>`).join('')}</select></div><div><label>สินค้า (สต็อกคงเหลือแสดงในวงเล็บ)</label><select id="oProduct">${dataFor('Products').map(pr=>`<option value="${pr.name}">${pr.code} — ${pr.name} (คงเหลือ ${pr.stock||0} ${pr.unit||''})</option>`).join('')}</select></div><div><label>จำนวน</label><input id="oQty" type="number" value="10"></div><div><label>ช่องทาง</label><select id="oChannel"><option>เงินสด</option><option>เครดิต</option></select></div></div><div class="row r2" style="margin-top:10px"><div><label>📦 วันที่จัดส่ง (กรอกตอนจะส่ง หรือกรอกไว้ล่วงหน้าก็ได้)</label><input id="oDeliveryDate" type="date" value="${todayStr()}"></div><div><label>📦 หมายเหตุจัดส่ง (เช่น ชื่อคนส่ง / เลขพัสดุ / เก็บเงินปลายทาง)</label><input id="oDeliveryNote" placeholder="เช่น ส่งโดยพี่ดำ / เลขพัสดุ TH1234"></div></div><br><button class="btn" id="ordSaveBtn" onclick="addOrder()">บันทึกออเดอร์</button> <button class="btn ghost" id="ordCancelBtn" style="display:none" onclick="cancelEditOrder()">ยกเลิกการแก้ไข</button> <span id="oMsg"></span></div>
  <div class="card"><h3>รายการทั้งหมด (${rows.length})</h3>${table(['วันที่','เลขที่','ลูกค้า','สินค้า','จำนวน','ยอด','ช่องทาง','วันที่จัดส่ง','หลักฐานจัดส่ง','สถานะ','จัดการ'],rows.map((o,i)=>[o.date,o.no,o.customer,o.product,o.qty+' '+(o.unit||''),money(o.total),o.channel||'',o.deliveryDate||'—',o.deliveryNote||'—',badge(o.status),`<button class="btn small gold" onclick="editOrder(${dataFor('Orders').indexOf(o)})">✏️ แก้ไข</button> <button class="btn small" onclick="changeStatus('Orders',${dataFor('Orders').indexOf(o)})">เลื่อนสถานะ →</button> ${o.status==='พร้อมจัดส่ง'?`<button class="btn small gold" onclick="recordDelivery(${dataFor('Orders').indexOf(o)})">📦 บันทึกจัดส่ง</button>`:''} ${o.status!=='ยกเลิก'&&o.status!=='สำเร็จ'?`<button class="btn small" style="background:#a00" onclick="cancelOrder(${dataFor('Orders').indexOf(o)})">ยกเลิก + คืนสต็อก</button>`:''}`]))}</div>`;
 }
 function pageProducts(){
  const rows=filterRows(dataFor('Products'),['name','code']);
- return `<h1>🥫 สินค้า</h1><p class="muted">สต็อกสินค้าสำเร็จรูป — <b>เพิ่มจากเมนูผลิต (กด “ผลิตสำเร็จ”)</b> และ <b>ลดจากเมนูออเดอร์ (ตอนบันทึกออเดอร์)</b> แก้ไขสต็อกมือได้ที่ปุ่ม ✏️ แก้ไข (ใช้ตอนนับสต็อกจริงแล้วไม่ตรง)</p>${searchBar(['ใช้งาน'])}<div class="card"><h3>รายการสินค้า (${rows.length})</h3>${table(['รหัส','สินค้า','หน่วย','ราคา','สต็อก','สถานะ','จัดการ'],rows.map(p=>[p.code,p.name,p.unit,money(p.price),p.stock+' '+p.unit,badge(p.status),`<button class="btn small gold" onclick="editProduct(${dataFor('Products').indexOf(p)})">✏️ แก้ไขราคา / สต็อก</button>`]))}</div>
+ return `<h1>🥫 ทะเบียนสินค้า</h1><p class="muted">สต็อกสินค้าสำเร็จรูป — <b>เพิ่มจากเมนูผลิต (กด “ผลิตสำเร็จ”)</b> และ <b>ลดจากเมนูออเดอร์ (ตอนบันทึกออเดอร์)</b> แก้ไขสต็อกมือได้ที่ปุ่ม ✏️ แก้ไข (ใช้ตอนนับสต็อกจริงแล้วไม่ตรง)</p>${searchBar(['ใช้งาน'])}<div class="card"><h3>รายการสินค้า (${rows.length})</h3>${table(['รหัส','สินค้า','หน่วย','ราคา','สต็อก','สถานะ','จัดการ'],rows.map(p=>[p.code,p.name,p.unit,money(p.price),p.stock+' '+p.unit,badge(p.status),`<button class="btn small gold" onclick="editProduct(${dataFor('Products').indexOf(p)})">✏️ แก้ไขราคา / สต็อก</button>`]))}</div>
  <div class="card"><h3 id="prodFormTitle">➕ เพิ่มสินค้า</h3><div class="row r3"><div><label>ชื่อสินค้า</label><input id="pName" placeholder="เช่น น้ำพริกเผา"></div><div><label>ราคา</label><input id="pPrice" type="number" value="150"></div><div><label>หน่วย</label><input id="pUnit" value="กระปุก"></div></div><div class="row r2" style="margin-top:10px"><div><label>สต็อกตั้งต้น (แก้ทีหลังได้)</label><input id="pStock" type="number" value="0"></div><div><label>สถานะ</label><select id="pStatus"><option>ใช้งาน</option><option>หยุดขาย</option></select></div></div><br><button class="btn" id="prodSaveBtn" onclick="addRow('Products')">บันทึกสินค้า</button> <button class="btn ghost" id="prodCancelBtn" style="display:none" onclick="cancelEditProduct()">ยกเลิกการแก้ไข</button></div>`;
 }
 function pageStock(){
@@ -189,7 +238,7 @@ function pageStock(){
 }
 function pageCustomers(){
  const rows=filterRows(dataFor('Customers'),['name','province','type']);
- return `<h1>👥 ลูกค้า</h1><p class="muted">ลูกค้าที่เพิ่มที่นี่ จะไปโผล่ในช่อง “ลูกค้า” ของเมนูออเดอร์ทันที — แก้ชื่อลูกค้าแล้ว ออเดอร์เก่ายังใช้ชื่อเดิม (ไม่ย้อนแก้)</p>${searchBar(['ปลีก','ทั่วไป','ใช้งาน'])}<div class="card"><h3>รายชื่อลูกค้า (${rows.length})</h3>${table(['ชื่อ','ประเภท','เบอร์หลัก','จังหวัด','ที่อยู่','สถานะ','จัดการ'],rows.map((c,i)=>[c.name,c.type,c.phone||'',c.province||'',c.addr||'',badge(c.status||'ใช้งาน'),`<button class="btn small gold" onclick="editCustomer(${dataFor('Customers').indexOf(c)})">✏️ แก้ไข</button>`]))}</div>
+ return `<h1>👥 ทะเบียนลูกค้า</h1><p class="muted">ลูกค้าที่เพิ่มที่นี่ จะไปโผล่ในช่อง “ลูกค้า” ของเมนูออเดอร์ทันที — แก้ชื่อลูกค้าแล้ว ออเดอร์เก่ายังใช้ชื่อเดิม (ไม่ย้อนแก้)</p>${searchBar(['ปลีก','ทั่วไป','ใช้งาน'])}<div class="card"><h3>รายชื่อลูกค้า (${rows.length})</h3>${table(['ชื่อ','ประเภท','เบอร์หลัก','จังหวัด','ที่อยู่','สถานะ','จัดการ'],rows.map((c,i)=>[c.name,c.type,c.phone||'',c.province||'',c.addr||'',badge(c.status||'ใช้งาน'),`<button class="btn small gold" onclick="editCustomer(${dataFor('Customers').indexOf(c)})">✏️ แก้ไข</button>`]))}</div>
  <div class="card"><h3 id="custFormTitle">➕ เพิ่มลูกค้า</h3><div class="row r3"><div><label>ชื่อ *</label><input id="cName" placeholder="เช่น นายดำ"></div><div><label>ประเภท</label><select id="cType"><option>ปลีก</option><option>ทั่วไป</option></select></div><div><label>เบอร์หลัก *</label><input id="cPhone" placeholder="เช่น 081-xxx-xxxx"></div></div><div class="row r2" style="margin-top:10px"><div><label>จังหวัด</label><input id="cProv" value="กรุงเทพมหานคร"></div><div><label>ที่อยู่ *</label><input id="cAddr" placeholder="เช่น หมู่ 1 ต. ... อ. ..."></div></div><br><button class="btn" id="custSaveBtn" onclick="addRow('Customers')">บันทึกลูกค้า</button> <button class="btn ghost" id="custCancelBtn" style="display:none" onclick="cancelEditCustomer()">ยกเลิกการแก้ไข</button></div>`;
 }
 function pageSuppliers(){
@@ -201,7 +250,7 @@ function pageSuppliers(){
 function pageProduction(){
  const rows=filterRows(dataFor('Production'),['product','worker','status']);
  const firstProd=(dataFor('Products')[0]||{}).name||'';
- return `<h1>🏭 ผลิต + สูตรผลิต (BOM)</h1><p class="muted"><b>วงจรกลุ่มที่ 2 → กลุ่มที่ 1:</b> เลือกสินค้า → ระบบดึงสูตร (BOM) มาแสดงว่าใช้วัตถุดิบอะไรบ้าง → กด <b>“ผลิตสำเร็จ ✅”</b> → ตัดวัตถุดิบทุกตัวตามสูตร และสินค้าสำเร็จรูป +เข้าคลัง → ออเดอร์ในกลุ่มที่ 1 สั่งขายได้ทันที</p>${searchBar(['รอผลิต','สำเร็จ'])}
+ return `<h1>🏭 ทะเบียนผลิต + สูตรผลิต (BOM)</h1><p class="muted"><b>วงจรกลุ่มที่ 2 → กลุ่มที่ 1:</b> เลือกสินค้า → ระบบดึงสูตร (BOM) มาแสดงว่าใช้วัตถุดิบอะไรบ้าง → กด <b>“ผลิตสำเร็จ ✅”</b> → ตัดวัตถุดิบทุกตัวตามสูตร และสินค้าสำเร็จรูป +เข้าคลัง → ออเดอร์ในกลุ่มที่ 1 สั่งขายได้ทันที</p>${searchBar(['รอผลิต','สำเร็จ'])}
  <div class="card"><h3 id="prFormTitle">➕ สั่งผลิตใหม่</h3><div class="row r3"><div><label>สินค้าที่จะผลิต</label><select id="prProduct" onchange="refreshBomPreview()">${dataFor('Products').map(pr=>`<option value="${pr.name}">${pr.code} — ${pr.name}</option>`).join('')}</select></div><div><label>จำนวนที่จะผลิต</label><input id="prQty" type="number" value="50" oninput="refreshBomPreview()"></div><div><label>กะ</label><select id="prShift"><option>กะเช้า</option><option>กะบ่าย</option></select></div></div>
  <div style="margin-top:12px"><h4 style="margin:0 0 6px">📋 สูตรผลิต (BOM) ของสินค้านี้ — ผลิต <span id="bomQtyLabel">50</span> ชิ้น ต้องใช้วัตถุดิบดังนี้</h4><div id="bomPreview">${bomTableHTML(firstProd,50)}</div></div>
  <div style="margin-top:10px"><label>หมายเหตุเพิ่มเติม (ถ้ามี)</label><input id="prMaterial" placeholder="เช่น ผลิตล็อตพิเศษ"></div><br><button class="btn" id="prSaveBtn" onclick="addProduction()">สั่งผลิต</button> <button class="btn ghost" id="prCancelBtn" style="display:none" onclick="cancelEditProduction()">ยกเลิกการแก้ไข</button> <span id="prMsg"></span></div>
