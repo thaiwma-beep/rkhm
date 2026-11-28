@@ -28,10 +28,23 @@ input,select,textarea{padding:9px 10px;border:1px solid #ccc;border-radius:9px;w
 .navBackdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:998;cursor:pointer}
 .closeNav{position:sticky!important;top:36px!important;z-index:5!important;display:none!important;width:100%;text-align:right!important;background:#f5c451!important;color:#22123e!important;font-weight:800!important;border-radius:10px!important;margin-bottom:8px!important}
 .logoutNav{position:sticky!important;top:0!important;z-index:6!important;display:block!important;width:100%;text-align:center!important;background:#fde8e8!important;color:#a00!important;font-weight:800!important;border:1px solid #f5a3a3!important;border-radius:10px!important;margin-bottom:8px!important}
-.mobileNav{display:none;position:fixed;left:0;right:0;bottom:0;z-index:997;background:#22123e;padding:8px 6px calc(8px + env(safe-area-inset-bottom));overflow-x:auto;white-space:nowrap;box-shadow:0 -2px 12px rgba(0,0,0,.25)}
-.mobileNav button{background:#3a2a66;color:#fff;border:0;padding:10px 12px;border-radius:999px;font-size:13px;margin:0 3px;cursor:pointer;white-space:nowrap}
-.mobileNav button.active{background:#f5c451;color:#22123e;font-weight:700}
-@media(max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}nav{display:none}main{padding-bottom:86px}.hamburger{display:inline-block}nav.open{display:block!important;position:fixed;left:0;top:0;bottom:0;width:220px;max-width:62vw;z-index:999;background:#fff;box-shadow:4px 0 20px rgba(0,0,0,.3);padding:14px;overflow:auto;height:100vh}.closeNav{display:block!important}.mobileNav{display:block}}
+.mobileNav{display:none!important}
+@media(max-width:900px){
+ .kpis{grid-template-columns:repeat(2,1fr)}
+ .layout{display:block}
+ main{padding:12px 12px 24px;width:100%}
+ header{padding:10px 12px;position:sticky;top:0}
+ header b{font-size:17px}
+ .hamburger{display:inline-block}
+ /* Sidebar บนมือถือ: ซ่อนนอกจอซ้าย ปิดสนิทไม่กินพื้นที่ทำงาน เปิดเมื่อกด ☰ เท่านั้น */
+ nav{display:block!important;position:fixed!important;left:0;top:0;bottom:0;width:280px!important;max-width:85vw!important;flex:none!important;z-index:999;background:#fff;box-shadow:4px 0 20px rgba(0,0,0,.3);padding:14px;overflow:auto;height:100vh!important;min-height:0!important;transform:translateX(-105%);transition:transform .22s ease;visibility:hidden}
+ nav.open{transform:translateX(0)!important;visibility:visible!important}
+ .closeNav{display:block!important}
+ /* ตารางกว้างกว่าจอ: เลื่อนซ้าย-ขวา “ในกรอบการ์ด” ไม่ดันหน้า ไม่โดนเมนูบัง */
+ .card{overflow-x:auto}
+ .card table{min-width:640px}
+ .toast{bottom:16px}
+}
 </style></head><body>
 <div id="loginScreen" style="position:fixed;inset:0;background:#22123e;z-index:1000;display:none;align-items:center;justify-content:center;padding:16px"><div style="background:#fff;border-radius:20px;padding:28px;width:100%;max-width:420px;text-align:center"><div style="font-size:42px">🥫</div><h2 style="margin:8px 0 2px">OK1 ERP</h2><p style="color:#666;font-size:13px;margin:0 0 16px">ระบบร้านผลิตอาหาร — น้ำพริกเผา • หมูหยอง • ไส้กรอก</p><label style="display:block;text-align:left">ชื่อผู้ใช้</label><select id="loginName"><option value="เจ้าของ">เจ้าของ (owner)</option><option value="แอดมิน">แอดมิน (admin)</option><option value="คนผลิต">คนผลิต (staff)</option><option value="สำนักงานบัญชี">สำนักงานบัญชี (accounting)</option></select><div style="height:10px"></div><label style="display:block;text-align:left">รหัสผ่าน</label><input id="loginPass" type="password" placeholder="ใส่รหัสผ่านของผู้ใช้นั้น"><p style="font-size:12px;color:#888;margin:8px 0 0">รหัสเริ่มต้น: เจ้าของ <b>1111</b> • แอดมิน <b>2222</b> • คนผลิต <b>3333</b> • สำนักงานบัญชี <b>4444</b></p><div style="height:14px"></div><button class="btn gold" style="width:100%" onclick="doLogin()">🔓 เข้าสู่ระบบ</button><p id="loginErr" style="color:#c00;font-size:13px;display:none">ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง</p></div></div>
 <header><button class="hamburger" onclick="toggleMobileMenu()">☰ เมนู</button><div><b>OK1 <span>ERP</span></b> &nbsp;ระบบร้านผลิตอาหาร — น้ำพริกเผา • หมูหยอง • ไส้กรอก</div>
@@ -41,7 +54,7 @@ input,select,textarea{padding:9px 10px;border:1px solid #ccc;border-radius:9px;w
 <main>
 <div id="page"></div>
 </main></div>
-<nav class="mobileNav" id="mobileNav"></nav><div class="toast" id="toast"></div>
+<div class="toast" id="toast"></div>
 <script>
 // ============ DEMO DATA — ตรงกับไฟล์เดิม ============
 const DEMO = {
@@ -158,8 +171,11 @@ function toggleMobileMenu(forceClose){
   var hb=document.querySelector('.hamburger'); if(hb) hb.textContent = willOpen ? '✕ ปิดเมนู' : '☰ เมนู';
 }
 function renderNav(){let g='';var allow=allowedPages();document.getElementById('nav').innerHTML=`<button class="logoutNav" onclick="doLogout()">🚪 ออกจากระบบ</button><button class="closeNav" onclick="toggleMobileMenu(true)">✕ ปิดเมนู</button>`+NAV.filter(function(n){return allow.indexOf(n.k)>=0;}).map(function(n){let h='';if(n.g!==g){g=n.g;h=`<h4>${g.toUpperCase()}</h4>`;}return h+`<button class="${CURRENT===n.k?'active':''}" onclick="go('${n.k}')">${n.i} ${n.t}</button>`;}).join('');renderMobileNav();}
-function renderMobileNav(){var el=document.getElementById('mobileNav');if(!el)return;var allow=allowedPages();el.innerHTML=NAV.filter(function(n){return allow.indexOf(n.k)>=0;}).map(function(n){return `<button class="${CURRENT===n.k?'active':''}" onclick="go('${n.k}')">${n.i} ${n.t}</button>`;}).join('')+`<button style="background:#a00!important" onclick="doLogout()">🚪 ออก</button>`;}
-function go(k){if(allowedPages().indexOf(k)<0){toast('บทบาทนี้ไม่มีสิทธิ์เข้าเมนูนี้');return;}CURRENT=k;var nv=document.getElementById('nav');if(nv)nv.classList.remove('open');var bd=document.getElementById('navBackdrop');if(bd)bd.style.display='none';document.body.style.overflow='';var hb=document.querySelector('.hamburger');if(hb)hb.textContent='☰ เมนู';render();}
+function renderMobileNav(){ /* ไม่มีแถบเมนูล่างแล้ว — ใช้ Sidebar (☰) ชุดเดียว เพื่อไม่ให้บังพื้นที่ทำงาน */ }
+function go(k){if(allowedPages().indexOf(k)<0){toast('บทบาทนี้ไม่มีสิทธิ์เข้าเมนูนี้');return;}CURRENT=k;closeMobileMenu();render();}
+function closeMobileMenu(){var nv=document.getElementById('nav');if(nv)nv.classList.remove('open');var bd=document.getElementById('navBackdrop');if(bd)bd.style.display='none';document.body.style.overflow='';var hb=document.querySelector('.hamburger');if(hb)hb.textContent='☰ เมนู';}
+// ปิดเมนูด้วยปุ่ม Esc / หมุนจอ / ขยายจอเป็นเดสก์ท็อป — กันเมนูค้างบังงาน
+if(!window.__ok1MenuKeys){window.__ok1MenuKeys=true;document.addEventListener('keydown',function(e){if(e.key==='Escape')closeMobileMenu();});window.addEventListener('resize',function(){if(window.innerWidth>900)closeMobileMenu();});}
 function render(){refreshLoginUsers();renderNav();const el=document.getElementById('page');if(CURRENT==='dashboard')el.innerHTML=pageDashboard();else if(CURRENT==='documents')el.innerHTML=pageDocuments();else if(CURRENT==='orders')el.innerHTML=pageOrders();else if(CURRENT==='products')el.innerHTML=pageProducts();else if(CURRENT==='stock')el.innerHTML=pageStock();else if(CURRENT==='customers')el.innerHTML=pageCustomers();else if(CURRENT==='suppliers')el.innerHTML=pageSuppliers();else if(CURRENT==='production')el.innerHTML=pageProduction();else if(CURRENT==='accounting')el.innerHTML=pageAccounting();else if(CURRENT==='users')el.innerHTML=pageUsers();else if(CURRENT==='settings')el.innerHTML=pageSettings();window.scrollTo(0,0);}
 
 function pageDocuments(){
