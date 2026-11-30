@@ -83,7 +83,7 @@ label{font-size:12px;font-weight:700;display:block;margin-bottom:4px;color:#3b26
   <button class="hamburger" onclick="toggleMobileMenu()">☰ เมนู</button>
   <div><b>OK1 <span>ERP</span></b> &nbsp;<span style="font-size:13px;opacity:.9">ระบบขาย & ผลิตเชื่อมโยงอัตโนมัติ</span></div>
   <div class="flex">
-    <span class="pill" id="appVer">v2.0 Integrated</span>
+    <span class="pill" id="appVer">v2.1 Integrated</span>
     <span id="conn" class="pill">● โหมดทดลอง (Demo)</span>
     <select id="roleSel" style="width:auto;padding:5px 10px" onchange="setRole(this.value)">
       <option value="owner">บทบาท: เจ้าของ</option>
@@ -109,13 +109,13 @@ var ROLE = localStorage.getItem('ok1_role') || 'owner';
 var CURRENT = 'dashboard';
 var FILTER = { q: '', status: 'ทั้งหมด' };
 var SHOW_FORM = { orders: true, production: true, stockIn: false, customers: false, products: false, suppliers: false, bom: false };
-var EDIT_CUST = -1, EDIT_PROD = -1, EDIT_SUP = -1;
+var EDIT_CUST = -1, EDIT_PROD = -1, EDIT_SUP = -1, EDIT_BOM = -1;
 
-// โครงสร้างคอลัมน์ตรงตาม Code.gs เป๊ะ เพื่อการบันทึก/อัปเดตที่ถูกต้อง 100%
+// โครงสร้างคอลัมน์ตรงตาม OK1-ERP-Code.gs 100%
 var SHEET_COLS = {
   Orders: ['date', 'no', 'customer', 'product', 'qty', 'unit', 'total', 'channel', 'status', 'deliveryDate', 'deliveryNote'],
   Products: ['code', 'name', 'unit', 'price', 'stock', 'status'],
-  Stock: ['code', 'name', 'qty', 'unit', 'min', 'status', 'exp'],
+  Stock: ['code', 'name', 'qty', 'unit', 'min', 'status', 'exp', 'supplier'],
   Customers: ['name', 'type', 'phone', 'province', 'addr', 'status'],
   Suppliers: ['name', 'phone', 'credit', 'status'],
   Production: ['date', 'product', 'qty', 'unit', 'worker', 'shift', 'material', 'status'],
@@ -152,8 +152,8 @@ var DEMO = {
     { _rowIndex: 4, name: 'ซัพพลายเออร์ บรรจุภัณฑ์', phone: '02-555-6666', credit: 'เครดิต 15 วัน', status: 'ใช้งาน' }
   ],
   Production: [
-    { _rowIndex: 2, date: '2026-11-25', product: 'น้ำพริกเผาโฮมเมด', qty: 50, unit: 'กระปุก', worker: 'คนผลิต กะเช้า', shift: 'กะเช้า', material: 'พริกแห้ง จินดา 5.00 กก., กระปุก 50 ใบ', status: 'รอผลิต' },
-    { _rowIndex: 3, date: '2026-11-24', product: 'หมูหยองพรีเมียม', qty: 100, unit: 'กระปุก', worker: 'คนผลิต กะเช้า', shift: 'กะเช้า', material: 'เนื้อหมูสันนอก 20.00 กก.', status: 'สำเร็จ' }
+    { _rowIndex: 2, date: '2026-11-25', product: 'น้ำพริกเผาโฮมเมด', qty: 50, unit: 'กระปุก', worker: 'คนผลิต กะเช้า', shift: 'กะเช้า', material: 'พริกแห้ง จินดา 5.00 กก., กระเทียม 2.50 กก., กระปุก 50 ใบ', status: 'รอผลิต' },
+    { _rowIndex: 3, date: '2026-11-24', product: 'หมูหยองพรีเมียม', qty: 100, unit: 'กระปุก', worker: 'คนผลิต กะเช้า', shift: 'กะเช้า', material: 'เนื้อหมูสันนอก 20.00 กก., กระปุก 100 ใบ', status: 'สำเร็จ' }
   ],
   Accounting: [
     { _rowIndex: 2, month: '2026-11', income: 128500, expense: 76400, status: 'รอคอนเฟิร์ม', note: 'รอส่งต่อสำนักงานบัญชี', locked: false },
@@ -178,7 +178,7 @@ var DEMO = {
 var SHEETMAP = {
   Orders: { 'วันที่': 'date', 'เลขที่': 'no', 'ลูกค้า': 'customer', 'สินค้า': 'product', 'จำนวน': 'qty', 'หน่วย': 'unit', 'ยอด': 'total', 'ช่องทาง': 'channel', 'สถานะ': 'status', 'วันที่จัดส่ง': 'deliveryDate', 'หมายเหตุจัดส่ง': 'deliveryNote' },
   Products: { 'รหัส': 'code', 'สินค้า': 'name', 'หน่วย': 'unit', 'ราคา': 'price', 'สต็อก': 'stock', 'สถานะ': 'status' },
-  Stock: { 'รหัส': 'code', 'วัตถุดิบ': 'name', 'จำนวน': 'qty', 'หน่วย': 'unit', 'ขั้นต่ำ': 'min', 'สถานะ': 'status', 'วันหมดอายุ': 'exp' },
+  Stock: { 'รหัส': 'code', 'วัตถุดิบ': 'name', 'จำนวน': 'qty', 'หน่วย': 'unit', 'ขั้นต่ำ': 'min', 'สถานะ': 'status', 'วันหมดอายุ': 'exp', 'ซัพพลายเออร์หลัก': 'supplier' },
   Customers: { 'ชื่อลูกค้า': 'name', 'ชื่อ': 'name', 'ประเภท': 'type', 'เบอร์หลัก': 'phone', 'จังหวัด': 'province', 'ที่อยู่': 'addr', 'สถานะ': 'status' },
   Suppliers: { 'ชื่อซัพพลายเออร์': 'name', 'ชื่อ': 'name', 'เบอร์หลัก': 'phone', 'เครดิต': 'credit', 'สถานะ': 'status' },
   Production: { 'วันที่': 'date', 'สินค้า': 'product', 'จำนวน': 'qty', 'หน่วย': 'unit', 'คนผลิต': 'worker', 'กะ': 'shift', 'เบิกใช้ผลิต': 'material', 'สถานะ': 'status' },
@@ -222,7 +222,6 @@ function dataFor(key) {
   return DEMO[key] || [];
 }
 
-// แปลง Object เป็น Array ตามลำดับคอลัมน์ของ Code.gs
 function rowToValues(sheet, obj) {
   var cols = SHEET_COLS[sheet] || [];
   return cols.map(function(c) {
@@ -230,7 +229,6 @@ function rowToValues(sheet, obj) {
   });
 }
 
-// บันทึกแถวใหม่ลง Sheet (หรือ Demo)
 function appendSheetRow(sheet, obj, callback) {
   var list = dataFor(sheet);
   obj._rowIndex = list.length + 2;
@@ -255,7 +253,6 @@ function appendSheetRow(sheet, obj, callback) {
   }).catch(function(e) { toast('เชื่อมต่อผิดพลาด: ' + e.message); });
 }
 
-// อัปเดตแถวเดิมใน Sheet (แก้บั๊กการเลื่อนสถานะแล้วไปสร้างแถวซ้ำ)
 function updateSheetRow(sheet, obj, callback) {
   if (!API) {
     toast('อัปเดตข้อมูลในโหมดทดลองแล้ว ✅');
@@ -277,6 +274,36 @@ function updateSheetRow(sheet, obj, callback) {
         toast('อัปเดตไม่สำเร็จ: ' + (j.error || ''));
       }
     }).catch(function(e) { toast('เชื่อมต่อผิดพลาด: ' + e.message); });
+}
+
+function deleteSheetRow(sheet, idx, callback) {
+  var list = dataFor(sheet);
+  var target = list[idx];
+  if (!target) return;
+  var rowNum = target._rowIndex || (idx + 2);
+  list.splice(idx, 1);
+  list.forEach(function(item, i) { item._rowIndex = i + 2; });
+
+  if (!API) {
+    toast('ลบรายการในโหมดทดลองแล้ว 🗑️');
+    if (callback) callback(true);
+    render();
+    return;
+  }
+
+  fetch(API, {
+    method: 'POST',
+    body: JSON.stringify({ action: 'deleteRowByIndex', sheet: sheet, rowIndex: rowNum })
+  }).then(function(r) { return r.json(); }).then(function(j) {
+    if (j.ok) {
+      toast('ลบข้อมูลใน Google Sheet แล้ว 🗑️');
+      if (callback) callback(true);
+      loadAll();
+    } else {
+      toast('ลบไม่สำเร็จ: ' + (j.error || ''));
+      loadAll();
+    }
+  }).catch(function(e) { toast('เชื่อมต่อผิดพลาด: ' + e.message); });
 }
 
 function dataSourceBanner() {
@@ -339,7 +366,6 @@ function toast(m) {
   window.__toastT = setTimeout(function() { t.style.display = 'none'; }, 3500);
 }
 
-// คำนวณวัตถุดิบที่ต้องใช้ตามสูตร BOM และเทียบกับสต็อกคงเหลือจริง
 function checkBOMAvailability(productName, qty) {
   var boms = dataFor('BOM').filter(function(b) { return b.product === productName || b.productCode === productName; });
   var stocks = dataFor('Stock');
@@ -347,7 +373,7 @@ function checkBOMAvailability(productName, qty) {
 
   var ready = true;
   var items = boms.map(function(b) {
-    var req = Number((Number(b.perUnit || 0) * Number(qty || 0)).toFixed(2));
+    var req = Number((Number(b.perUnit || 0) * Number(qty || 0)).toFixed(3));
     var st = stocks.find(function(s) { return s.name === b.raw; });
     var avail = st ? Number(st.qty || 0) : 0;
     var ok = avail >= req;
@@ -363,7 +389,6 @@ function bomText(product, qty) {
   return checkBOMAvailability(product, qty).text;
 }
 
-// จัดเรียงเมนูตามลำดับขั้นตอนการทำงาน (Workflow)
 var NAV = [
   { k: 'dashboard', t: 'แดชบอร์ดภาพรวม', i: '📊', g: 'ภาพรวม & เอกสาร' },
   { k: 'orders', t: '1. รับออร์เดอร์ขาย', i: '🧾', g: 'ขั้นตอนงานขาย (Sales)', step: '1' },
@@ -441,6 +466,7 @@ function go(k) {
   if (allowedPages().indexOf(k) < 0) { toast('บทบาทนี้ไม่มีสิทธิ์เข้าเมนูนี้'); return; }
   CURRENT = k;
   FILTER = { q: '', status: 'ทั้งหมด' };
+  EDIT_CUST = -1; EDIT_PROD = -1; EDIT_SUP = -1; EDIT_BOM = -1;
   closeMobileMenu();
   render();
 }
@@ -495,7 +521,7 @@ function pageDashboard() {
     '</div>';
 }
 
-// ==================== 1. ORDERS (เชื่อมลูกค้า + สต็อกสินค้า + ส่งผลิต) ====================
+// ==================== 1. ORDERS ====================
 function pageOrders() {
   var allOrders = dataFor('Orders');
   var rows = filterRows(allOrders, ['customer', 'product', 'no', 'status']);
@@ -655,7 +681,6 @@ function addOrder() {
   appendSheetRow('Orders', row);
 }
 
-// ส่งออร์เดอร์ที่สต็อกไม่พอ ไปสร้างรายการผลิตอัตโนมัติ
 function orderToProduction(orderIdx, shortageQty) {
   var o = dataFor('Orders')[orderIdx];
   if (!o) return;
@@ -686,7 +711,6 @@ function changeOrderStatus(i, nextStatus) {
   });
 }
 
-// จัดส่งสินค้า + ตัดสต็อกสินค้าสำเร็จรูปอัตโนมัติ
 function shipOrder(i) {
   var o = dataFor('Orders')[i];
   if (!o) return;
@@ -709,7 +733,7 @@ function shipOrder(i) {
   });
 }
 
-// ==================== 2. PRODUCTION & BOM (เชื่อมสูตร BOM + สต็อกวัตถุดิบ + สต็อกสินค้า) ====================
+// ==================== 2. PRODUCTION & BOM ====================
 function pageProduction() {
   var allProds = dataFor('Production');
   var rows = filterRows(allProds, ['product', 'worker', 'status']);
@@ -729,23 +753,60 @@ function pageProduction() {
       '<div id="bomCheckBox" style="margin-top:10px"></div>' +
       '<div style="margin-top:12px" class="flex">' +
         '<button class="btn gold" onclick="addProduction()">🏭 สร้างใบสั่งผลิต</button>' +
-        '<button class="btn ghost small" onclick="SHOW_FORM.bom=!SHOW_FORM.bom;render()">⚙️ ตั้งค่าสูตรผลิต (BOM)</button>' +
+        '<button class="btn ghost small" onclick="SHOW_FORM.bom=!SHOW_FORM.bom;EDIT_BOM=-1;render()">⚙️ ' + (SHOW_FORM.bom ? 'ปิดตัวจัดการสูตร BOM' : 'ตั้งค่า / แก้ไขสูตรผลิต (BOM)') + '</button>' +
       '</div>' +
     '</div>'
-  ) : '<div style="margin-bottom:12px" class="flex"><button class="btn gold" onclick="SHOW_FORM.production=true;render()">➕ เปิดใบสั่งผลิตใหม่</button><button class="btn ghost" onclick="SHOW_FORM.bom=!SHOW_FORM.bom;render()">⚙️ ตั้งค่าสูตรผลิต (BOM)</button></div>';
+  ) : '<div style="margin-bottom:12px" class="flex"><button class="btn gold" onclick="SHOW_FORM.production=true;render()">➕ เปิดใบสั่งผลิตใหม่</button><button class="btn ghost" onclick="SHOW_FORM.bom=!SHOW_FORM.bom;EDIT_BOM=-1;render()">⚙️ ตั้งค่า / แก้ไขสูตรผลิต (BOM)</button></div>';
+
+  // จัดกลุ่มรายการ BOM แยกตามแต่ละสูตร (สินค้า) เพื่อไม่ให้ผู้ใช้สับสน
+  var groupedBom = {};
+  boms.forEach(function(b, idx) {
+    var key = b.product || b.productCode || 'ไม่ระบุสินค้า';
+    if (!groupedBom[key]) {
+      groupedBom[key] = { product: key, code: b.productCode || '-', items: [] };
+    }
+    groupedBom[key].items.push({ data: b, index: idx });
+  });
+
+  var groupedBomHtml = Object.keys(groupedBom).length ? Object.keys(groupedBom).map(function(prodKey) {
+    var grp = groupedBom[prodKey];
+    var grpRows = grp.items.map(function(item) {
+      var b = item.data;
+      var i = item.index;
+      var isEditing = (EDIT_BOM === i);
+      return [
+        (isEditing ? '<b>' : '') + (b.raw || '') + (isEditing ? ' <span class="badge warn">กำลังแก้</span></b>' : ''),
+        '<b>' + Number(b.perUnit || 0) + '</b> ' + (b.rawUnit || ''),
+        '<div class="flex" style="gap:4px">' +
+          '<button class="btn small gold" onclick="editBOM(' + i + ')">✏️ แก้ไข</button>' +
+          '<button class="btn small red" onclick="deleteBOM(' + i + ')">🗑️ ลบ</button>' +
+        '</div>'
+      ];
+    });
+
+    return '<div style="border:1px solid #e5ddff;border-radius:12px;padding:12px;margin-bottom:12px;background:#fcfbff">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">' +
+        '<div><b>สูตรสินค้า: ' + grp.product + '</b> <span class="badge gray">' + grp.code + '</span></div>' +
+        '<span class="muted">วัตถุดิบ ' + grp.items.length + ' รายการ / ต่อ 1 หน่วย</span>' +
+      '</div>' +
+      table(['วัตถุดิบในสูตร', 'ใช้ต่อ 1 หน่วยสินค้า', 'จัดการ'], grpRows) +
+    '</div>';
+  }).join('') : '<p class="muted">ยังไม่มีรายการสูตรการผลิต (BOM)</p>';
 
   var bomEditorHtml = SHOW_FORM.bom ? (
     '<div class="card" style="border:2px solid #f5c451">' +
-      '<h3>⚙️ ตั้งค่าสูตรการผลิต (BOM) — กำหนดวัตถุดิบที่ใช้ต่อสินค้า 1 หน่วย</h3>' +
+      '<h3>⚙️ ' + (EDIT_BOM >= 0 ? '✏️ แก้ไขรายการในสูตร BOM' : '➕ เพิ่มรายการเข้าสูตรการผลิต (BOM)') +
+        (EDIT_BOM >= 0 ? '<button class="btn ghost small" onclick="cancelEditBOM()">ยกเลิกการแก้ไข</button>' : '') +
+      '</h3>' +
       '<div class="row r4">' +
-        '<div><label>สินค้า</label><select id="bomProd">' + prods.map(function(p) { return '<option value="' + p.code + '|' + p.name + '">' + p.name + '</option>'; }).join('') + '</select></div>' +
-        '<div><label>วัตถุดิบที่ใช้</label><select id="bomRaw">' + raws.map(function(r) { return '<option value="' + r.name + '|' + r.unit + '">' + r.name + ' (' + r.unit + ')</option>'; }).join('') + '</select></div>' +
-        '<div><label>ปริมาณที่ใช้ต่อ 1 หน่วยสินค้า</label><input id="bomPerUnit" type="number" step="0.01" placeholder="เช่น 0.1"></div>' +
-        '<div style="display:flex;align-items:end"><button class="btn" onclick="addBOM()">+ เพิ่มสูตรวัตถุดิบ</button></div>' +
-      '</div><br>' +
-      table(['รหัสสินค้า', 'สินค้า', 'วัตถุดิบ', 'ปริมาณต่อ 1 หน่วย'], boms.map(function(b) {
-        return [b.productCode, b.product, b.raw, b.perUnit + ' ' + b.rawUnit];
-      })) +
+        '<div><label>สินค้า (สูตร)</label><select id="bomProd">' + prods.map(function(p) { return '<option value="' + p.code + '|' + p.name + '">' + p.name + '</option>'; }).join('') + '</select></div>' +
+        '<div><label>วัตถุดิบ</label><select id="bomRaw" onchange="onBomRawChange()">' + raws.map(function(r) { return '<option value="' + r.name + '|' + r.unit + '">' + r.name + ' (' + r.unit + ')</option>'; }).join('') + '</select></div>' +
+        '<div><label>ปริมาณต่อ 1 หน่วยสินค้า</label><div class="flex" style="flex-wrap:nowrap"><input id="bomPerUnit" type="number" step="0.001" placeholder="เช่น 0.1"><input id="bomUnitLabel" value="' + (raws[0] ? raws[0].unit : 'กก.') + '" style="width:72px" readonly></div></div>' +
+        '<div style="display:flex;align-items:end"><button class="btn ' + (EDIT_BOM >= 0 ? 'green' : '') + '" id="bomSaveBtn" onclick="saveBOM()">' + (EDIT_BOM >= 0 ? '💾 บันทึกการแก้ไข' : '+ เพิ่มเข้าสูตร') + '</button></div>' +
+      '</div>' +
+      '<hr style="border:0;border-top:1px solid #eee;margin:16px 0">' +
+      '<h4 style="margin:0 0 10px">📋 รายละเอียดสูตรการผลิต แยกตามรายสินค้า (' + Object.keys(groupedBom).length + ' สูตร)</h4>' +
+      groupedBomHtml +
     '</div>'
   ) : '';
 
@@ -779,6 +840,85 @@ function pageProduction() {
     '</div><div id="docPreview"></div>';
 }
 
+function onBomRawChange() {
+  var rVal = ((document.getElementById('bomRaw') || {}).value || '').split('|');
+  var lbl = document.getElementById('bomUnitLabel');
+  if (lbl && rVal[1]) lbl.value = rVal[1];
+}
+
+function editBOM(i) {
+  var b = dataFor('BOM')[i];
+  if (!b) return;
+  EDIT_BOM = i;
+  SHOW_FORM.bom = true;
+  render();
+  setTimeout(function() {
+    var prodSel = document.getElementById('bomProd');
+    var rawSel = document.getElementById('bomRaw');
+    var perInp = document.getElementById('bomPerUnit');
+    var lblInp = document.getElementById('bomUnitLabel');
+
+    if (prodSel) {
+      for (var o = 0; o < prodSel.options.length; o++) {
+        var parts = prodSel.options[o].value.split('|');
+        if (parts[1] === b.product || parts[0] === b.productCode) {
+          prodSel.selectedIndex = o;
+          break;
+        }
+      }
+    }
+    if (rawSel) {
+      for (var r = 0; r < rawSel.options.length; r++) {
+        var rParts = rawSel.options[r].value.split('|');
+        if (rParts[0] === b.raw) {
+          rawSel.selectedIndex = r;
+          break;
+        }
+      }
+    }
+    if (perInp) perInp.value = b.perUnit || 0;
+    if (lblInp) lblInp.value = b.rawUnit || 'กก.';
+  }, 30);
+}
+
+function cancelEditBOM() {
+  EDIT_BOM = -1;
+  render();
+}
+
+function saveBOM() {
+  var pVal = ((document.getElementById('bomProd') || {}).value || '').split('|');
+  var rVal = ((document.getElementById('bomRaw') || {}).value || '').split('|');
+  var per = Number((document.getElementById('bomPerUnit') || {}).value || 0);
+  if (!pVal[1] || !rVal[0] || per <= 0) return alert('กรุณาเลือกสินค้า วัตถุดิบ และระบุปริมาณต่อ 1 หน่วยให้ถูกต้อง');
+
+  var obj = {
+    productCode: pVal[0],
+    product: pVal[1],
+    raw: rVal[0],
+    perUnit: per,
+    rawUnit: rVal[1] || (document.getElementById('bomUnitLabel') || {}).value || 'กก.'
+  };
+
+  if (EDIT_BOM >= 0) {
+    var old = dataFor('BOM')[EDIT_BOM];
+    obj._rowIndex = old._rowIndex;
+    dataFor('BOM')[EDIT_BOM] = obj;
+    EDIT_BOM = -1;
+    updateSheetRow('BOM', obj, function() { toast('อัปเดตรายการในสูตร BOM เรียบร้อย ✅'); });
+  } else {
+    appendSheetRow('BOM', obj, function() { toast('เพิ่มรายการเข้าสูตร BOM เรียบร้อย ✅'); });
+  }
+}
+
+function deleteBOM(i) {
+  var b = dataFor('BOM')[i];
+  if (!b) return;
+  if (!confirm('ยืนยันลบ "' + b.raw + '" ออกจากสูตร "' + b.product + '" ใช่หรือไม่?')) return;
+  if (EDIT_BOM === i) EDIT_BOM = -1;
+  deleteSheetRow('BOM', i);
+}
+
 function onProdChange() {
   var box = document.getElementById('bomCheckBox');
   if (!box) return;
@@ -787,7 +927,7 @@ function onProdChange() {
   var res = checkBOMAvailability(pName, qty);
 
   if (!res.hasBOM) {
-    box.innerHTML = '<div class="warn-box">⚠️ สินค้านี้ยังไม่มีสูตร BOM กรุณากด "ตั้งค่าสูตรผลิต (BOM)" เพื่อผูกวัตถุดิบ</div>';
+    box.innerHTML = '<div class="warn-box">⚠️ สินค้านี้ยังไม่มีสูตร BOM กรุณากด "ตั้งค่า / แก้ไขสูตรผลิต (BOM)" เพื่อผูกวัตถุดิบ</div>';
     return;
   }
   var listHtml = res.items.map(function(it) {
@@ -798,16 +938,6 @@ function onProdChange() {
   box.innerHTML = '<div class="' + (res.ready ? 'info-box' : 'warn-box') + '">' +
     '<b>' + (res.ready ? '✅ วัตถุดิบในสต็อกเพียงพอสำหรับผลิต ' + qty + ' หน่วย' : '⚠️ วัตถุดิบในสต็อกไม่พอ กรุณาสั่งซื้อเพิ่มก่อนผลิตจริง') + '</b>' +
     '<ul style="margin:6px 0 0;padding-left:20px">' + listHtml + '</ul></div>';
-}
-
-function addBOM() {
-  var pVal = ((document.getElementById('bomProd') || {}).value || '').split('|');
-  var rVal = ((document.getElementById('bomRaw') || {}).value || '').split('|');
-  var per = Number((document.getElementById('bomPerUnit') || {}).value || 0);
-  if (per <= 0) return alert('กรุณาระบุปริมาณวัตถุดิบต่อ 1 หน่วย');
-  appendSheetRow('BOM', {
-    productCode: pVal[0], product: pVal[1], raw: rVal[0], perUnit: per, rawUnit: rVal[1]
-  });
 }
 
 function addProduction() {
@@ -829,7 +959,6 @@ function addProduction() {
   appendSheetRow('Production', row);
 }
 
-// ผลิตสำเร็จ -> ตัดสต็อกวัตถุดิบตาม BOM + เพิ่มสต็อกสินค้าสำเร็จรูปอัตโนมัติ
 function completeProduction(idx) {
   var x = dataFor('Production')[idx];
   if (!x) return;
@@ -838,23 +967,20 @@ function completeProduction(idx) {
     if (!confirm('วัตถุดิบในสต็อกบางรายการไม่พอ ต้องการยืนยันผลิตสำเร็จและตัดสต็อกวัตถุดิบติดลบหรือไม่?')) return;
   }
 
-  // 1. ตัดสต็อกวัตถุดิบแต่ละรายการ
   check.items.forEach(function(it) {
     if (it.stockObj) {
-      it.stockObj.qty = Number((Number(it.stockObj.qty || 0) - it.req).toFixed(2));
+      it.stockObj.qty = Number((Number(it.stockObj.qty || 0) - it.req).toFixed(3));
       it.stockObj.status = it.stockObj.qty <= Number(it.stockObj.min || 0) ? 'วัตถุดิบใกล้หมด' : 'ปกติ';
       updateSheetRow('Stock', it.stockObj);
     }
   });
 
-  // 2. เพิ่มสต็อกสินค้าสำเร็จรูป
   var prodObj = dataFor('Products').find(function(p) { return p.name === x.product; });
   if (prodObj) {
     prodObj.stock = Number(prodObj.stock || 0) + Number(x.qty || 0);
     updateSheetRow('Products', prodObj);
   }
 
-  // 3. อัปเดตสถานะใบสั่งผลิต
   x.status = 'สำเร็จ';
   x.material = 'ตัดสต็อกแล้ว: ' + check.text;
   updateSheetRow('Production', x, function() {
@@ -862,10 +988,10 @@ function completeProduction(idx) {
   });
 }
 
-// ==================== 3. STOCK (เชื่อมซัพพลายเออร์ + รับวัตถุดิบเข้าสต็อก) ====================
+// ==================== 3. STOCK ====================
 function pageStock() {
   var allStock = dataFor('Stock');
-  var rows = filterRows(allStock, ['name', 'code', 'status']);
+  var rows = filterRows(allStock, ['name', 'code', 'status', 'supplier']);
   var sups = dataFor('Suppliers').filter(function(s) { return s.status === 'ใช้งาน'; });
 
   return dataSourceBanner() +
@@ -893,7 +1019,8 @@ function pageStock() {
             '<div><label>จำนวนเริ่มต้น</label><input id="sQty" type="number" value="0"></div>' +
             '<div><label>หน่วย</label><input id="sUnit" value="กก."></div>' +
             '<div><label>จุดแจ้งเตือนขั้นต่ำ</label><input id="sMin" type="number" value="5"></div>' +
-          '</div><br>' +
+          '</div>' +
+          '<div style="margin-top:10px"><label>ซัพพลายเออร์หลัก</label><select id="sSup">' + sups.map(function(s) { return '<option>' + s.name + '</option>'; }).join('') + '</select></div><br>' +
           '<button class="btn" onclick="addStock()">💾 สร้างรายการใหม่</button>' +
         '</div>' +
       '</div>'
@@ -922,7 +1049,7 @@ function receiveStock() {
   var addQ = Number((document.getElementById('inQty') || {}).value || 0);
   if (!st || addQ <= 0) return alert('กรุณาระบุจำนวนที่รับเข้า');
 
-  st.qty = Number((Number(st.qty || 0) + addQ).toFixed(2));
+  st.qty = Number((Number(st.qty || 0) + addQ).toFixed(3));
   st.supplier = (document.getElementById('inSup') || {}).value;
   var exp = (document.getElementById('inExp') || {}).value;
   if (exp) st.exp = exp;
@@ -945,7 +1072,8 @@ function addStock() {
     unit: (document.getElementById('sUnit') || {}).value,
     min: min,
     status: qty <= min ? 'วัตถุดิบใกล้หมด' : 'ปกติ',
-    exp: '-'
+    exp: '-',
+    supplier: (document.getElementById('sSup') || {}).value || ''
   });
 }
 
