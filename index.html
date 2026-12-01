@@ -2,1451 +2,738 @@
 <html lang="th">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>OK1 ERP — ระบบจัดการร้านผลิตอาหาร (Integrated Workflow)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OK1 ERP — ระบบบริหารจัดการโรงงานและงานขาย</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:'Segoe UI',Tahoma,sans-serif;background:#f4f1ff;color:#22123e}
-a{color:#5b2ea6}
-header{background:#22123e;color:#fff;padding:12px 18px;display:flex;justify-content:space-between;gap:12px;align-items:center;position:sticky;top:0;z-index:10;flex-wrap:wrap}
-header b{font-size:20px}header b span{color:#f5c451}
-.pill{background:#f5c451;color:#22123e;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:800}
-.layout{display:flex;max-width:1440px;margin:0 auto}
-nav{width:265px;flex:0 0 265px;background:#fff;border-right:1px solid #e5ddff;min-height:calc(100vh - 58px);padding:14px;position:sticky;top:58px;height:calc(100vh - 58px);overflow:auto}
-nav h4{margin:16px 6px 6px;font-size:11px;color:#7c6a9c;letter-spacing:.06em;border-bottom:1px solid #f0ebff;padding-bottom:4px}
-nav button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:transparent;border:0;padding:10px 12px;border-radius:10px;cursor:pointer;font-size:14px;color:#22123e;margin-bottom:2px}
-nav button.active,nav button:hover{background:#efe7ff;font-weight:700;color:#4a1d96}
-nav .step-num{background:#22123e;color:#fff;font-size:11px;width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
-nav button.active .step-num{background:#f5c451;color:#22123e}
-main{flex:1;padding:18px;min-width:0}
-.topbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:12px}
-h1{margin:4px 0 2px;font-size:24px}.muted{color:#666;font-size:13px}
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}
-.kpi{background:#fff;border:1px solid #e5ddff;border-radius:16px;padding:14px;box-shadow:0 2px 6px rgba(34,18,62,.03)}
-.kpi b{font-size:22px;display:block;margin-top:4px}.kpi small{display:block;color:#666}
-.card{background:#fff;border:1px solid #e5ddff;border-radius:16px;padding:16px;margin-bottom:14px;overflow-x:auto;box-shadow:0 2px 8px rgba(34,18,62,.03)}
-.card h3{margin:0 0 12px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
-.card.highlight{border:2px solid #5b2ea6;background:#faf8ff}
-table{width:100%;border-collapse:collapse;font-size:13.5px}
-th,td{padding:10px 8px;border-bottom:1px solid #eee;text-align:left;vertical-align:middle}
-th{background:#22123e;color:#fff;white-space:nowrap}
-tr:hover td{background:#faf8ff}
-.badge{padding:4px 9px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap;display:inline-block}
-.ok{background:#e6f7ec;color:#157347}.warn{background:#fff3cd;color:#8a6d00}.bad{background:#fde8e8;color:#a00}.info{background:#e8f0ff;color:#1d4ed8}.gray{background:#eee;color:#444}
-input,select,textarea{padding:9px 10px;border:1px solid #ccc;border-radius:9px;width:100%;font-size:14px;background:#fff}
-input:focus,select:focus{outline:none;border-color:#5b2ea6;box-shadow:0 0 0 2px rgba(91,46,166,.15)}
-label{font-size:12px;font-weight:700;display:block;margin-bottom:4px;color:#3b2663}
-.row{display:grid;gap:12px}.r2{grid-template-columns:1fr 1fr}.r3{grid-template-columns:1fr 1fr 1fr}.r4{grid-template-columns:1fr 1fr 1fr 1fr}
-.btn{background:#22123e;color:#fff;border:0;padding:10px 16px;border-radius:999px;cursor:pointer;font-weight:700;font-size:13.5px;display:inline-flex;align-items:center;gap:6px}
-.btn:hover{opacity:.92}.btn.gold{background:#f5c451;color:#22123e}.btn.green{background:#157347;color:#fff}.btn.blue{background:#1d4ed8;color:#fff}.btn.red{background:#dc2626;color:#fff}.btn.ghost{background:#eee;color:#22123e}
-.btn.small{padding:5px 10px;font-size:12px}.btn:disabled{opacity:.5;cursor:not-allowed}
-.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
-.toolbar input{max-width:260px}
-.workflow-bar{display:flex;gap:8px;flex-wrap:wrap;background:#efe7ff;padding:10px 14px;border-radius:12px;margin-bottom:14px;align-items:center;font-size:13px}
-.workflow-step{background:#fff;padding:5px 12px;border-radius:999px;font-weight:700;color:#22123e;border:1px solid #d5c4ff}
-.info-box{background:#f0f7ff;border:1px solid #bae0ff;border-radius:10px;padding:10px 12px;font-size:13px;margin-top:8px;line-height:1.5}
-.warn-box{background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:10px 12px;font-size:13px;margin-top:8px;color:#92400e}
-.toast{position:fixed;right:16px;bottom:16px;background:#22123e;color:#fff;padding:12px 18px;border-radius:12px;z-index:9999;display:none;max-width:90vw;box-shadow:0 6px 20px rgba(0,0,0,.25);font-weight:600}
-.config{background:#fff3cd;border:1px solid #e6b800;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.7}
-.flex{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.hamburger{display:none;background:#f5c451;color:#22123e;border:0;padding:8px 12px;border-radius:999px;font-weight:700;cursor:pointer;font-size:16px}
-.navBackdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:998;cursor:pointer}
-.closeNav{position:sticky!important;top:36px!important;z-index:5!important;display:none!important;width:100%;text-align:right!important;background:#f5c451!important;color:#22123e!important;font-weight:800!important;border-radius:10px!important;margin-bottom:8px!important}
-.logoutNav{position:sticky!important;top:0!important;z-index:6!important;display:block!important;width:100%;text-align:center!important;background:#fde8e8!important;color:#a00!important;font-weight:800!important;border:1px solid #f5a3a3!important;border-radius:10px!important;margin-bottom:8px!important}
-@media(max-width:900px){
- .kpis{grid-template-columns:repeat(2,1fr)}.r2,.r3,.r4{grid-template-columns:1fr}
- .layout{display:block}main{padding:12px 12px 24px;width:100%}header{padding:10px 12px}header b{font-size:17px}
- .hamburger{display:inline-block}
- nav{display:block!important;position:fixed!important;left:0;top:0;bottom:0;width:280px!important;max-width:85vw!important;flex:none!important;z-index:999;background:#fff;box-shadow:4px 0 20px rgba(0,0,0,.3);padding:14px;overflow:auto;height:100vh!important;min-height:0!important;transform:translateX(-105%);transition:transform .22s ease;visibility:hidden}
- nav.open{transform:translateX(0)!important;visibility:visible!important}
- .closeNav{display:block!important}.card table{min-width:640px}
-}
+  :root {
+    --primary: #4a1d96;
+    --primary-dark: #22123e;
+    --primary-soft: #efe7ff;
+    --gold: #f5c451;
+    --bg: #f6f4fb;
+    --card: #ffffff;
+    --border: #e6def8;
+    --text: #22123e;
+    --muted: #6e5e8a;
+    --danger-bg: #fde8e8;
+    --danger-text: #a61b1b;
+    --danger-border: #f5a3a3;
+  }
+  * { box-sizing: border-box; font-family: 'Sarabun', 'Segoe UI', Tahoma, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
+
+  /* Sidebar */
+  aside {
+    width: 268px;
+    background: #ffffff;
+    border-right: 1px solid var(--border);
+    padding: 16px 12px;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+  }
+  .brand-box {
+    background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+    color: #fff;
+    padding: 14px 14px;
+    border-radius: 14px;
+    margin-bottom: 10px;
+  }
+  .brand-box .sys-title { font-size: 18px; font-weight: 800; letter-spacing: .02em; }
+  .brand-box .comp-sub { font-size: 12px; opacity: .88; margin-top: 2px; line-height: 1.4; }
+
+  nav { flex: 1; display: flex; flex-direction: column; }
+  nav h4 {
+    margin: 16px 6px 6px;
+    font-size: 12px;
+    color: #5b2ea6;
+    letter-spacing: .03em;
+    border-bottom: 1px solid #ece4ff;
+    padding-bottom: 5px;
+    font-weight: 800;
+  }
+  nav button {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: 0;
+    padding: 9px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 13.8px;
+    color: var(--text);
+    margin-bottom: 2px;
+    transition: background .15s, color .15s;
+  }
+  nav button.active, nav button:hover {
+    background: var(--primary-soft);
+    font-weight: 700;
+    color: var(--primary);
+  }
+  nav .sub-ico {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    background: #f3efff;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+  nav button.active .sub-ico {
+    background: var(--gold);
+    color: var(--primary-dark);
+  }
+  nav button.sidebar-logout {
+    margin-top: 18px;
+    background: var(--danger-bg);
+    color: var(--danger-text);
+    font-weight: 800;
+    border: 1px solid var(--danger-border);
+    justify-content: center;
+  }
+  nav button.sidebar-logout:hover {
+    background: #fbd5d5;
+    color: #821111;
+  }
+  .closeNav, .menuToggle { display: none; }
+
+  /* Main Area */
+  main { flex: 1; padding: 20px 24px; overflow-y: auto; }
+  .topbar {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .topbar h1 { margin: 0; font-size: 20px; color: var(--primary-dark); }
+  .muted { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .role-badge {
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-weight: 700;
+    font-size: 12.5px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  /* Cards & Forms */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 16px;
+    box-shadow: 0 2px 8px rgba(34,18,62,.03);
+  }
+  .card.highlight { border-left: 4px solid var(--primary); }
+  .card h3 { margin: 0 0 12px; font-size: 16px; color: var(--primary-dark); }
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .kpi {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+  }
+  .kpi .lbl { font-size: 12.5px; color: var(--muted); }
+  .kpi .val { font-size: 22px; font-weight: 800; color: var(--primary); margin-top: 4px; }
+
+  .row { display: grid; gap: 12px; }
+  .r2 { grid-template-columns: repeat(2, 1fr); }
+  .r3 { grid-template-columns: repeat(3, 1fr); }
+  label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; color: var(--primary-dark); }
+  input, select, textarea {
+    width: 100%;
+    padding: 9px 11px;
+    border: 1px solid #d7c9f5;
+    border-radius: 9px;
+    font-size: 14px;
+    background: #fff;
+    color: var(--text);
+  }
+  input:focus, select:focus, textarea:focus { outline: 2px solid #cbb4fa; border-color: var(--primary); }
+
+  .btn {
+    border: 0;
+    border-radius: 9px;
+    padding: 9px 15px;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn.primary { background: var(--primary); color: #fff; }
+  .btn.gold { background: var(--gold); color: var(--primary-dark); }
+  .btn.ghost { background: #f2edff; color: var(--primary); }
+  .btn.small { padding: 6px 10px; font-size: 12.5px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { padding: 10px 10px; border-bottom: 1px solid #efeaf9; text-align: left; }
+  th { background: #faf7ff; color: var(--primary-dark); font-weight: 800; }
+
+  .doc-preview {
+    background: #fff;
+    border: 1.5px dashed #b9a4e8;
+    border-radius: 12px;
+    padding: 18px;
+  }
+  .doc-header {
+    border-bottom: 2px solid var(--primary-dark);
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+  }
+  .doc-header .doc-sys { font-size: 12px; font-weight: 800; color: var(--primary); text-transform: uppercase; }
+  .doc-header .doc-comp { font-size: 18px; font-weight: 800; color: var(--primary-dark); margin: 2px 0; }
+  .doc-header .doc-meta { font-size: 13px; color: #433659; line-height: 1.55; }
+
+  .toast {
+    position: fixed;
+    bottom: 18px;
+    right: 18px;
+    background: var(--primary-dark);
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    display: none;
+    z-index: 999;
+  }
+
+  /* Login overlay */
+  #loginScreen {
+    position: fixed; inset: 0;
+    background: linear-gradient(135deg, #22123e, #4a1d96);
+    display: none; align-items: center; justify-content: center;
+    padding: 16px; z-index: 1000;
+  }
+  .login-box {
+    background: #fff; width: 100%; max-width: 390px;
+    border-radius: 16px; padding: 24px;
+    box-shadow: 0 12px 32px rgba(0,0,0,.25);
+  }
+
+  @media (max-width: 820px) {
+    body { flex-direction: column; }
+    aside {
+      position: fixed; top: 0; left: 0; bottom: 0; z-index: 500;
+      transform: translateX(-100%); transition: transform .2s;
+      overflow-y: auto;
+    }
+    aside.open { transform: translateX(0); }
+    .closeNav {
+      display: block; width: 100%; background: #f3efff; border: 0;
+      padding: 8px; border-radius: 8px; font-weight: 700; margin-bottom: 8px; cursor: pointer;
+    }
+    .menuToggle { display: inline-flex; }
+    .r2, .r3 { grid-template-columns: 1fr; }
+  }
 </style>
 </head>
 <body>
 
-<div id="loginScreen" style="position:fixed;inset:0;background:#22123e;z-index:1000;display:none;align-items:center;justify-content:center;padding:16px">
-  <div style="background:#fff;border-radius:20px;padding:28px;width:100%;max-width:420px;text-align:center">
-    <div style="font-size:42px">🥫</div>
-    <h2 style="margin:8px 0 2px">OK1 ERP</h2>
-    <p style="color:#666;font-size:13px;margin:0 0 16px">ระบบร้านผลิตอาหาร — น้ำพริกเผา • หมูหยอง • ไส้กรอก</p>
-    <label style="text-align:left">ผู้ใช้</label>
-    <select id="loginName"></select><br>
-    <label style="text-align:left">รหัสผ่าน</label>
-    <input id="loginPass" type="password" placeholder="เช่น 1111" onkeydown="if(event.key==='Enter')doLogin()"><br><br>
-    <button class="btn gold" style="width:100%;justify-content:center" onclick="doLogin()">เข้าสู่ระบบ</button>
-    <p class="muted" style="margin-top:12px">เจ้าของ 1111 • แอดมิน 2222 • คนผลิต 3333 • บัญชี 4444</p>
-  </div>
-</div>
-
-<header>
-  <button class="hamburger" onclick="toggleMobileMenu()">☰ เมนู</button>
-  <div><b>OK1 <span>ERP</span></b> &nbsp;<span style="font-size:13px;opacity:.9">ระบบขาย & ผลิตเชื่อมโยงอัตโนมัติ</span></div>
-  <div class="flex">
-    <span class="pill" id="appVer">v2.1 Integrated</span>
-    <span id="conn" class="pill">● โหมดทดลอง (Demo)</span>
-    <select id="roleSel" style="width:auto;padding:5px 10px" onchange="setRole(this.value)">
-      <option value="owner">บทบาท: เจ้าของ</option>
-      <option value="admin">แอดมิน</option>
-      <option value="staff">พนักงาน / คนผลิต</option>
-      <option value="accounting">สำนักงานบัญชี</option>
-    </select>
-    <button class="btn gold small" onclick="doLogout()">🚪 ออกจากระบบ</button>
-  </div>
-</header>
-
-<div class="navBackdrop" id="navBackdrop" onclick="toggleMobileMenu(true)"></div>
-<div class="layout">
+<aside id="sidebar">
+  <div class="brand-box" id="brandBox"></div>
   <nav id="nav"></nav>
-  <main id="page"></main>
+</aside>
+
+<main>
+  <!-- Topbar: ไม่มีปุ่มออกจากระบบแล้ว คงเหลือไว้เฉพาะปุ่มออกจากระบบบน Sidebar -->
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <button class="btn ghost small menuToggle" onclick="toggleMobileMenu()">☰ เมนู</button>
+      <div>
+        <h1 id="pageTitle">แดชบอร์ดภาพรวม</h1>
+        <div class="muted" id="pageSub">ภาพรวมสถานะงานขาย งานผลิต และสต็อก</div>
+      </div>
+    </div>
+    <div class="role-badge" id="roleBadge">ผู้ใช้งาน: เจ้าของระบบ (Owner)</div>
+  </div>
+
+  <div id="content"></div>
+</main>
+
+<div id="loginScreen">
+  <div class="login-box">
+    <h2 style="margin:0 0 6px;color:#22123e;" id="loginSysTitle">OK1 ERP</h2>
+    <div class="muted" style="margin-bottom:16px;">เข้าสู่ระบบเพื่อใช้งาน (คลิกปุ่มด้านล่างเพื่อเข้าใช้งานอีกครั้ง)</div>
+    <label>เลือกบทบาทผู้ใช้งาน</label>
+    <select id="loginRole" style="margin-bottom:14px;">
+      <option value="owner">เจ้าของระบบ (Owner)</option>
+      <option value="admin">แอดมิน (Admin)</option>
+      <option value="staff">ฝ่ายผลิต / คลังสินค้า (Staff)</option>
+      <option value="accounting">ฝ่ายบัญชี (Accounting)</option>
+    </select>
+    <button class="btn primary" style="width:100%;justify-content:center;" onclick="doLogin()">🔐 เข้าสู่ระบบ</button>
+  </div>
 </div>
+
 <div class="toast" id="toast"></div>
 
 <script>
-var API = localStorage.getItem('ok1_api') || '';
-var LIVE = null, LOAD_FAILED = false;
-var ROLE = localStorage.getItem('ok1_role') || 'owner';
+// ================= STATE & FACTORY CONFIG =================
 var CURRENT = 'dashboard';
-var FILTER = { q: '', status: 'ทั้งหมด' };
-var SHOW_FORM = { orders: true, production: true, stockIn: false, customers: false, products: false, suppliers: false, bom: false };
-var EDIT_CUST = -1, EDIT_PROD = -1, EDIT_SUP = -1, EDIT_BOM = -1;
+var ROLE = localStorage.getItem('ok1_role') || 'owner';
 
-// โครงสร้างคอลัมน์ตรงตาม OK1-ERP-Code.gs 100%
-var SHEET_COLS = {
-  Orders: ['date', 'no', 'customer', 'product', 'qty', 'unit', 'total', 'channel', 'status', 'deliveryDate', 'deliveryNote'],
-  Products: ['code', 'name', 'unit', 'price', 'stock', 'status'],
-  Stock: ['code', 'name', 'qty', 'unit', 'min', 'status', 'exp', 'supplier'],
-  Customers: ['name', 'type', 'phone', 'province', 'addr', 'status'],
-  Suppliers: ['name', 'phone', 'credit', 'status'],
-  Production: ['date', 'product', 'qty', 'unit', 'worker', 'shift', 'material', 'status'],
-  Accounting: ['month', 'income', 'expense', 'status', 'note', 'locked'],
-  Users: ['name', 'pass', 'role', 'note'],
-  BOM: ['productCode', 'product', 'raw', 'perUnit', 'rawUnit']
+var DEFAULT_FACTORY = {
+  systemName: 'OK1 ERP',
+  companyName: 'บริษัท โอเคหนึ่ง โปรดักชั่น จำกัด',
+  address: '123/45 ถนนแจ้งวัฒนะ แขวงทุ่งสองห้อง เขตหลักสี่ กรุงเทพมหานคร 10210',
+  taxId: '0105566001234',
+  contact: 'โทร. 02-123-4567 | อีเมล: finance@ok1erp.co.th | LINE: @ok1erp'
 };
 
-var DEMO = {
-  Orders: [
-    { _rowIndex: 2, date: '2026-11-25', no: 'ORD-001', customer: 'อารีย์', product: 'น้ำพริกเผาโฮมเมด', qty: 50, unit: 'กระปุก', total: 7500, channel: 'เงินสด', status: 'รอคอนเฟิร์ม', deliveryDate: '2026-11-28', deliveryNote: '' },
-    { _rowIndex: 3, date: '2026-11-24', no: 'ORD-002', customer: 'ร้านค้าปลีก กรุงเทพมหานคร', product: 'หมูหยองพรีเมียม', qty: 100, unit: 'กระปุก', total: 18000, channel: 'เครดิต', status: 'รอผลิต', deliveryDate: '2026-11-28', deliveryNote: '' },
-    { _rowIndex: 4, date: '2026-11-24', no: 'ORD-003', customer: 'อารีย์', product: 'เครื่องปรุงไส้กรอก', qty: 20, unit: 'ถุง', total: 6000, channel: 'เงินสด', status: 'ส่งแล้ว', deliveryDate: '2026-11-27', deliveryNote: 'ส่งโดยพี่ดำ' }
+function getFactory() {
+  try {
+    var saved = JSON.parse(localStorage.getItem('ok1_factory') || 'null');
+    return Object.assign({}, DEFAULT_FACTORY, saved || {});
+  } catch (e) {
+    return Object.assign({}, DEFAULT_FACTORY);
+  }
+}
+
+function getSheetUrl() {
+  return localStorage.getItem('ok1_sheet_url') || '';
+}
+
+// ================= SAMPLE DATA =================
+var DB = {
+  orders: [
+    { no: 'SO-202612-001', date: '2026-12-01', customer: 'บจก. สยามเทรดดิ้ง', product: 'ซอสปรุงรสสูตรต้นตำรับ 500ml', qty: 120, unit: 'ขวด', total: 5400, status: 'รอดำเนินการ' },
+    { no: 'SO-202612-002', date: '2026-12-01', customer: 'ร้านเจ๊พรค้าส่ง', product: 'น้ำจิ้มสุกี้สูตรเข้มข้น 350ml', qty: 80, unit: 'ขวด', total: 3200, status: 'พร้อมจัดส่ง' }
   ],
-  Products: [
-    { _rowIndex: 2, code: 'P-001', name: 'น้ำพริกเผาโฮมเมด', unit: 'กระปุก', price: 150, stock: 120, status: 'ใช้งาน' },
-    { _rowIndex: 3, code: 'P-002', name: 'หมูหยองพรีเมียม', unit: 'กระปุก', price: 180, stock: 45, status: 'ใช้งาน' },
-    { _rowIndex: 4, code: 'P-003', name: 'เครื่องปรุงไส้กรอก', unit: 'ถุง', price: 300, stock: 30, status: 'ใช้งาน' },
-    { _rowIndex: 5, code: 'P-801', name: 'สินค้าพิเศษ P-801', unit: 'กระปุก', price: 199, stock: 0, status: 'ใช้งาน' }
+  customers: [
+    { code: 'C-001', name: 'บจก. สยามเทรดดิ้ง', taxId: '0105559012345', phone: '02-888-9900', addr: 'เขตบางรัก กรุงเทพฯ' },
+    { code: 'C-002', name: 'ร้านเจ๊พรค้าส่ง', taxId: '3100900123456', phone: '081-234-5678', addr: 'อ.เมือง จ.นนทบุรี' }
   ],
-  Stock: [
-    { _rowIndex: 2, code: 'RM-001', name: 'เนื้อหมูสันนอก', qty: 25, unit: 'กก.', min: 20, status: 'ปกติ', exp: '2026-12-10', supplier: 'ซัพพลายเออร์ หมูสด' },
-    { _rowIndex: 3, code: 'RM-002', name: 'พริกแห้ง จินดา', qty: 8, unit: 'กก.', min: 10, status: 'วัตถุดิบใกล้หมด', exp: '2026-12-20', supplier: 'ซัพพลายเออร์ พริกแห้ง' },
-    { _rowIndex: 4, code: 'RM-003', name: 'กระเทียม', qty: 15, unit: 'กก.', min: 5, status: 'ปกติ', exp: '2026-12-15', supplier: 'ซัพพลายเออร์ พริกแห้ง' },
-    { _rowIndex: 5, code: 'RM-004', name: 'กระปุก', qty: 500, unit: 'ใบ', min: 100, status: 'ปกติ', exp: '-', supplier: 'ซัพพลายเออร์ บรรจุภัณฑ์' }
+  products: [
+    { sku: 'FG-001', name: 'ซอสปรุงรสสูตรต้นตำรับ 500ml', price: 45, stock: 240, unit: 'ขวด' },
+    { sku: 'FG-002', name: 'น้ำจิ้มสุกี้สูตรเข้มข้น 350ml', price: 40, stock: 150, unit: 'ขวด' }
   ],
-  Customers: [
-    { _rowIndex: 2, name: 'อารีย์', type: 'ปลีก', phone: '081-234-5678', province: 'กรุงเทพมหานคร', addr: '12/3 หมู่ 1 เขตจตุจักร', status: 'ใช้งาน' },
-    { _rowIndex: 3, name: 'ร้านค้าปลีก กรุงเทพมหานคร', type: 'เครดิต', phone: '02-987-6543', province: 'กรุงเทพมหานคร', addr: 'ตลาดไท โซน 2', status: 'ใช้งาน' }
+  production: [
+    { no: 'MO-202612-001', date: '2026-12-01', product: 'ซอสปรุงรสสูตรต้นตำรับ 500ml', qty: 200, bom: 'ถั่วเหลืองหมัก 40 กก., น้ำตาลทราย 15 กก., ขวด PET 200 ใบ', status: 'กำลังผลิต' }
   ],
-  Suppliers: [
-    { _rowIndex: 2, name: 'ซัพพลายเออร์ หมูสด', phone: '081-111-2222', credit: 'เครดิต 7 วัน', status: 'ใช้งาน' },
-    { _rowIndex: 3, name: 'ซัพพลายเออร์ พริกแห้ง', phone: '089-333-4444', credit: 'เงินสด', status: 'ใช้งาน' },
-    { _rowIndex: 4, name: 'ซัพพลายเออร์ บรรจุภัณฑ์', phone: '02-555-6666', credit: 'เครดิต 15 วัน', status: 'ใช้งาน' }
+  rawMaterials: [
+    { code: 'RM-001', name: 'ถั่วเหลืองหมักเกรด A', stock: 320, min: 100, unit: 'กก.', supplier: 'บจก. เกษตรไทยซัพพลาย' },
+    { code: 'RM-002', name: 'ขวด PET 500ml พร้อมฝา', stock: 850, min: 300, unit: 'ใบ', supplier: 'บจก. ไทยแพ็คเกจจิ้ง' }
   ],
-  Production: [
-    { _rowIndex: 2, date: '2026-11-25', product: 'น้ำพริกเผาโฮมเมด', qty: 50, unit: 'กระปุก', worker: 'คนผลิต กะเช้า', shift: 'กะเช้า', material: 'พริกแห้ง จินดา 5.00 กก., กระเทียม 2.50 กก., กระปุก 50 ใบ', status: 'รอผลิต' },
-    { _rowIndex: 3, date: '2026-11-24', product: 'หมูหยองพรีเมียม', qty: 100, unit: 'กระปุก', worker: 'คนผลิต กะเช้า', shift: 'กะเช้า', material: 'เนื้อหมูสันนอก 20.00 กก., กระปุก 100 ใบ', status: 'สำเร็จ' }
+  suppliers: [
+    { code: 'SUP-01', name: 'บจก. เกษตรไทยซัพพลาย', contact: 'คุณสมชาย 089-111-2233', category: 'วัตถุดิบเกษตร' },
+    { code: 'SUP-02', name: 'บจก. ไทยแพ็คเกจจิ้ง', contact: 'คุณวิภา 086-444-5566', category: 'บรรจุภัณฑ์' }
   ],
-  Accounting: [
-    { _rowIndex: 2, month: '2026-11', income: 128500, expense: 76400, status: 'รอคอนเฟิร์ม', note: 'รอส่งต่อสำนักงานบัญชี', locked: false },
-    { _rowIndex: 3, month: '2026-10', income: 112000, expense: 69000, status: 'ล็อคแล้ว', note: 'ส่งแล้ว / ล็อคแล้ว', locked: true }
-  ],
-  Users: [
-    { _rowIndex: 2, name: 'เจ้าของ', role: 'owner', pass: '1111', note: 'ดูได้ทุกอย่าง / ล็อคยอดเดือนได้' },
-    { _rowIndex: 3, name: 'แอดมิน', role: 'admin', pass: '2222', note: 'จัดการออเดอร์ สต็อก ผลิต' },
-    { _rowIndex: 4, name: 'คนผลิต', role: 'staff', pass: '3333', note: 'ดูผลิต + เบิกวัตถุดิบ' },
-    { _rowIndex: 5, name: 'สำนักงานบัญชี', role: 'accounting', pass: '4444', note: 'ดูบัญชีอย่างเดียว' }
-  ],
-  BOM: [
-    { _rowIndex: 2, productCode: 'P-001', product: 'น้ำพริกเผาโฮมเมด', raw: 'พริกแห้ง จินดา', perUnit: 0.1, rawUnit: 'กก.' },
-    { _rowIndex: 3, productCode: 'P-001', product: 'น้ำพริกเผาโฮมเมด', raw: 'กระเทียม', perUnit: 0.05, rawUnit: 'กก.' },
-    { _rowIndex: 4, productCode: 'P-001', product: 'น้ำพริกเผาโฮมเมด', raw: 'กระปุก', perUnit: 1, rawUnit: 'ใบ' },
-    { _rowIndex: 5, productCode: 'P-002', product: 'หมูหยองพรีเมียม', raw: 'เนื้อหมูสันนอก', perUnit: 0.2, rawUnit: 'กก.' },
-    { _rowIndex: 6, productCode: 'P-002', product: 'หมูหยองพรีเมียม', raw: 'กระปุก', perUnit: 1, rawUnit: 'ใบ' },
-    { _rowIndex: 7, productCode: 'P-003', product: 'เครื่องปรุงไส้กรอก', raw: 'กระเทียม', perUnit: 0.02, rawUnit: 'กก.' }
+  users: [
+    { username: 'owner01', name: 'คุณธนากร (เจ้าของ)', role: 'owner', status: 'ใช้งานอยู่' },
+    { username: 'admin01', name: 'คุณนภาพร (แอดมิน)', role: 'admin', status: 'ใช้งานอยู่' },
+    { username: 'prod01', name: 'คุณสมศักดิ์ (หัวหน้าผลิต)', role: 'staff', status: 'ใช้งานอยู่' },
+    { username: 'acc01', name: 'คุณกัญญา (บัญชี)', role: 'accounting', status: 'ใช้งานอยู่' }
   ]
 };
 
-var SHEETMAP = {
-  Orders: { 'วันที่': 'date', 'เลขที่': 'no', 'ลูกค้า': 'customer', 'สินค้า': 'product', 'จำนวน': 'qty', 'หน่วย': 'unit', 'ยอด': 'total', 'ช่องทาง': 'channel', 'สถานะ': 'status', 'วันที่จัดส่ง': 'deliveryDate', 'หมายเหตุจัดส่ง': 'deliveryNote' },
-  Products: { 'รหัส': 'code', 'สินค้า': 'name', 'หน่วย': 'unit', 'ราคา': 'price', 'สต็อก': 'stock', 'สถานะ': 'status' },
-  Stock: { 'รหัส': 'code', 'วัตถุดิบ': 'name', 'จำนวน': 'qty', 'หน่วย': 'unit', 'ขั้นต่ำ': 'min', 'สถานะ': 'status', 'วันหมดอายุ': 'exp', 'ซัพพลายเออร์หลัก': 'supplier' },
-  Customers: { 'ชื่อลูกค้า': 'name', 'ชื่อ': 'name', 'ประเภท': 'type', 'เบอร์หลัก': 'phone', 'จังหวัด': 'province', 'ที่อยู่': 'addr', 'สถานะ': 'status' },
-  Suppliers: { 'ชื่อซัพพลายเออร์': 'name', 'ชื่อ': 'name', 'เบอร์หลัก': 'phone', 'เครดิต': 'credit', 'สถานะ': 'status' },
-  Production: { 'วันที่': 'date', 'สินค้า': 'product', 'จำนวน': 'qty', 'หน่วย': 'unit', 'คนผลิต': 'worker', 'กะ': 'shift', 'เบิกใช้ผลิต': 'material', 'สถานะ': 'status' },
-  Accounting: { 'เดือน': 'month', 'รายรับ': 'income', 'รายจ่าย': 'expense', 'สถานะ': 'status', 'หมายเหตุ': 'note', 'ล็อคแล้ว': 'locked' },
-  Users: { 'ชื่อผู้ใช้': 'name', 'รหัสผ่าน': 'pass', 'บทบาท': 'role', 'สิทธิ์': 'note' },
-  BOM: { 'รหัสสินค้า': 'productCode', 'สินค้า': 'product', 'วัตถุดิบ': 'raw', 'จำนวนต่อหน่วย': 'perUnit', 'ต่อหน่วย': 'perUnit', 'หน่วย': 'rawUnit', 'หน่วยวัตถุดิบ': 'rawUnit' }
-};
-
-function toDateOnly(v) {
-  if (!v) return v;
-  var s = String(v);
-  if (/T\d/.test(s)) return s.slice(0, 10);
-  return v;
-}
-
-function normalizeRow(r, sheet, idx) {
-  var o = { _rowIndex: idx + 2 };
-  var mp = SHEETMAP[sheet] || {};
-  Object.keys(r || {}).forEach(function(k) {
-    var v = toDateOnly(r[k]);
-    var nk = mp[k] || mp[String(k).trim()] || k;
-    o[nk] = v;
-    if (['qty', 'total', 'price', 'stock', 'min', 'income', 'expense', 'perUnit'].indexOf(nk) >= 0) {
-      var n = Number(String(v).replace(/[^0-9.\-]/g, ''));
-      if (!isNaN(n)) o[nk] = n;
-    }
-  });
-  return o;
-}
-
-function normalizeData(data) {
-  var out = {};
-  Object.keys(data || {}).forEach(function(k) {
-    out[k] = (data[k] || []).map(function(r, idx) { return normalizeRow(r, k, idx); });
-  });
-  return out;
-}
-
-function dataFor(key) {
-  if (LIVE && LIVE[key]) return LIVE[key];
-  return DEMO[key] || [];
-}
-
-function rowToValues(sheet, obj) {
-  var cols = SHEET_COLS[sheet] || [];
-  return cols.map(function(c) {
-    return obj[c] !== undefined && obj[c] !== null ? obj[c] : '';
-  });
-}
-
-function appendSheetRow(sheet, obj, callback) {
-  var list = dataFor(sheet);
-  obj._rowIndex = list.length + 2;
-  list.push(obj);
-  if (!API) {
-    toast('บันทึกในโหมดทดลองแล้ว ✅');
-    if (callback) callback(true);
-    render();
-    return;
-  }
-  fetch(API, {
-    method: 'POST',
-    body: JSON.stringify({ action: 'saveRow', sheet: sheet, values: rowToValues(sheet, obj) })
-  }).then(function(r) { return r.json(); }).then(function(j) {
-    if (j.ok) {
-      toast('บันทึกลง Google Sheet สำเร็จ ✅');
-      if (callback) callback(true);
-      loadAll();
-    } else {
-      toast('บันทึกไม่สำเร็จ: ' + (j.error || ''));
-    }
-  }).catch(function(e) { toast('เชื่อมต่อผิดพลาด: ' + e.message); });
-}
-
-function updateSheetRow(sheet, obj, callback) {
-  if (!API) {
-    toast('อัปเดตข้อมูลในโหมดทดลองแล้ว ✅');
-    if (callback) callback(true);
-    render();
-    return;
-  }
-  var payload = obj._rowIndex
-    ? { action: 'updateRowByIndex', sheet: sheet, rowIndex: obj._rowIndex, values: rowToValues(sheet, obj) }
-    : { action: 'updateRow', sheet: sheet, key: obj[SHEET_COLS[sheet][0]], values: rowToValues(sheet, obj) };
-
-  fetch(API, { method: 'POST', body: JSON.stringify(payload) })
-    .then(function(r) { return r.json(); })
-    .then(function(j) {
-      if (j.ok) {
-        if (callback) callback(true);
-        loadAll();
-      } else {
-        toast('อัปเดตไม่สำเร็จ: ' + (j.error || ''));
-      }
-    }).catch(function(e) { toast('เชื่อมต่อผิดพลาด: ' + e.message); });
-}
-
-function deleteSheetRow(sheet, idx, callback) {
-  var list = dataFor(sheet);
-  var target = list[idx];
-  if (!target) return;
-  var rowNum = target._rowIndex || (idx + 2);
-  list.splice(idx, 1);
-  list.forEach(function(item, i) { item._rowIndex = i + 2; });
-
-  if (!API) {
-    toast('ลบรายการในโหมดทดลองแล้ว 🗑️');
-    if (callback) callback(true);
-    render();
-    return;
-  }
-
-  fetch(API, {
-    method: 'POST',
-    body: JSON.stringify({ action: 'deleteRowByIndex', sheet: sheet, rowIndex: rowNum })
-  }).then(function(r) { return r.json(); }).then(function(j) {
-    if (j.ok) {
-      toast('ลบข้อมูลใน Google Sheet แล้ว 🗑️');
-      if (callback) callback(true);
-      loadAll();
-    } else {
-      toast('ลบไม่สำเร็จ: ' + (j.error || ''));
-      loadAll();
-    }
-  }).catch(function(e) { toast('เชื่อมต่อผิดพลาด: ' + e.message); });
-}
-
-function dataSourceBanner() {
-  if (!API) {
-    return '<div class="card" style="border:2px solid #e6b800;background:#fff3cd;padding:12px 16px"><b>⚠️ โหมดทดลอง (Demo)</b> — ข้อมูลขายและผลิตเชื่อมโยงกันบนหน้าจอนี้ทันที หากต้องการบันทึกถาวรลง Google Sheet <a href="#" onclick="go(\'settings\');return false">คลิกตั้งค่าเชื่อม Sheet</a></div>';
-  }
-  if (LOAD_FAILED) {
-    return '<div class="card" style="border:2px solid #f5a3a3;background:#fde8e8"><b>⚠️ เชื่อม Google Sheet ไม่สำเร็จ</b> <button class="btn gold small" onclick="loadAll()">🔄 ลองใหม่</button></div>';
-  }
-  return '';
-}
-
-function badge(s) {
-  var m = {
-    'รอคอนเฟิร์ม': 'warn', 'รอผลิต': 'warn', 'กำลังผลิต': 'info', 'ส่งแล้ว': 'info', 'จัดส่งแล้ว': 'info',
-    'สำเร็จ': 'ok', 'ยกเลิก': 'bad', 'ใช้งาน': 'ok', 'พักการสั่งซื้อ': 'bad',
-    'วัตถุดิบใกล้หมด': 'bad', 'ปกติ': 'ok', 'ล็อคแล้ว': 'bad', 'เครดิต': 'info', 'ปลีก': 'gray'
-  };
-  return '<span class="badge ' + (m[s] || 'gray') + '">' + (s || '') + '</span>';
-}
-
-function money(n) { return Number(n || 0).toLocaleString('th-TH') + ' ฿'; }
-
-function table(heads, rows) {
-  var cell = function(c) { return (c === undefined || c === null || c === 'undefined') ? '' : c; };
-  if (!rows.length) return '<p class="muted" style="text-align:center;padding:16px">ไม่พบข้อมูลตามเงื่อนไข</p>';
-  return '<div style="overflow-x:auto"><table><tr>' + heads.map(function(h) { return '<th>' + h + '</th>'; }).join('') + '</tr>' +
-    rows.map(function(r) { return '<tr>' + r.map(function(c) { return '<td>' + cell(c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table></div>';
-}
-
-function filterRows(rows, fields) {
-  var out = rows;
-  if (FILTER.q) {
-    var q = FILTER.q.toLowerCase();
-    out = out.filter(function(r) {
-      return fields.some(function(f) { return String(r[f] || '').toLowerCase().indexOf(q) >= 0; });
-    });
-  }
-  if (FILTER.status !== 'ทั้งหมด') {
-    out = out.filter(function(r) { return Object.values(r).indexOf(FILTER.status) >= 0; });
-  }
-  return out;
-}
-
-function searchBar(statuses) {
-  return '<div class="toolbar">' +
-    '<input placeholder="🔍 ค้นหาชื่อ, รหัส, เลขที่..." value="' + FILTER.q + '" oninput="FILTER.q=this.value;render()">' +
-    '<select style="max-width:190px" onchange="FILTER.status=this.value;render()"><option>ทั้งหมด</option>' +
-    statuses.map(function(s) { return '<option ' + (FILTER.status === s ? 'selected' : '') + '>' + s + '</option>'; }).join('') +
-    '</select>' +
-    (FILTER.q || FILTER.status !== 'ทั้งหมด' ? '<button class="btn ghost small" onclick="FILTER={q:\'\',status:\'ทั้งหมด\'};render()">ล้างตัวกรอง</button>' : '') +
-    '</div>';
-}
-
-function toast(m) {
-  var t = document.getElementById('toast');
-  t.textContent = m;
-  t.style.display = 'block';
-  clearTimeout(window.__toastT);
-  window.__toastT = setTimeout(function() { t.style.display = 'none'; }, 3500);
-}
-
-function checkBOMAvailability(productName, qty) {
-  var boms = dataFor('BOM').filter(function(b) { return b.product === productName || b.productCode === productName; });
-  var stocks = dataFor('Stock');
-  if (!boms.length) return { hasBOM: false, ready: true, items: [], text: 'ยังไม่ได้ตั้งสูตร BOM' };
-
-  var ready = true;
-  var items = boms.map(function(b) {
-    var req = Number((Number(b.perUnit || 0) * Number(qty || 0)).toFixed(3));
-    var st = stocks.find(function(s) { return s.name === b.raw; });
-    var avail = st ? Number(st.qty || 0) : 0;
-    var ok = avail >= req;
-    if (!ok) ready = false;
-    return { raw: b.raw, req: req, avail: avail, unit: b.rawUnit || (st ? st.unit : ''), ok: ok, stockObj: st };
-  });
-
-  var text = items.map(function(it) { return it.raw + ' ' + it.req + ' ' + it.unit; }).join(', ');
-  return { hasBOM: true, ready: ready, items: items, text: text };
-}
-
-function bomText(product, qty) {
-  return checkBOMAvailability(product, qty).text;
-}
-
+// ================= SIDEBAR MENU DEFINITION =================
+// ส่วนที่ไม่มีเครื่องหมาย - นำหน้า => หมวดหลัก (g)
+// ส่วนที่มีเครื่องหมาย - นำหน้า => รายการย่อยพร้อม Icon ขนาดเล็กที่มีความหมายตรงกับข้อความ
 var NAV = [
-  { k: 'dashboard', t: 'แดชบอร์ดภาพรวม', i: '📊', g: 'ภาพรวม & เอกสาร' },
-  { k: 'orders', t: '1. รับออร์เดอร์ขาย', i: '🧾', g: 'ขั้นตอนงานขาย (Sales)', step: '1' },
-  { k: 'customers', t: 'ทะเบียนลูกค้า', i: '👥', g: 'ขั้นตอนงานขาย (Sales)' },
-  { k: 'products', t: 'ทะเบียนสินค้า & สต็อกขาย', i: '🥫', g: 'ขั้นตอนงานขาย (Sales)' },
-  { k: 'production', t: '2. สั่งผลิต & สูตร BOM', i: '🏭', g: 'ขั้นตอนงานผลิต (Production)', step: '2' },
-  { k: 'stock', t: '3. สต็อก & รับวัตถุดิบ', i: '📦', g: 'ขั้นตอนงานผลิต (Production)', step: '3' },
-  { k: 'suppliers', t: 'ทะเบียนซัพพลายเออร์', i: '🚚', g: 'ขั้นตอนงานผลิต (Production)' },
-  { k: 'documents', t: '4. พิมพ์เอกสารใบสั่ง', i: '📄', g: 'เอกสาร & บัญชี', step: '4' },
-  { k: 'accounting', t: 'บัญชี / ล็อคยอดเดือน', i: '🧮', g: 'เอกสาร & บัญชี' },
-  { k: 'users', t: 'ผู้ใช้ / บทบาท', i: '👤', g: 'ตั้งค่าระบบ' },
-  { k: 'settings', t: 'ตั้งค่าเชื่อม Sheet', i: '⚙️', g: 'ตั้งค่าระบบ' }
+  // หมวดหลัก: ภาพรวม & เอกสาร
+  { k: 'dashboard', t: 'แดชบอร์ดภาพรวม', i: '📊', g: 'ภาพรวม & เอกสาร', sub: 'สรุปยอดขาย สถานะผลิต และสต็อกคงเหลือ' },
+
+  // หมวดหลัก: ขั้นตอนงานขาย (Sales)
+  { k: 'orders', t: 'รับออร์เดอร์ขาย', i: '🛒', g: 'ขั้นตอนงานขาย (Sales)', sub: 'บันทึกคำสั่งซื้อและตรวจสอบสต็อกพร้อมขาย' },
+  { k: 'customers', t: 'ทะเบียนลูกค้า', i: '🧑‍💼', g: 'ขั้นตอนงานขาย (Sales)', sub: 'ฐานข้อมูลลูกค้า ที่อยู่จัดส่ง และเลขผู้เสียภาษี' },
+  { k: 'products', t: 'ทะเบียนสินค้า & สต็อกขาย', i: '🏷️', g: 'ขั้นตอนงานขาย (Sales)', sub: 'รายการสินค้าสำเร็จรูป ราคาขาย และยอดคงคลัง' },
+
+  // หมวดหลัก: ขั้นตอนงานผลิต (Production)
+  { k: 'production', t: 'สั่งผลิต & สูตร BOM', i: '⚙️', g: 'ขั้นตอนงานผลิต (Production)', sub: 'เปิดใบสั่งผลิตและคำนวณวัตถุดิบตามสูตรมาตรฐาน' },
+  { k: 'stock', t: 'สต็อก & รับวัตถุดิบ', i: '📥', g: 'ขั้นตอนงานผลิต (Production)', sub: 'รับวัตถุดิบเข้าคลังและตรวจสอบจุดสั่งซื้อขั้นต่ำ' },
+  { k: 'suppliers', t: 'ทะเบียนซัพพลายเออร์', i: '🚛', g: 'ขั้นตอนงานผลิต (Production)', sub: 'รายชื่อผู้จำหน่ายวัตถุดิบและบรรจุภัณฑ์' },
+
+  // หมวดหลัก: เอกสาร & บัญชี
+  { k: 'documents', t: 'พิมพ์เอกสารใบสั่ง', i: '🖨️', g: 'เอกสาร & บัญชี', sub: 'ออกใบสั่งขาย / ใบส่งของ / ใบสั่งผลิตพร้อมหัวเอกสารโรงงาน' },
+  { k: 'accounting', t: 'บัญชี / ล็อคยอดเดือน', i: '📒', g: 'เอกสาร & บัญชี', sub: 'สรุปรายรับ-ต้นทุนประจำเดือนและล็อคปิดงวดบัญชี' },
+
+  // หมวดหลัก: ตั้งค่าระบบ
+  { k: 'users', t: 'ผู้ใช้ / บทบาท', i: '🔐', g: 'ตั้งค่าระบบ', sub: 'จัดการบัญชีผู้ใช้งานและสิทธิ์การเข้าถึงเมนู' },
+  { k: 'factory', t: 'ตั้งค่าโรงงาน', i: '🏢', g: 'ตั้งค่าระบบ', sub: 'กำหนดชื่อระบบ ชื่อบริษัท ที่ตั้ง เลขผู้เสียภาษี และช่องทางติดต่อ' },
+  { k: 'guide', t: 'คู่มือใช้งาน', i: '📖', g: 'ตั้งค่าระบบ', sub: 'คู่มือการใช้งานระบบและสเปกขั้นตอนการทำงาน' },
+  { k: 'settings', t: 'ตั้งค่าเชื่อม Sheet', i: '🔗', g: 'ตั้งค่าระบบ', sub: 'เชื่อมต่อฐานข้อมูล Google Sheets / Apps Script' }
 ];
 
 var PERMS = {
-  owner: ['dashboard', 'documents', 'orders', 'customers', 'products', 'stock', 'production', 'suppliers', 'accounting', 'users', 'settings'],
-  admin: ['dashboard', 'documents', 'orders', 'customers', 'products', 'stock', 'production', 'suppliers', 'accounting', 'settings'],
-  staff: ['dashboard', 'orders', 'production', 'stock', 'products', 'documents'],
-  accounting: ['dashboard', 'documents', 'orders', 'customers', 'accounting']
+  owner: ['dashboard', 'orders', 'customers', 'products', 'production', 'stock', 'suppliers', 'documents', 'accounting', 'users', 'factory', 'guide', 'settings'],
+  admin: ['dashboard', 'orders', 'customers', 'products', 'production', 'stock', 'suppliers', 'documents', 'accounting', 'factory', 'guide', 'settings'],
+  staff: ['dashboard', 'orders', 'production', 'stock', 'products', 'documents', 'guide'],
+  accounting: ['dashboard', 'orders', 'customers', 'documents', 'accounting', 'factory', 'guide']
 };
 
-function allowedPages() { return PERMS[ROLE] || PERMS['owner']; }
-function userList() {
-  var live = [];
-  try { live = dataFor('Users'); } catch (e) {}
-  return (live && live.length) ? live : DEMO.Users;
+function allowedPages() {
+  return PERMS[ROLE] || PERMS.owner;
 }
 
-function refreshLoginUsers() {
-  var sel = document.getElementById('loginName');
-  if (!sel) return;
-  var users = userList();
-  var cur = sel.value;
-  sel.innerHTML = users.map(function(u) { return '<option value="' + (u.name || '') + '">' + (u.name || '') + ' (' + (u.role || '') + ')</option>'; }).join('');
-  if (cur) sel.value = cur;
+function toast(msg) {
+  var el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.display = 'block';
+  clearTimeout(window._tTimer);
+  window._tTimer = setTimeout(function() { el.style.display = 'none'; }, 2600);
 }
 
 function toggleMobileMenu(forceClose) {
-  var nav = document.getElementById('nav');
-  var bd = document.getElementById('navBackdrop');
-  if (!nav) return;
-  var willOpen = forceClose ? false : !nav.classList.contains('open');
-  nav.classList.toggle('open', willOpen);
-  if (bd) bd.style.display = willOpen ? 'block' : 'none';
-  document.body.style.overflow = willOpen ? 'hidden' : '';
-  var hb = document.querySelector('.hamburger');
-  if (hb) hb.textContent = willOpen ? '✕ ปิดเมนู' : '☰ เมนู';
+  var sb = document.getElementById('sidebar');
+  if (forceClose) sb.classList.remove('open');
+  else sb.classList.toggle('open');
 }
 
-function closeMobileMenu() {
-  var nv = document.getElementById('nav');
-  if (nv) nv.classList.remove('open');
-  var bd = document.getElementById('navBackdrop');
-  if (bd) bd.style.display = 'none';
-  document.body.style.overflow = '';
-  var hb = document.querySelector('.hamburger');
-  if (hb) hb.textContent = '☰ เมนู';
+function renderBrand() {
+  var f = getFactory();
+  document.getElementById('brandBox').innerHTML =
+    '<div class="sys-title">' + escapeHtml(f.systemName) + '</div>' +
+    '<div class="comp-sub">' + escapeHtml(f.companyName) + '</div>';
+  document.title = f.systemName + ' — ' + f.companyName;
 }
 
 function renderNav() {
-  var g = '';
+  var currentGroup = '';
   var allow = allowedPages();
+  var itemsHtml = NAV.filter(function(n) { return allow.indexOf(n.k) >= 0; }).map(function(n) {
+    var groupHeader = '';
+    if (n.g !== currentGroup) {
+      currentGroup = n.g;
+      groupHeader = '<h4>' + escapeHtml(currentGroup) + '</h4>';
+    }
+    return groupHeader +
+      '<button class="' + (CURRENT === n.k ? 'active' : '') + '" onclick="go('' + n.k + '')">' +
+        '<span class="sub-ico" aria-hidden="true">' + n.i + '</span>' +
+        '<span>' + escapeHtml(n.t) + '</span>' +
+      '</button>';
+  }).join('');
+
+  // ปุ่มออกจากระบบมีอยู่ตำแหน่งเดียวบน Sidebar เท่านั้น
   document.getElementById('nav').innerHTML =
-    '<button class="logoutNav" onclick="doLogout()">🚪 ออกจากระบบ</button>' +
     '<button class="closeNav" onclick="toggleMobileMenu(true)">✕ ปิดเมนู</button>' +
-    NAV.filter(function(n) { return allow.indexOf(n.k) >= 0; }).map(function(n) {
-      var h = '';
-      if (n.g !== g) { g = n.g; h = '<h4>' + g + '</h4>'; }
-      var badgeStep = n.step ? '<span class="step-num">' + n.step + '</span>' : '<span>' + n.i + '</span>';
-      return h + '<button class="' + (CURRENT === n.k ? 'active' : '') + '" onclick="go(\'' + n.k + '\')">' + badgeStep + ' ' + n.t + '</button>';
-    }).join('');
+    itemsHtml +
+    '<button class="sidebar-logout" onclick="doLogout()">🚪 ออกจากระบบ</button>';
 }
 
-function go(k) {
-  if (allowedPages().indexOf(k) < 0) { toast('บทบาทนี้ไม่มีสิทธิ์เข้าเมนูนี้'); return; }
-  CURRENT = k;
-  FILTER = { q: '', status: 'ทั้งหมด' };
-  EDIT_CUST = -1; EDIT_PROD = -1; EDIT_SUP = -1; EDIT_BOM = -1;
-  closeMobileMenu();
+function go(key) {
+  CURRENT = key;
+  toggleMobileMenu(true);
   render();
 }
 
-function render() {
-  refreshLoginUsers();
-  renderNav();
-  var el = document.getElementById('page');
-  if (CURRENT === 'dashboard') el.innerHTML = pageDashboard();
-  else if (CURRENT === 'documents') el.innerHTML = pageDocuments();
-  else if (CURRENT === 'orders') { el.innerHTML = pageOrders(); onOrderCustomerChange(); onOrderProductChange(); }
-  else if (CURRENT === 'customers') el.innerHTML = pageCustomers();
-  else if (CURRENT === 'products') el.innerHTML = pageProducts();
-  else if (CURRENT === 'production') { el.innerHTML = pageProduction(); onProdChange(); }
-  else if (CURRENT === 'stock') el.innerHTML = pageStock();
-  else if (CURRENT === 'suppliers') el.innerHTML = pageSuppliers();
-  else if (CURRENT === 'accounting') el.innerHTML = pageAccounting();
-  else if (CURRENT === 'users') el.innerHTML = pageUsers();
-  else if (CURRENT === 'settings') el.innerHTML = pageSettings();
+function doLogout() {
+  document.getElementById('loginSysTitle').textContent = getFactory().systemName;
+  document.getElementById('loginScreen').style.display = 'flex';
 }
 
-// ==================== DASHBOARD ====================
-function pageDashboard() {
-  var orders = dataFor('Orders');
-  var stock = dataFor('Stock');
-  var prods = dataFor('Products');
-  var totalSales = orders.filter(function(o) { return o.status !== 'ยกเลิก'; }).reduce(function(s, o) { return s + Number(o.total || 0); }, 0);
-  var pendingOrders = orders.filter(function(o) { return o.status === 'รอคอนเฟิร์ม' || o.status === 'รอผลิต'; });
-  var lowStock = stock.filter(function(s) { return Number(s.qty || 0) <= Number(s.min || 0) || String(s.status || '').indexOf('ใกล้หมด') >= 0; });
+function doLogin() {
+  ROLE = document.getElementById('loginRole').value || 'owner';
+  localStorage.setItem('ok1_role', ROLE);
+  document.getElementById('loginScreen').style.display = 'none';
+  if (allowedPages().indexOf(CURRENT) < 0) CURRENT = 'dashboard';
+  toast('เข้าสู่ระบบเรียบร้อยแล้ว');
+  render();
+}
 
-  return dataSourceBanner() +
-    '<div class="topbar"><div><h1>📊 แดชบอร์ดภาพรวมร้าน</h1><div class="muted">วันที่ ' + new Date().toLocaleDateString('th-TH', { day: 'numeric', month: 'long', year: 'numeric' }) + '</div></div>' +
-    '<div class="flex"><button class="btn gold" onclick="go(\'orders\')">+ รับออร์เดอร์ใหม่</button><button class="btn" onclick="go(\'production\')">🏭 สั่งผลิต</button></div></div>' +
-    '<div class="workflow-bar"><b>ลำดับการทำงาน:</b> <span class="workflow-step">1. รับออร์เดอร์ขาย</span> ➡️ <span class="workflow-step">2. เช็คสต็อก / สั่งผลิต</span> ➡️ <span class="workflow-step">3. ตัดสต็อกวัตถุดิบ</span> ➡️ <span class="workflow-step">4. จัดส่งสินค้า</span></div>' +
-    '<div class="kpis">' +
-      '<div class="kpi"><small>ยอดขายจากออร์เดอร์ทั้งหมด</small><b>' + money(totalSales) + '</b></div>' +
-      '<div class="kpi"><small>ออร์เดอร์รอดำเนินการ</small><b style="color:#b45309">' + pendingOrders.length + ' รายการ</b></div>' +
-      '<div class="kpi"><small>วัตถุดิบใกล้หมด / ต้องสั่งเพิ่ม</small><b style="color:#dc2626">' + lowStock.length + ' รายการ</b></div>' +
-      '<div class="kpi"><small>สินค้าพร้อมขายในคลัง</small><b style="color:#157347">' + prods.reduce(function(s, p) { return s + Number(p.stock || 0); }, 0) + ' ชิ้น</b></div>' +
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function factoryHeaderHtml(docTitle, docNo, docDate) {
+  var f = getFactory();
+  return '<div class="doc-header">' +
+    '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">' +
+      '<div>' +
+        '<div class="doc-sys">' + escapeHtml(f.systemName) + '</div>' +
+        '<div class="doc-comp">' + escapeHtml(f.companyName) + '</div>' +
+        '<div class="doc-meta">' +
+          'ที่ตั้ง: ' + escapeHtml(f.address) + '<br>' +
+          'เลขทะเบียนผู้เสียภาษี: <b>' + escapeHtml(f.taxId) + '</b> | ช่องทางติดต่อ: ' + escapeHtml(f.contact) +
+        '</div>' +
+      '</div>' +
+      (docTitle ? '<div style="text-align:right;background:#f6f2ff;padding:8px 12px;border-radius:10px;border:1px solid #dfd3fa;">' +
+        '<div style="font-weight:800;color:#4a1d96;font-size:15px;">' + escapeHtml(docTitle) + '</div>' +
+        (docNo ? '<div style="font-size:12.5px;">เลขที่: <b>' + escapeHtml(docNo) + '</b></div>' : '') +
+        (docDate ? '<div style="font-size:12.5px;">วันที่: ' + escapeHtml(docDate) + '</div>' : '') +
+      '</div>' : '') +
     '</div>' +
-    '<div class="row r2">' +
-      '<div class="card"><h3>⚠️ วัตถุดิบใกล้หมด (' + lowStock.length + ') <button class="btn small gold" onclick="go(\'stock\')">ไปเติมสต็อก</button></h3>' +
-        (lowStock.length ? table(['วัตถุดิบ', 'คงเหลือ', 'ขั้นต่ำ', 'ซัพพลายเออร์'], lowStock.map(function(s) {
-          return [s.name, '<b style="color:#dc2626">' + s.qty + ' ' + s.unit + '</b>', s.min + ' ' + s.unit, s.supplier || '-'];
-        })) : '<p class="muted">✅ วัตถุดิบทุกรายการอยู่ในเกณฑ์ปกติ</p>') +
-      '</div>' +
-      '<div class="card"><h3>🧾 ออร์เดอร์ที่ต้องจัดการ (' + pendingOrders.length + ') <button class="btn small" onclick="go(\'orders\')">ดูทั้งหมด</button></h3>' +
-        table(['เลขที่', 'ลูกค้า', 'สินค้า', 'จำนวน', 'สถานะ'], pendingOrders.slice(0, 5).map(function(o) {
-          return [o.no, o.customer, o.product, o.qty + ' ' + o.unit, badge(o.status)];
-        })) +
-      '</div>' +
-    '</div>';
+  '</div>';
 }
 
-// ==================== 1. ORDERS ====================
+// ================= PAGES =================
+function pageDashboard() {
+  var totalSales = DB.orders.reduce(function(s, o) { return s + Number(o.total || 0); }, 0);
+  return '<div class="grid-4">' +
+    '<div class="kpi"><div class="lbl">ยอดขายรวมเดือนนี้</div><div class="val">฿' + totalSales.toLocaleString() + '</div></div>' +
+    '<div class="kpi"><div class="lbl">ออร์เดอร์ขายทั้งหมด</div><div class="val">' + DB.orders.length + ' รายการ</div></div>' +
+    '<div class="kpi"><div class="lbl">ใบสั่งผลิตที่กำลังดำเนินการ</div><div class="val">' + DB.production.length + ' รายการ</div></div>' +
+    '<div class="kpi"><div class="lbl">รายการวัตถุดิบในคลัง</div><div class="val">' + DB.rawMaterials.length + ' รายการ</div></div>' +
+  '</div>' +
+  '<div class="card highlight">' +
+    '<h3>📋 ออร์เดอร์ขายล่าสุด</h3>' +
+    '<table><thead><tr><th>เลขที่</th><th>วันที่</th><th>ลูกค้า</th><th>สินค้า</th><th>จำนวน</th><th>ยอดรวม</th><th>สถานะ</th></tr></thead><tbody>' +
+    DB.orders.map(function(o) {
+      return '<tr><td><b>' + o.no + '</b></td><td>' + o.date + '</td><td>' + o.customer + '</td><td>' + o.product + '</td><td>' + o.qty + ' ' + o.unit + '</td><td>฿' + o.total.toLocaleString() + '</td><td>' + o.status + '</td></tr>';
+    }).join('') +
+    '</tbody></table>' +
+  '</div>';
+}
+
 function pageOrders() {
-  var allOrders = dataFor('Orders');
-  var rows = filterRows(allOrders, ['customer', 'product', 'no', 'status']);
-  var custs = dataFor('Customers').filter(function(c) { return c.status !== 'พักใช้งาน'; });
-  var prods = dataFor('Products').filter(function(p) { return p.status !== 'พักใช้งาน'; });
-
-  var formHtml = SHOW_FORM.orders ? (
-    '<div class="card highlight">' +
-      '<h3>➕ สร้างออร์เดอร์ขายใหม่ <button class="btn ghost small" onclick="SHOW_FORM.orders=false;render()">ซ่อนฟอร์ม</button></h3>' +
-      '<div class="row r3">' +
-        '<div><label>1. เลือกลูกค้า * <a href="#" onclick="quickAddCustomer();return false" style="float:right;font-weight:normal">+ เพิ่มลูกค้าด่วน</a></label>' +
-          '<select id="oCust" onchange="onOrderCustomerChange()">' + custs.map(function(c) { return '<option value="' + c.name + '">' + c.name + ' (' + (c.type || 'ปลีก') + ')</option>'; }).join('') + '</select>' +
-        '</div>' +
-        '<div><label>2. เลือกสินค้า * (แสดงสต็อกพร้อมขาย)</label>' +
-          '<select id="oProd" onchange="onOrderProductChange()">' + prods.map(function(p) {
-            return '<option value="' + p.code + '">' + p.name + ' — ' + money(p.price) + ' (คงเหลือ: ' + (p.stock || 0) + ' ' + p.unit + ')</option>';
-          }).join('') + '</select>' +
-        '</div>' +
-        '<div><label>3. จำนวนสั่งซื้อ *</label>' +
-          '<div class="flex" style="flex-wrap:nowrap"><input id="oQty" type="number" min="1" value="10" oninput="onOrderProductChange()"><input id="oUnit" value="กระปุก" style="width:90px" readonly></div>' +
-        '</div>' +
-      '</div>' +
-      '<div id="orderLiveInfo" class="info-box"></div>' +
-      '<div class="row r4" style="margin-top:12px">' +
-        '<div><label>ยอดรวมสุทธิ (฿)</label><input id="oTotal" type="number" value="0" style="font-weight:bold;color:#157347"></div>' +
-        '<div><label>ช่องทางชำระเงิน (ดึงจากลูกค้า)</label><select id="oChannel"><option>เงินสด</option><option>โอนเงิน</option><option>เครดิต</option></select></div>' +
-        '<div><label>วันที่สั่งซื้อ</label><input id="oDate" type="date" value="' + new Date().toISOString().slice(0, 10) + '"></div>' +
-        '<div><label>กำหนดวันจัดส่ง</label><input id="oDelDate" type="date" value="' + new Date(Date.now() + 86400000 * 2).toISOString().slice(0, 10) + '"></div>' +
-      '</div>' +
-      '<div style="margin-top:12px" class="flex">' +
-        '<button class="btn gold" onclick="addOrder()">💾 บันทึกออร์เดอร์</button>' +
-        '<span class="muted" id="orderMsg"></span>' +
-      '</div>' +
-    '</div>'
-  ) : '<div style="margin-bottom:12px"><button class="btn gold" onclick="SHOW_FORM.orders=true;render()">➕ เปิดฟอร์มรับออร์เดอร์ใหม่</button></div>';
-
-  return dataSourceBanner() +
-    '<div class="topbar"><div><h1>🧾 1. รับออร์เดอร์ขาย</h1><div class="muted">เชื่อมข้อมูลลูกค้า สต็อกสินค้า และการสั่งผลิตอัตโนมัติ</div></div></div>' +
-    formHtml +
-    searchBar(['รอคอนเฟิร์ม', 'รอผลิต', 'ส่งแล้ว', 'สำเร็จ', 'ยกเลิก']) +
-    '<div class="card"><h3>รายการออร์เดอร์ทั้งหมด (' + rows.length + ')</h3>' +
-      table(['วันที่ / เลขที่', 'ลูกค้า', 'สินค้า & จำนวน', 'ยอดรวม', 'สต็อกสินค้า', 'สถานะ', 'ขั้นตอนถัดไป'], rows.map(function(o) {
-        var idx = allOrders.indexOf(o);
-        var prodObj = dataFor('Products').find(function(p) { return p.name === o.product; });
-        var curStock = prodObj ? Number(prodObj.stock || 0) : 0;
-        var stockStatus = o.status === 'ส่งแล้ว' || o.status === 'สำเร็จ'
-          ? '<span class="muted">ตัดสต็อกแล้ว</span>'
-          : (curStock >= Number(o.qty || 0)
-            ? '<span class="badge ok">พอส่ง (' + curStock + ')</span>'
-            : '<span class="badge bad">ขาด ' + (Number(o.qty || 0) - curStock) + '</span>');
-
-        var actions = '<button class="btn small ghost" onclick="viewOrderDoc(' + idx + ')">📄 ใบสั่ง</button> ';
-        if (o.status === 'รอคอนเฟิร์ม') {
-          if (curStock < Number(o.qty || 0)) {
-            var shortage = Number(o.qty || 0) - curStock;
-            actions += '<button class="btn small gold" onclick="orderToProduction(' + idx + ',' + shortage + ')">🏭 สั่งผลิตส่วนที่ขาด (' + shortage + ')</button> ';
-          }
-          actions += '<button class="btn small blue" onclick="changeOrderStatus(' + idx + ',\'รอผลิต\')">✅ คอนเฟิร์ม</button>';
-        } else if (o.status === 'รอผลิต') {
-          actions += '<button class="btn small green" onclick="shipOrder(' + idx + ')">🚚 บันทึกส่ง & ตัดสต็อก</button>';
-        } else if (o.status === 'ส่งแล้ว') {
-          actions += '<button class="btn small" onclick="changeOrderStatus(' + idx + ',\'สำเร็จ\')">🎉 ปิดงานสำเร็จ</button>';
-        }
-
-        return [
-          '<b>' + (o.no || '') + '</b><br><small class="muted">' + (o.date || '') + '</small>',
-          '<b>' + (o.customer || '') + '</b><br><small class="muted">' + (o.channel || '') + '</small>',
-          (o.product || '') + '<br><b>' + (o.qty || 0) + ' ' + (o.unit || '') + '</b>',
-          '<b>' + money(o.total) + '</b>',
-          stockStatus,
-          badge(o.status),
-          '<div class="flex" style="gap:4px">' + actions + '</div>'
-        ];
-      })) +
-    '</div><div id="docPreview"></div>';
-}
-
-function onOrderCustomerChange() {
-  var cName = (document.getElementById('oCust') || {}).value;
-  var c = dataFor('Customers').find(function(x) { return x.name === cName; });
-  if (c) {
-    var ch = document.getElementById('oChannel');
-    if (ch) ch.value = (c.type === 'เครดิต') ? 'เครดิต' : 'เงินสด';
-  }
-  updateOrderLiveInfo();
-}
-
-function onOrderProductChange() {
-  var pCode = (document.getElementById('oProd') || {}).value;
-  var p = dataFor('Products').find(function(x) { return x.code === pCode; });
-  if (p) {
-    var u = document.getElementById('oUnit');
-    if (u) u.value = p.unit || 'กระปุก';
-    var q = Number((document.getElementById('oQty') || {}).value || 0);
-    var t = document.getElementById('oTotal');
-    if (t) t.value = Number(p.price || 0) * q;
-  }
-  updateOrderLiveInfo();
-}
-
-function updateOrderLiveInfo() {
-  var box = document.getElementById('orderLiveInfo');
-  if (!box) return;
-  var cName = (document.getElementById('oCust') || {}).value;
-  var c = dataFor('Customers').find(function(x) { return x.name === cName; });
-  var pCode = (document.getElementById('oProd') || {}).value;
-  var p = dataFor('Products').find(function(x) { return x.code === pCode; });
-  var q = Number((document.getElementById('oQty') || {}).value || 0);
-
-  var custInfo = c ? '📍 <b>ที่อยู่จัดส่ง:</b> ' + (c.addr || '-') + ' จ.' + (c.province || '-') + ' (โทร: ' + (c.phone || '-') + ')' : '';
-  var stockInfo = '';
-  if (p) {
-    var avail = Number(p.stock || 0);
-    if (avail >= q) {
-      stockInfo = '<span style="color:#157347">✅ <b>สต็อกสินค้าพร้อมส่ง:</b> มี ' + avail + ' ' + p.unit + ' (เพียงพอสำหรับออร์เดอร์นี้)</span>';
-    } else {
-      stockInfo = '<span style="color:#dc2626">⚠️ <b>สต็อกสินค้าไม่พอส่ง:</b> มี ' + avail + ' ' + p.unit + ' (ขาดอีก ' + (q - avail) + ' ' + p.unit + ' — หลังบันทึกสามารถกดส่งผลิตได้ทันที)</span>';
-    }
-  }
-  box.innerHTML = custInfo + '<br>' + stockInfo;
-}
-
-function quickAddCustomer() {
-  var name = prompt('กรอกชื่อลูกค้าใหม่:');
-  if (!name) return;
-  var phone = prompt('เบอร์โทรศัพท์ติดต่อ:', '08x-xxx-xxxx') || '-';
-  var addr = prompt('ที่อยู่จัดส่ง:', '-') || '-';
-  var row = { name: name.trim(), type: 'ปลีก', phone: phone, province: 'กรุงเทพมหานคร', addr: addr, status: 'ใช้งาน' };
-  appendSheetRow('Customers', row, function() {
-    setTimeout(function() {
-      var sel = document.getElementById('oCust');
-      if (sel) { sel.value = row.name; onOrderCustomerChange(); }
-    }, 100);
-  });
+  return '<div class="card highlight">' +
+    '<h3>🛒 บันทึกรับออร์เดอร์ขายใหม่</h3>' +
+    '<div class="row r3">' +
+      '<div><label>ลูกค้า</label><select id="ordCust">' + DB.customers.map(function(c) { return '<option>' + c.name + '</option>'; }).join('') + '</select></div>' +
+      '<div><label>สินค้า</label><select id="ordProd">' + DB.products.map(function(p) { return '<option value="' + p.name + '" data-price="' + p.price + '">' + p.name + ' (฿' + p.price + ')</option>'; }).join('') + '</select></div>' +
+      '<div><label>จำนวนสั่งซื้อ</label><input id="ordQty" type="number" value="50" min="1"></div>' +
+    '</div>' +
+    '<div style="margin-top:12px;"><button class="btn primary" onclick="addOrder()">➕ บันทึกออร์เดอร์ขาย</button></div>' +
+  '</div>' +
+  '<div class="card"><h3>รายการออร์เดอร์ขาย</h3>' +
+    '<table><thead><tr><th>เลขที่</th><th>ลูกค้า</th><th>สินค้า</th><th>จำนวน</th><th>ยอดรวม</th><th>สถานะ</th></tr></thead><tbody>' +
+    DB.orders.map(function(o) {
+      return '<tr><td><b>' + o.no + '</b></td><td>' + o.customer + '</td><td>' + o.product + '</td><td>' + o.qty + ' ' + o.unit + '</td><td>฿' + o.total.toLocaleString() + '</td><td>' + o.status + '</td></tr>';
+    }).join('') +
+    '</tbody></table>' +
+  '</div>';
 }
 
 function addOrder() {
-  var pCode = (document.getElementById('oProd') || {}).value;
-  var p = dataFor('Products').find(function(x) { return x.code === pCode; });
-  var qty = Number((document.getElementById('oQty') || {}).value || 0);
-  if (!p || qty <= 0) return alert('กรุณาเลือกสินค้าและระบุจำนวนที่ถูกต้อง');
-
-  var no = 'ORD-' + String(Date.now()).slice(-5);
-  var row = {
-    date: (document.getElementById('oDate') || {}).value,
-    no: no,
-    customer: (document.getElementById('oCust') || {}).value,
-    product: p.name,
-    qty: qty,
-    unit: p.unit || 'กระปุก',
-    total: Number((document.getElementById('oTotal') || {}).value || 0),
-    channel: (document.getElementById('oChannel') || {}).value,
-    status: 'รอคอนเฟิร์ม',
-    deliveryDate: (document.getElementById('oDelDate') || {}).value,
-    deliveryNote: ''
-  };
-  appendSheetRow('Orders', row);
-}
-
-function orderToProduction(orderIdx, shortageQty) {
-  var o = dataFor('Orders')[orderIdx];
-  if (!o) return;
-  var bom = checkBOMAvailability(o.product, shortageQty);
-  var prodRow = {
-    date: new Date().toISOString().slice(0, 10),
-    product: o.product,
-    qty: shortageQty,
-    unit: o.unit || 'กระปุก',
-    worker: 'คนผลิต กะเช้า',
-    shift: 'กะเช้า',
-    material: 'อ้างอิง ' + o.no + ' | ' + bom.text,
-    status: 'รอผลิต'
-  };
-  o.status = 'รอผลิต';
-  updateSheetRow('Orders', o);
-  appendSheetRow('Production', prodRow, function() {
-    toast('ส่งสั่งผลิต ' + o.product + ' จำนวน ' + shortageQty + ' ' + o.unit + ' แล้ว ✅');
-  });
-}
-
-function changeOrderStatus(i, nextStatus) {
-  var o = dataFor('Orders')[i];
-  if (!o) return;
-  o.status = nextStatus;
-  updateSheetRow('Orders', o, function() {
-    toast('อัปเดตสถานะออร์เดอร์ ' + o.no + ' เป็น "' + nextStatus + '" แล้ว ✅');
-  });
-}
-
-function shipOrder(i) {
-  var o = dataFor('Orders')[i];
-  if (!o) return;
-  var prod = dataFor('Products').find(function(p) { return p.name === o.product; });
-  if (prod) {
-    var cur = Number(prod.stock || 0);
-    if (cur < Number(o.qty || 0)) {
-      if (!confirm('สต็อกสินค้า "' + prod.name + '" มีเพียง ' + cur + ' ' + prod.unit + ' (ไม่พอสำหรับ ' + o.qty + ') ต้องการยืนยันจัดส่งและติดลบสต็อกหรือไม่?')) return;
-    }
-    prod.stock = cur - Number(o.qty || 0);
-    updateSheetRow('Products', prod);
-  }
-  var note = prompt('หมายเหตุการจัดส่ง (เช่น เลขพัสดุ / ชื่อคนส่ง):', o.deliveryNote || 'จัดส่งเรียบร้อย');
-  if (note === null) return;
-  o.status = 'ส่งแล้ว';
-  o.deliveryDate = new Date().toISOString().slice(0, 10);
-  o.deliveryNote = note;
-  updateSheetRow('Orders', o, function() {
-    toast('บันทึกจัดส่ง & ตัดสต็อกสินค้า "' + o.product + '" เรียบร้อย ✅');
-  });
-}
-
-// ==================== 2. PRODUCTION & BOM ====================
-function pageProduction() {
-  var allProds = dataFor('Production');
-  var rows = filterRows(allProds, ['product', 'worker', 'status']);
-  var prods = dataFor('Products');
-  var boms = dataFor('BOM');
-  var raws = dataFor('Stock');
-
-  var formHtml = SHOW_FORM.production ? (
-    '<div class="card highlight">' +
-      '<h3>➕ เปิดใบสั่งผลิตใหม่ <button class="btn ghost small" onclick="SHOW_FORM.production=false;render()">ซ่อนฟอร์ม</button></h3>' +
-      '<div class="row r4">' +
-        '<div><label>วันที่ผลิต</label><input id="prDate" type="date" value="' + new Date().toISOString().slice(0, 10) + '"></div>' +
-        '<div><label>สินค้าที่จะผลิต *</label><select id="prProd" onchange="onProdChange()">' + prods.map(function(p) { return '<option value="' + p.name + '">' + p.name + ' (คงเหลือ: ' + (p.stock || 0) + ')</option>'; }).join('') + '</select></div>' +
-        '<div><label>จำนวนที่ผลิต *</label><input id="prQty" type="number" min="1" value="20" oninput="onProdChange()"></div>' +
-        '<div><label>กะ / ผู้รับผิดชอบ</label><div class="flex" style="flex-wrap:nowrap"><select id="prShift" style="width:110px"><option>กะเช้า</option><option>กะบ่าย</option></select><input id="prWorker" value="คนผลิต กะเช้า"></div></div>' +
-      '</div>' +
-      '<div id="bomCheckBox" style="margin-top:10px"></div>' +
-      '<div style="margin-top:12px" class="flex">' +
-        '<button class="btn gold" onclick="addProduction()">🏭 สร้างใบสั่งผลิต</button>' +
-        '<button class="btn ghost small" onclick="SHOW_FORM.bom=!SHOW_FORM.bom;EDIT_BOM=-1;render()">⚙️ ' + (SHOW_FORM.bom ? 'ปิดตัวจัดการสูตร BOM' : 'ตั้งค่า / แก้ไขสูตรผลิต (BOM)') + '</button>' +
-      '</div>' +
-    '</div>'
-  ) : '<div style="margin-bottom:12px" class="flex"><button class="btn gold" onclick="SHOW_FORM.production=true;render()">➕ เปิดใบสั่งผลิตใหม่</button><button class="btn ghost" onclick="SHOW_FORM.bom=!SHOW_FORM.bom;EDIT_BOM=-1;render()">⚙️ ตั้งค่า / แก้ไขสูตรผลิต (BOM)</button></div>';
-
-  // จัดกลุ่มรายการ BOM แยกตามแต่ละสูตร (สินค้า) เพื่อไม่ให้ผู้ใช้สับสน
-  var groupedBom = {};
-  boms.forEach(function(b, idx) {
-    var key = b.product || b.productCode || 'ไม่ระบุสินค้า';
-    if (!groupedBom[key]) {
-      groupedBom[key] = { product: key, code: b.productCode || '-', items: [] };
-    }
-    groupedBom[key].items.push({ data: b, index: idx });
-  });
-
-  var groupedBomHtml = Object.keys(groupedBom).length ? Object.keys(groupedBom).map(function(prodKey) {
-    var grp = groupedBom[prodKey];
-    var grpRows = grp.items.map(function(item) {
-      var b = item.data;
-      var i = item.index;
-      var isEditing = (EDIT_BOM === i);
-      return [
-        (isEditing ? '<b>' : '') + (b.raw || '') + (isEditing ? ' <span class="badge warn">กำลังแก้</span></b>' : ''),
-        '<b>' + Number(b.perUnit || 0) + '</b> ' + (b.rawUnit || ''),
-        '<div class="flex" style="gap:4px">' +
-          '<button class="btn small gold" onclick="editBOM(' + i + ')">✏️ แก้ไข</button>' +
-          '<button class="btn small red" onclick="deleteBOM(' + i + ')">🗑️ ลบ</button>' +
-        '</div>'
-      ];
-    });
-
-    return '<div style="border:1px solid #e5ddff;border-radius:12px;padding:12px;margin-bottom:12px;background:#fcfbff">' +
-      '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">' +
-        '<div><b>สูตรสินค้า: ' + grp.product + '</b> <span class="badge gray">' + grp.code + '</span></div>' +
-        '<span class="muted">วัตถุดิบ ' + grp.items.length + ' รายการ / ต่อ 1 หน่วย</span>' +
-      '</div>' +
-      table(['วัตถุดิบในสูตร', 'ใช้ต่อ 1 หน่วยสินค้า', 'จัดการ'], grpRows) +
-    '</div>';
-  }).join('') : '<p class="muted">ยังไม่มีรายการสูตรการผลิต (BOM)</p>';
-
-  var bomEditorHtml = SHOW_FORM.bom ? (
-    '<div class="card" style="border:2px solid #f5c451">' +
-      '<h3>⚙️ ' + (EDIT_BOM >= 0 ? '✏️ แก้ไขรายการในสูตร BOM' : '➕ เพิ่มรายการเข้าสูตรการผลิต (BOM)') +
-        (EDIT_BOM >= 0 ? '<button class="btn ghost small" onclick="cancelEditBOM()">ยกเลิกการแก้ไข</button>' : '') +
-      '</h3>' +
-      '<div class="row r4">' +
-        '<div><label>สินค้า (สูตร)</label><select id="bomProd">' + prods.map(function(p) { return '<option value="' + p.code + '|' + p.name + '">' + p.name + '</option>'; }).join('') + '</select></div>' +
-        '<div><label>วัตถุดิบ</label><select id="bomRaw" onchange="onBomRawChange()">' + raws.map(function(r) { return '<option value="' + r.name + '|' + r.unit + '">' + r.name + ' (' + r.unit + ')</option>'; }).join('') + '</select></div>' +
-        '<div><label>ปริมาณต่อ 1 หน่วยสินค้า</label><div class="flex" style="flex-wrap:nowrap"><input id="bomPerUnit" type="number" step="0.001" placeholder="เช่น 0.1"><input id="bomUnitLabel" value="' + (raws[0] ? raws[0].unit : 'กก.') + '" style="width:72px" readonly></div></div>' +
-        '<div style="display:flex;align-items:end"><button class="btn ' + (EDIT_BOM >= 0 ? 'green' : '') + '" id="bomSaveBtn" onclick="saveBOM()">' + (EDIT_BOM >= 0 ? '💾 บันทึกการแก้ไข' : '+ เพิ่มเข้าสูตร') + '</button></div>' +
-      '</div>' +
-      '<hr style="border:0;border-top:1px solid #eee;margin:16px 0">' +
-      '<h4 style="margin:0 0 10px">📋 รายละเอียดสูตรการผลิต แยกตามรายสินค้า (' + Object.keys(groupedBom).length + ' สูตร)</h4>' +
-      groupedBomHtml +
-    '</div>'
-  ) : '';
-
-  return dataSourceBanner() +
-    '<div class="topbar"><div><h1>🏭 2. สั่งผลิต & สูตร BOM</h1><div class="muted">เช็ควัตถุดิบอัตโนมัติก่อนผลิต และตัดสต็อกวัตถุดิบ + เพิ่มสต็อกสินค้าเมื่อผลิตสำเร็จ</div></div></div>' +
-    formHtml + bomEditorHtml +
-    searchBar(['รอผลิต', 'สำเร็จ']) +
-    '<div class="card"><h3>คิวรายการผลิต (' + rows.length + ')</h3>' +
-      table(['วันที่', 'สินค้า & จำนวน', 'ผู้ผลิต / กะ', 'วัตถุดิบที่ต้องใช้ (BOM)', 'สถานะ', 'จัดการ'], rows.map(function(x) {
-        var idx = allProds.indexOf(x);
-        var check = checkBOMAvailability(x.product, x.qty);
-        var bomStatus = x.status === 'สำเร็จ'
-          ? '<span class="muted">' + (x.material || check.text) + '</span>'
-          : (check.ready
-            ? '<span style="color:#157347">✅ ' + check.text + '</span>'
-            : '<span style="color:#dc2626">⚠️ วัตถุดิบไม่พอ: ' + check.text + '</span>');
-
-        var actionBtn = '<button class="btn small ghost" onclick="viewProdDoc(' + idx + ')">📄 ใบสั่ง</button> ';
-        if (x.status !== 'สำเร็จ') {
-          actionBtn += '<button class="btn small green" onclick="completeProduction(' + idx + ')">✅ ผลิตสำเร็จ (ตัดวัตถุดิบ)</button>';
-        }
-        return [
-          x.date || '',
-          '<b>' + (x.product || '') + '</b><br><span class="badge info">' + (x.qty || 0) + ' ' + (x.unit || '') + '</span>',
-          (x.worker || '') + '<br><small class="muted">' + (x.shift || '') + '</small>',
-          bomStatus,
-          badge(x.status),
-          '<div class="flex" style="gap:4px">' + actionBtn + '</div>'
-        ];
-      })) +
-    '</div><div id="docPreview"></div>';
-}
-
-function onBomRawChange() {
-  var rVal = ((document.getElementById('bomRaw') || {}).value || '').split('|');
-  var lbl = document.getElementById('bomUnitLabel');
-  if (lbl && rVal[1]) lbl.value = rVal[1];
-}
-
-function editBOM(i) {
-  var b = dataFor('BOM')[i];
-  if (!b) return;
-  EDIT_BOM = i;
-  SHOW_FORM.bom = true;
-  render();
-  setTimeout(function() {
-    var prodSel = document.getElementById('bomProd');
-    var rawSel = document.getElementById('bomRaw');
-    var perInp = document.getElementById('bomPerUnit');
-    var lblInp = document.getElementById('bomUnitLabel');
-
-    if (prodSel) {
-      for (var o = 0; o < prodSel.options.length; o++) {
-        var parts = prodSel.options[o].value.split('|');
-        if (parts[1] === b.product || parts[0] === b.productCode) {
-          prodSel.selectedIndex = o;
-          break;
-        }
-      }
-    }
-    if (rawSel) {
-      for (var r = 0; r < rawSel.options.length; r++) {
-        var rParts = rawSel.options[r].value.split('|');
-        if (rParts[0] === b.raw) {
-          rawSel.selectedIndex = r;
-          break;
-        }
-      }
-    }
-    if (perInp) perInp.value = b.perUnit || 0;
-    if (lblInp) lblInp.value = b.rawUnit || 'กก.';
-  }, 30);
-}
-
-function cancelEditBOM() {
-  EDIT_BOM = -1;
+  var cust = document.getElementById('ordCust').value;
+  var sel = document.getElementById('ordProd');
+  var prod = sel.value;
+  var price = Number(sel.options[sel.selectedIndex].getAttribute('data-price') || 0);
+  var qty = Number(document.getElementById('ordQty').value || 0);
+  if (qty <= 0) return toast('กรุณาระบุจำนวนมากกว่า 0');
+  var no = 'SO-202612-00' + (DB.orders.length + 1);
+  DB.orders.unshift({ no: no, date: '2026-12-01', customer: cust, product: prod, qty: qty, unit: 'ขวด', total: price * qty, status: 'รอดำเนินการ' });
+  toast('บันทึกออร์เดอร์ ' + no + ' เรียบร้อย');
   render();
 }
 
-function saveBOM() {
-  var pVal = ((document.getElementById('bomProd') || {}).value || '').split('|');
-  var rVal = ((document.getElementById('bomRaw') || {}).value || '').split('|');
-  var per = Number((document.getElementById('bomPerUnit') || {}).value || 0);
-  if (!pVal[1] || !rVal[0] || per <= 0) return alert('กรุณาเลือกสินค้า วัตถุดิบ และระบุปริมาณต่อ 1 หน่วยให้ถูกต้อง');
-
-  var obj = {
-    productCode: pVal[0],
-    product: pVal[1],
-    raw: rVal[0],
-    perUnit: per,
-    rawUnit: rVal[1] || (document.getElementById('bomUnitLabel') || {}).value || 'กก.'
-  };
-
-  if (EDIT_BOM >= 0) {
-    var old = dataFor('BOM')[EDIT_BOM];
-    obj._rowIndex = old._rowIndex;
-    dataFor('BOM')[EDIT_BOM] = obj;
-    EDIT_BOM = -1;
-    updateSheetRow('BOM', obj, function() { toast('อัปเดตรายการในสูตร BOM เรียบร้อย ✅'); });
-  } else {
-    appendSheetRow('BOM', obj, function() { toast('เพิ่มรายการเข้าสูตร BOM เรียบร้อย ✅'); });
-  }
-}
-
-function deleteBOM(i) {
-  var b = dataFor('BOM')[i];
-  if (!b) return;
-  if (!confirm('ยืนยันลบ "' + b.raw + '" ออกจากสูตร "' + b.product + '" ใช่หรือไม่?')) return;
-  if (EDIT_BOM === i) EDIT_BOM = -1;
-  deleteSheetRow('BOM', i);
-}
-
-function onProdChange() {
-  var box = document.getElementById('bomCheckBox');
-  if (!box) return;
-  var pName = (document.getElementById('prProd') || {}).value;
-  var qty = Number((document.getElementById('prQty') || {}).value || 0);
-  var res = checkBOMAvailability(pName, qty);
-
-  if (!res.hasBOM) {
-    box.innerHTML = '<div class="warn-box">⚠️ สินค้านี้ยังไม่มีสูตร BOM กรุณากด "ตั้งค่า / แก้ไขสูตรผลิต (BOM)" เพื่อผูกวัตถุดิบ</div>';
-    return;
-  }
-  var listHtml = res.items.map(function(it) {
-    return '<li>' + it.raw + ': ต้องใช้ <b>' + it.req + ' ' + it.unit + '</b> (ในคลังมี ' + it.avail + ' ' + it.unit + ') ' +
-      (it.ok ? '<span class="badge ok">พอใช้</span>' : '<span class="badge bad">ขาด ' + (it.req - it.avail).toFixed(2) + ' ' + it.unit + '</span>') + '</li>';
-  }).join('');
-
-  box.innerHTML = '<div class="' + (res.ready ? 'info-box' : 'warn-box') + '">' +
-    '<b>' + (res.ready ? '✅ วัตถุดิบในสต็อกเพียงพอสำหรับผลิต ' + qty + ' หน่วย' : '⚠️ วัตถุดิบในสต็อกไม่พอ กรุณาสั่งซื้อเพิ่มก่อนผลิตจริง') + '</b>' +
-    '<ul style="margin:6px 0 0;padding-left:20px">' + listHtml + '</ul></div>';
-}
-
-function addProduction() {
-  var pName = (document.getElementById('prProd') || {}).value;
-  var prodObj = dataFor('Products').find(function(p) { return p.name === pName; });
-  var qty = Number((document.getElementById('prQty') || {}).value || 0);
-  if (qty <= 0) return alert('กรุณาระบุจำนวนผลิต');
-
-  var row = {
-    date: (document.getElementById('prDate') || {}).value,
-    product: pName,
-    qty: qty,
-    unit: prodObj ? prodObj.unit : 'กระปุก',
-    worker: (document.getElementById('prWorker') || {}).value,
-    shift: (document.getElementById('prShift') || {}).value,
-    material: bomText(pName, qty),
-    status: 'รอผลิต'
-  };
-  appendSheetRow('Production', row);
-}
-
-function completeProduction(idx) {
-  var x = dataFor('Production')[idx];
-  if (!x) return;
-  var check = checkBOMAvailability(x.product, x.qty);
-  if (!check.ready) {
-    if (!confirm('วัตถุดิบในสต็อกบางรายการไม่พอ ต้องการยืนยันผลิตสำเร็จและตัดสต็อกวัตถุดิบติดลบหรือไม่?')) return;
-  }
-
-  check.items.forEach(function(it) {
-    if (it.stockObj) {
-      it.stockObj.qty = Number((Number(it.stockObj.qty || 0) - it.req).toFixed(3));
-      it.stockObj.status = it.stockObj.qty <= Number(it.stockObj.min || 0) ? 'วัตถุดิบใกล้หมด' : 'ปกติ';
-      updateSheetRow('Stock', it.stockObj);
-    }
-  });
-
-  var prodObj = dataFor('Products').find(function(p) { return p.name === x.product; });
-  if (prodObj) {
-    prodObj.stock = Number(prodObj.stock || 0) + Number(x.qty || 0);
-    updateSheetRow('Products', prodObj);
-  }
-
-  x.status = 'สำเร็จ';
-  x.material = 'ตัดสต็อกแล้ว: ' + check.text;
-  updateSheetRow('Production', x, function() {
-    toast('ผลิตสำเร็จ! ตัดวัตถุดิบ และเพิ่มสต็อก "' + x.product + '" +' + x.qty + ' เรียบร้อย ✅');
-  });
-}
-
-// ==================== 3. STOCK ====================
-function pageStock() {
-  var allStock = dataFor('Stock');
-  var rows = filterRows(allStock, ['name', 'code', 'status', 'supplier']);
-  var sups = dataFor('Suppliers').filter(function(s) { return s.status === 'ใช้งาน'; });
-
-  return dataSourceBanner() +
-    '<div class="topbar"><div><h1>📦 3. สต็อก & รับวัตถุดิบ</h1><div class="muted">รับวัตถุดิบเข้าคลังจากซัพพลายเออร์ และติดตามจุดสั่งซื้อขั้นต่ำ</div></div>' +
-    '<button class="btn gold" onclick="SHOW_FORM.stockIn=!SHOW_FORM.stockIn;render()">➕ รับเข้า / เพิ่มวัตถุดิบ</button></div>' +
-    (SHOW_FORM.stockIn ? (
-      '<div class="row r2">' +
-        '<div class="card highlight"><h3>📥 รับวัตถุดิบเข้าสต็อก (จากซัพพลายเออร์)</h3>' +
-          '<div class="row r2">' +
-            '<div><label>เลือกวัตถุดิบที่มีอยู่</label><select id="inRawIdx">' + allStock.map(function(s, i) { return '<option value="' + i + '">' + s.code + ' — ' + s.name + ' (คงเหลือ ' + s.qty + ' ' + s.unit + ')</option>'; }).join('') + '</select></div>' +
-            '<div><label>ซัพพลายเออร์ที่จัดส่ง</label><select id="inSup">' + sups.map(function(s) { return '<option>' + s.name + '</option>'; }).join('') + '</select></div>' +
-          '</div>' +
-          '<div class="row r2" style="margin-top:10px">' +
-            '<div><label>จำนวนที่รับเข้าเพิ่ม</label><input id="inQty" type="number" min="0.1" step="0.1" value="10"></div>' +
-            '<div><label>อัปเดตวันหมดอายุ (ถ้ามี)</label><input id="inExp" type="date"></div>' +
-          '</div><br>' +
-          '<button class="btn green" onclick="receiveStock()">📥 บันทึกรับเข้าสต็อก</button>' +
-        '</div>' +
-        '<div class="card"><h3>🆕 สร้างรหัสวัตถุดิบใหม่</h3>' +
-          '<div class="row r2">' +
-            '<div><label>รหัสวัตถุดิบ *</label><input id="sCode" placeholder="เช่น RM-005"></div>' +
-            '<div><label>ชื่อวัตถุดิบ *</label><input id="sName" placeholder="เช่น น้ำตาลปี๊บ"></div>' +
-          '</div>' +
-          '<div class="row r3" style="margin-top:10px">' +
-            '<div><label>จำนวนเริ่มต้น</label><input id="sQty" type="number" value="0"></div>' +
-            '<div><label>หน่วย</label><input id="sUnit" value="กก."></div>' +
-            '<div><label>จุดแจ้งเตือนขั้นต่ำ</label><input id="sMin" type="number" value="5"></div>' +
-          '</div>' +
-          '<div style="margin-top:10px"><label>ซัพพลายเออร์หลัก</label><select id="sSup">' + sups.map(function(s) { return '<option>' + s.name + '</option>'; }).join('') + '</select></div><br>' +
-          '<button class="btn" onclick="addStock()">💾 สร้างรายการใหม่</button>' +
-        '</div>' +
-      '</div>'
-    ) : '') +
-    searchBar(['ปกติ', 'วัตถุดิบใกล้หมด']) +
-    '<div class="card"><h3>รายการวัตถุดิบในคลัง (' + rows.length + ')</h3>' +
-      table(['รหัส', 'ชื่อวัตถุดิบ', 'คงเหลือจริง', 'จุดสั่งซื้อขั้นต่ำ', 'ซัพพลายเออร์หลัก', 'วันหมดอายุ', 'สถานะ'], rows.map(function(s) {
-        var isLow = Number(s.qty || 0) <= Number(s.min || 0);
-        var stText = isLow ? 'วัตถุดิบใกล้หมด' : 'ปกติ';
-        return [
-          '<b>' + (s.code || '') + '</b>',
-          s.name || '',
-          '<b style="font-size:15px;color:' + (isLow ? '#dc2626' : '#157347') + '">' + (s.qty || 0) + ' ' + (s.unit || '') + '</b>',
-          (s.min || 0) + ' ' + (s.unit || ''),
-          s.supplier || '-',
-          s.exp || '-',
-          badge(stText)
-        ];
-      })) +
-    '</div>';
-}
-
-function receiveStock() {
-  var idx = Number((document.getElementById('inRawIdx') || {}).value);
-  var st = dataFor('Stock')[idx];
-  var addQ = Number((document.getElementById('inQty') || {}).value || 0);
-  if (!st || addQ <= 0) return alert('กรุณาระบุจำนวนที่รับเข้า');
-
-  st.qty = Number((Number(st.qty || 0) + addQ).toFixed(3));
-  st.supplier = (document.getElementById('inSup') || {}).value;
-  var exp = (document.getElementById('inExp') || {}).value;
-  if (exp) st.exp = exp;
-  st.status = st.qty <= Number(st.min || 0) ? 'วัตถุดิบใกล้หมด' : 'ปกติ';
-
-  updateSheetRow('Stock', st, function() {
-    toast('รับเข้า "' + st.name + '" +' + addQ + ' ' + st.unit + ' เรียบร้อย ✅');
-  });
-}
-
-function addStock() {
-  var code = (document.getElementById('sCode') || {}).value;
-  var name = (document.getElementById('sName') || {}).value;
-  var qty = Number((document.getElementById('sQty') || {}).value || 0);
-  var min = Number((document.getElementById('sMin') || {}).value || 5);
-  if (!code || !name) return alert('ใส่รหัส + ชื่อวัตถุดิบก่อน');
-
-  appendSheetRow('Stock', {
-    code: code, name: name, qty: qty,
-    unit: (document.getElementById('sUnit') || {}).value,
-    min: min,
-    status: qty <= min ? 'วัตถุดิบใกล้หมด' : 'ปกติ',
-    exp: '-',
-    supplier: (document.getElementById('sSup') || {}).value || ''
-  });
-}
-
-// ==================== MASTER DATA (CUSTOMERS, PRODUCTS, SUPPLIERS) ====================
 function pageCustomers() {
-  var all = dataFor('Customers');
-  var rows = filterRows(all, ['name', 'province', 'type', 'phone']);
-  return dataSourceBanner() +
-    '<div class="topbar"><div><h1>👥 ทะเบียนลูกค้า</h1><div class="muted">ข้อมูลลูกค้าเชื่อมกับหน้าออร์เดอร์อัตโนมัติ</div></div>' +
-    '<button class="btn gold" onclick="EDIT_CUST=-1;SHOW_FORM.customers=!SHOW_FORM.customers;render()">➕ เพิ่มลูกค้าใหม่</button></div>' +
-    (SHOW_FORM.customers ? (
-      '<div class="card highlight"><h3>' + (EDIT_CUST >= 0 ? '✏️ แก้ไขข้อมูลลูกค้า' : '➕ เพิ่มลูกค้าใหม่') + '</h3>' +
-        '<div class="row r3">' +
-          '<div><label>ชื่อลูกค้า / ร้านค้า *</label><input id="cName"></div>' +
-          '<div><label>ประเภทลูกค้า (มีผลต่อช่องทางชำระเงิน)</label><select id="cType"><option>ปลีก</option><option>เครดิต</option><option>ทั่วไป</option></select></div>' +
-          '<div><label>เบอร์โทรศัพท์ *</label><input id="cPhone"></div>' +
-        '</div>' +
-        '<div class="row r3" style="margin-top:10px">' +
-          '<div><label>จังหวัด</label><input id="cProv" value="กรุงเทพมหานคร"></div>' +
-          '<div><label>ที่อยู่จัดส่ง *</label><input id="cAddr"></div>' +
-          '<div><label>สถานะ</label><select id="cStatus"><option>ใช้งาน</option><option>พักใช้งาน</option></select></div>' +
-        '</div><br>' +
-        '<button class="btn" onclick="saveCustomer()">💾 บันทึกข้อมูลลูกค้า</button> <button class="btn ghost" onclick="SHOW_FORM.customers=false;EDIT_CUST=-1;render()">ยกเลิก</button>' +
-      '</div>'
-    ) : '') +
-    searchBar(['ปลีก', 'เครดิต', 'ใช้งาน']) +
-    '<div class="card"><h3>รายชื่อลูกค้า (' + rows.length + ')</h3>' +
-      table(['ชื่อลูกค้า', 'ประเภท', 'เบอร์โทร', 'จังหวัด', 'ที่อยู่จัดส่ง', 'สถานะ', 'จัดการ'], rows.map(function(c) {
-        var idx = all.indexOf(c);
-        return [
-          '<b>' + (c.name || '') + '</b>', badge(c.type || 'ปลีก'), c.phone || '', c.province || '', c.addr || '', badge(c.status || 'ใช้งาน'),
-          '<button class="btn small gold" onclick="editCustomer(' + idx + ')">✏️ แก้ไข</button>'
-        ];
-      })) +
-    '</div>';
-}
-
-function editCustomer(i) {
-  EDIT_CUST = i;
-  SHOW_FORM.customers = true;
-  render();
-  setTimeout(function() {
-    var c = dataFor('Customers')[i];
-    if (!c) return;
-    document.getElementById('cName').value = c.name || '';
-    document.getElementById('cType').value = c.type || 'ปลีก';
-    document.getElementById('cPhone').value = c.phone || '';
-    document.getElementById('cProv').value = c.province || '';
-    document.getElementById('cAddr').value = c.addr || '';
-    document.getElementById('cStatus').value = c.status || 'ใช้งาน';
-  }, 30);
-}
-
-function saveCustomer() {
-  var name = (document.getElementById('cName') || {}).value;
-  if (!name) return alert('กรุณากรอกชื่อลูกค้า');
-  var obj = {
-    name: name,
-    type: (document.getElementById('cType') || {}).value,
-    phone: (document.getElementById('cPhone') || {}).value,
-    province: (document.getElementById('cProv') || {}).value,
-    addr: (document.getElementById('cAddr') || {}).value,
-    status: (document.getElementById('cStatus') || {}).value
-  };
-  if (EDIT_CUST >= 0) {
-    var old = dataFor('Customers')[EDIT_CUST];
-    obj._rowIndex = old._rowIndex;
-    dataFor('Customers')[EDIT_CUST] = obj;
-    EDIT_CUST = -1;
-    SHOW_FORM.customers = false;
-    updateSheetRow('Customers', obj);
-  } else {
-    SHOW_FORM.customers = false;
-    appendSheetRow('Customers', obj);
-  }
+  return '<div class="card highlight"><h3>🧑‍💼 ทะเบียนลูกค้า</h3>' +
+    '<table><thead><tr><th>รหัส</th><th>ชื่อลูกค้า / บริษัท</th><th>เลขผู้เสียภาษี</th><th>เบอร์ติดต่อ</th><th>ที่อยู่</th></tr></thead><tbody>' +
+    DB.customers.map(function(c) {
+      return '<tr><td><b>' + c.code + '</b></td><td>' + c.name + '</td><td>' + c.taxId + '</td><td>' + c.phone + '</td><td>' + c.addr + '</td></tr>';
+    }).join('') +
+    '</tbody></table></div>';
 }
 
 function pageProducts() {
-  var all = dataFor('Products');
-  var rows = filterRows(all, ['name', 'code', 'status']);
-  return dataSourceBanner() +
-    '<div class="topbar"><div><h1>🥫 ทะเบียนสินค้า & สต็อกขาย</h1><div class="muted">สต็อกสินค้าจะเพิ่มขึ้นเมื่อผลิตสำเร็จ และลดลงเมื่อจัดส่งออร์เดอร์</div></div>' +
-    '<button class="btn gold" onclick="EDIT_PROD=-1;SHOW_FORM.products=!SHOW_FORM.products;render()">➕ เพิ่มสินค้าใหม่</button></div>' +
-    (SHOW_FORM.products ? (
-      '<div class="card highlight"><h3>' + (EDIT_PROD >= 0 ? '✏️ แก้ไขสินค้า' : '➕ เพิ่มสินค้าใหม่') + '</h3>' +
-        '<div class="row r4">' +
-          '<div><label>รหัสสินค้า *</label><input id="pCode" placeholder="เช่น P-004"></div>' +
-          '<div><label>ชื่อสินค้า *</label><input id="pName"></div>' +
-          '<div><label>หน่วยขาย</label><input id="pUnit" value="กระปุก"></div>' +
-          '<div><label>ราคาขายต่อหน่วย (฿)</label><input id="pPrice" type="number" value="0"></div>' +
-        '</div>' +
-        '<div class="row r2" style="margin-top:10px">' +
-          '<div><label>สต็อกคงเหลือปัจจุบัน</label><input id="pStock" type="number" value="0"></div>' +
-          '<div><label>สถานะ</label><select id="pStatus"><option>ใช้งาน</option><option>พักใช้งาน</option></select></div>' +
-        '</div><br>' +
-        '<button class="btn" onclick="saveProduct()">💾 บันทึกสินค้า</button> <button class="btn ghost" onclick="SHOW_FORM.products=false;EDIT_PROD=-1;render()">ยกเลิก</button>' +
-      '</div>'
-    ) : '') +
-    searchBar(['ใช้งาน', 'พักใช้งาน']) +
-    '<div class="card"><h3>รายการสินค้า (' + rows.length + ')</h3>' +
-      table(['รหัส', 'ชื่อสินค้า', 'หน่วย', 'ราคาขาย', 'สต็อกพร้อมขาย', 'สูตร BOM', 'สถานะ', 'จัดการ'], rows.map(function(p) {
-        var idx = all.indexOf(p);
-        var hasBom = dataFor('BOM').some(function(b) { return b.product === p.name; });
-        return [
-          '<b>' + (p.code || '') + '</b>',
-          p.name || '',
-          p.unit || '',
-          money(p.price),
-          '<b style="font-size:15px;color:' + (Number(p.stock || 0) > 0 ? '#157347' : '#dc2626') + '">' + (p.stock || 0) + '</b>',
-          hasBom ? '<span class="badge ok">ตั้งสูตรแล้ว</span>' : '<span class="badge warn">ยังไม่ตั้งสูตร</span>',
-          badge(p.status || 'ใช้งาน'),
-          '<button class="btn small gold" onclick="editProduct(' + idx + ')">✏️ แก้ไข</button>'
-        ];
-      })) +
-    '</div>';
+  return '<div class="card highlight"><h3>🏷️ ทะเบียนสินค้า & สต็อกขาย</h3>' +
+    '<table><thead><tr><th>รหัส SKU</th><th>ชื่อสินค้า</th><th>ราคาขาย/หน่วย</th><th>สต็อกพร้อมขาย</th><th>หน่วย</th></tr></thead><tbody>' +
+    DB.products.map(function(p) {
+      return '<tr><td><b>' + p.sku + '</b></td><td>' + p.name + '</td><td>฿' + p.price + '</td><td><b>' + p.stock + '</b></td><td>' + p.unit + '</td></tr>';
+    }).join('') +
+    '</tbody></table></div>';
 }
 
-function editProduct(i) {
-  EDIT_PROD = i;
-  SHOW_FORM.products = true;
-  render();
-  setTimeout(function() {
-    var p = dataFor('Products')[i];
-    if (!p) return;
-    document.getElementById('pCode').value = p.code || '';
-    document.getElementById('pName').value = p.name || '';
-    document.getElementById('pUnit').value = p.unit || 'กระปุก';
-    document.getElementById('pPrice').value = p.price || 0;
-    document.getElementById('pStock').value = p.stock || 0;
-    document.getElementById('pStatus').value = p.status || 'ใช้งาน';
-  }, 30);
+function pageProduction() {
+  return '<div class="card highlight"><h3>⚙️ สั่งผลิต & สูตร BOM</h3>' +
+    '<table><thead><tr><th>เลขที่ใบสั่งผลิต</th><th>วันที่</th><th>สินค้าที่ผลิต</th><th>จำนวน</th><th>สูตรวัตถุดิบ (BOM)</th><th>สถานะ</th></tr></thead><tbody>' +
+    DB.production.map(function(m) {
+      return '<tr><td><b>' + m.no + '</b></td><td>' + m.date + '</td><td>' + m.product + '</td><td>' + m.qty + '</td><td>' + m.bom + '</td><td>' + m.status + '</td></tr>';
+    }).join('') +
+    '</tbody></table></div>';
 }
 
-function saveProduct() {
-  var code = (document.getElementById('pCode') || {}).value;
-  var name = (document.getElementById('pName') || {}).value;
-  if (!code || !name) return alert('กรุณากรอกรหัสและชื่อสินค้า');
-  var obj = {
-    code: code, name: name,
-    unit: (document.getElementById('pUnit') || {}).value,
-    price: Number((document.getElementById('pPrice') || {}).value || 0),
-    stock: Number((document.getElementById('pStock') || {}).value || 0),
-    status: (document.getElementById('pStatus') || {}).value
-  };
-  if (EDIT_PROD >= 0) {
-    var old = dataFor('Products')[EDIT_PROD];
-    obj._rowIndex = old._rowIndex;
-    dataFor('Products')[EDIT_PROD] = obj;
-    EDIT_PROD = -1;
-    SHOW_FORM.products = false;
-    updateSheetRow('Products', obj);
-  } else {
-    SHOW_FORM.products = false;
-    appendSheetRow('Products', obj);
-  }
+function pageStock() {
+  return '<div class="card highlight"><h3>📥 สต็อก & รับวัตถุดิบ</h3>' +
+    '<table><thead><tr><th>รหัส</th><th>ชื่อวัตถุดิบ</th><th>คงเหลือ</th><th>จุดสั่งซื้อขั้นต่ำ</th><th>หน่วย</th><th>ซัพพลายเออร์หลัก</th></tr></thead><tbody>' +
+    DB.rawMaterials.map(function(r) {
+      return '<tr><td><b>' + r.code + '</b></td><td>' + r.name + '</td><td><b>' + r.stock + '</b></td><td>' + r.min + '</td><td>' + r.unit + '</td><td>' + r.supplier + '</td></tr>';
+    }).join('') +
+    '</tbody></table></div>';
 }
 
 function pageSuppliers() {
-  var all = dataFor('Suppliers');
-  var rows = filterRows(all, ['name', 'status', 'credit']);
-  return dataSourceBanner() +
-    '<div class="topbar"><div><h1>🚚 ทะเบียนซัพพลายเออร์</h1><div class="muted">รายชื่อคู่ค้าผู้จัดส่งวัตถุดิบ</div></div>' +
-    '<button class="btn gold" onclick="EDIT_SUP=-1;SHOW_FORM.suppliers=!SHOW_FORM.suppliers;render()">➕ เพิ่มซัพพลายเออร์</button></div>' +
-    (SHOW_FORM.suppliers ? (
-      '<div class="card highlight"><h3>' + (EDIT_SUP >= 0 ? '✏️ แก้ไขซัพพลายเออร์' : '➕ เพิ่มซัพพลายเออร์') + '</h3>' +
-        '<div class="row r4">' +
-          '<div><label>ชื่อซัพพลายเออร์ *</label><input id="supName"></div>' +
-          '<div><label>เบอร์โทรศัพท์</label><input id="supPhone"></div>' +
-          '<div><label>เงื่อนไขเครดิต</label><input id="supCredit" value="เงินสด"></div>' +
-          '<div><label>สถานะ</label><select id="supStatus"><option>ใช้งาน</option><option>พักการสั่งซื้อ</option></select></div>' +
-        '</div><br>' +
-        '<button class="btn" onclick="saveSupplier()">💾 บันทึก</button> <button class="btn ghost" onclick="SHOW_FORM.suppliers=false;EDIT_SUP=-1;render()">ยกเลิก</button>' +
-      '</div>'
-    ) : '') +
-    searchBar(['ใช้งาน', 'พักการสั่งซื้อ']) +
-    '<div class="card"><h3>รายชื่อซัพพลายเออร์ (' + rows.length + ')</h3>' +
-      table(['ชื่อซัพพลายเออร์', 'เบอร์โทร', 'เครดิต', 'สถานะ', 'จัดการ'], rows.map(function(s) {
-        var idx = all.indexOf(s);
-        return [
-          '<b>' + (s.name || '') + '</b>', s.phone || '', s.credit || '', badge(s.status),
-          '<button class="btn small gold" onclick="editSupplier(' + idx + ')">✏️ แก้ไข</button>'
-        ];
-      })) +
-    '</div>';
+  return '<div class="card highlight"><h3>🚛 ทะเบียนซัพพลายเออร์</h3>' +
+    '<table><thead><tr><th>รหัส</th><th>ชื่อซัพพลายเออร์</th><th>ผู้ติดต่อ / โทรศัพท์</th><th>หมวดสินค้า</th></tr></thead><tbody>' +
+    DB.suppliers.map(function(s) {
+      return '<tr><td><b>' + s.code + '</b></td><td>' + s.name + '</td><td>' + s.contact + '</td><td>' + s.category + '</td></tr>';
+    }).join('') +
+    '</tbody></table></div>';
 }
-
-function editSupplier(i) {
-  EDIT_SUP = i;
-  SHOW_FORM.suppliers = true;
-  render();
-  setTimeout(function() {
-    var s = dataFor('Suppliers')[i];
-    if (!s) return;
-    document.getElementById('supName').value = s.name || '';
-    document.getElementById('supPhone').value = s.phone || '';
-    document.getElementById('supCredit').value = s.credit || '';
-    document.getElementById('supStatus').value = s.status || 'ใช้งาน';
-  }, 30);
-}
-
-function saveSupplier() {
-  var name = (document.getElementById('supName') || {}).value;
-  if (!name) return alert('ใส่ชื่อซัพพลายเออร์ก่อน');
-  var obj = {
-    name: name,
-    phone: (document.getElementById('supPhone') || {}).value,
-    credit: (document.getElementById('supCredit') || {}).value,
-    status: (document.getElementById('supStatus') || {}).value
-  };
-  if (EDIT_SUP >= 0) {
-    var old = dataFor('Suppliers')[EDIT_SUP];
-    obj._rowIndex = old._rowIndex;
-    dataFor('Suppliers')[EDIT_SUP] = obj;
-    EDIT_SUP = -1;
-    SHOW_FORM.suppliers = false;
-    updateSheetRow('Suppliers', obj);
-  } else {
-    SHOW_FORM.suppliers = false;
-    appendSheetRow('Suppliers', obj);
-  }
-}
-
-// ==================== DOCUMENTS, ACCOUNTING, USERS, SETTINGS ====================
-function orderDocText(o) {
-  var c = dataFor('Customers').find(function(x) { return x.name === o.customer; }) || {};
-  return 'OK1 — ใบสั่งขาย / ใบส่งของ\nเลขที่: ' + (o.no || '') + '\nวันที่: ' + (o.date || '') +
-    '\nลูกค้า: ' + (o.customer || '') + ' (โทร: ' + (c.phone || '-') + ')\nที่อยู่จัดส่ง: ' + (c.addr || '-') + ' ' + (c.province || '') +
-    '\nสินค้า: ' + (o.product || '') + '\nจำนวน: ' + (o.qty || '') + ' ' + (o.unit || '') +
-    '\nยอดรวม: ' + money(o.total) + ' (' + (o.channel || '') + ')\nสถานะ: ' + (o.status || '') +
-    '\nวันที่จัดส่ง: ' + (o.deliveryDate || '-') + '\nหมายเหตุ: ' + (o.deliveryNote || '-');
-}
-
-function prodDocText(x) {
-  return 'OK1 — ใบสั่งผลิต\nวันที่: ' + (x.date || '') + '\nสินค้า: ' + (x.product || '') +
-    '\nจำนวนที่ผลิต: ' + (x.qty || '') + ' ' + (x.unit || '') + '\nผู้รับผิดชอบ: ' + (x.worker || '') + ' (' + (x.shift || '') + ')' +
-    '\nวัตถุดิบที่ใช้ (BOM): ' + bomText(x.product, x.qty) + '\nสถานะ: ' + (x.status || '');
-}
-
-function showDocPreview(html) {
-  var el = document.getElementById('docPreview');
-  if (el) { el.innerHTML = html; el.scrollIntoView({ behavior: 'smooth' }); }
-}
-
-function copyText(txt, msg) {
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(txt).then(function() { toast(msg); });
-  } else {
-    var ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); toast(msg);
-  }
-}
-
-function downloadPNG(title, bodyText, fileName) {
-  var c = document.createElement('canvas'); c.width = 760; c.height = 560;
-  var g = c.getContext('2d');
-  g.fillStyle = '#ffffff'; g.fillRect(0, 0, 760, 560);
-  g.fillStyle = '#22123e'; g.fillRect(0, 0, 760, 70);
-  g.fillStyle = '#f5c451'; g.font = 'bold 26px sans-serif'; g.fillText(title, 24, 45);
-  g.fillStyle = '#222'; g.font = '18px sans-serif';
-  bodyText.split('\n').forEach(function(ln, idx) { if (idx < 11) g.fillText(ln, 24, 110 + idx * 38); });
-  g.fillStyle = '#888'; g.font = '14px sans-serif'; g.fillText('เอกสารจากระบบ OK1 ERP', 24, 530);
-  var a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = fileName; a.click();
-  toast('ดาวน์โหลด PNG แล้ว ✅');
-}
-
-function viewOrderDoc(i) {
-  var o = dataFor('Orders')[i]; if (!o) return;
-  showDocPreview('<div class="card" style="border:2px solid #f5c451"><h3>🧾 ใบสั่งขาย — ' + (o.no || '') + '</h3><pre style="white-space:pre-wrap;font-family:inherit;font-size:14px;line-height:1.8">' + orderDocText(o) + '</pre><button class="btn gold" onclick="downloadOrderPNG(' + i + ')">🖼️ ดาวน์โหลด PNG</button> <button class="btn" onclick="copyOrderDoc(' + i + ')">📋 คัดลอกข้อความ</button></div>');
-}
-function copyOrderDoc(i) { var o = dataFor('Orders')[i]; if (o) copyText(orderDocText(o), 'คัดลอกใบสั่งขายแล้ว ✅'); }
-function downloadOrderPNG(i) { var o = dataFor('Orders')[i]; if (o) downloadPNG('OK1 — ใบสั่งขาย', orderDocText(o), 'ORDER-' + (o.no || 'doc') + '.png'); }
-
-function viewProdDoc(i) {
-  var x = dataFor('Production')[i]; if (!x) return;
-  showDocPreview('<div class="card" style="border:2px solid #f5c451"><h3>🏭 ใบสั่งผลิต — ' + (x.product || '') + '</h3><pre style="white-space:pre-wrap;font-family:inherit;font-size:14px;line-height:1.8">' + prodDocText(x) + '</pre><button class="btn gold" onclick="downloadProdDocPNG(' + i + ')">🖼️ ดาวน์โหลด PNG</button> <button class="btn" onclick="copyProdDoc(' + i + ')">📋 คัดลอกข้อความ</button></div>');
-}
-function copyProdDoc(i) { var x = dataFor('Production')[i]; if (x) copyText(prodDocText(x), 'คัดลอกใบสั่งผลิตแล้ว ✅'); }
-function downloadProdDocPNG(i) { var x = dataFor('Production')[i]; if (x) downloadPNG('OK1 — ใบสั่งผลิต', prodDocText(x), 'PROD-' + (x.date || '') + '.png'); }
 
 function pageDocuments() {
-  var orders = dataFor('Orders');
-  var prods = dataFor('Production');
-  return dataSourceBanner() + '<h1>📄 4. พิมพ์เอกสารใบสั่ง</h1><p class="muted">ดึงข้อมูลลูกค้าและสูตรผลิตมาสร้างใบสั่งขาย / ใบสั่งผลิตอัตโนมัติ</p>' +
-    '<div class="card"><h3>🧾 ใบสั่งขาย (' + orders.length + ')</h3>' +
-      table(['เลขที่', 'วันที่', 'ลูกค้า', 'สินค้า', 'ยอดรวม', 'สถานะ', 'จัดการ'], orders.map(function(o, i) {
-        return [o.no, o.date, o.customer, o.product + ' (' + o.qty + ' ' + o.unit + ')', money(o.total), badge(o.status),
-          '<button class="btn small gold" onclick="viewOrderDoc(' + i + ')">👁️ ดูเอกสาร</button> <button class="btn small" onclick="downloadOrderPNG(' + i + ')">🖼️ PNG</button>'];
-      })) +
+  var o = DB.orders[0];
+  var c = DB.customers.find(function(x) { return x.name === o.customer; }) || {};
+  return '<div class="card highlight">' +
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">' +
+      '<h3 style="margin:0;">🖨️ ตัวอย่างเอกสารทางการเงิน / ใบสั่งขาย (ใช้หัวเอกสารจากตั้งค่าโรงงาน)</h3>' +
+      '<button class="btn gold" onclick="window.print()">🖨️ สั่งพิมพ์เอกสาร</button>' +
     '</div>' +
-    '<div class="card"><h3>🏭 ใบสั่งผลิต (' + prods.length + ')</h3>' +
-      table(['วันที่', 'สินค้า', 'จำนวน', 'วัตถุดิบตามสูตร', 'สถานะ', 'จัดการ'], prods.map(function(x, i) {
-        return [x.date, x.product, x.qty + ' ' + x.unit, bomText(x.product, x.qty), badge(x.status),
-          '<button class="btn small gold" onclick="viewProdDoc(' + i + ')">👁️ ดูเอกสาร</button> <button class="btn small" onclick="downloadProdDocPNG(' + i + ')">🖼️ PNG</button>'];
-      })) +
-    '</div><div id="docPreview"></div>';
+    '<div class="doc-preview">' +
+      factoryHeaderHtml('ใบสั่งขาย / ใบส่งของ', o.no, o.date) +
+      '<div style="margin-bottom:12px;font-size:13.5px;line-height:1.6;">' +
+        '<b>ลูกค้า:</b> ' + escapeHtml(o.customer) + ' &nbsp;|&nbsp; <b>เลขผู้เสียภาษีลูกค้า:</b> ' + escapeHtml(c.taxId || '-') + '<br>' +
+        '<b>ที่อยู่จัดส่ง:</b> ' + escapeHtml(c.addr || '-') + ' &nbsp;|&nbsp; <b>โทร:</b> ' + escapeHtml(c.phone || '-') +
+      '</div>' +
+      '<table><thead><tr><th>รายการสินค้า</th><th>จำนวน</th><th>หน่วย</th><th>จำนวนเงินรวม</th></tr></thead><tbody>' +
+        '<tr><td>' + escapeHtml(o.product) + '</td><td>' + o.qty + '</td><td>' + escapeHtml(o.unit) + '</td><td><b>฿' + o.total.toLocaleString() + '</b></td></tr>' +
+      '</tbody></table>' +
+    '</div>' +
+  '</div>';
 }
 
 function pageAccounting() {
-  var rows = dataFor('Accounting');
-  return dataSourceBanner() + '<h1>🧮 บัญชี / ล็อคยอดเดือน</h1><div class="card"><h3>สรุปยอดรายเดือน</h3>' +
-    table(['เดือน', 'รายรับ', 'รายจ่าย', 'กำไรขั้นต้น', 'สถานะ', 'หมายเหตุ', 'จัดการ'], rows.map(function(a, i) {
-      var isLocked = a.locked === true || String(a.locked).toLowerCase() === 'true';
-      return [a.month || '', money(a.income), money(a.expense), money(Number(a.income || 0) - Number(a.expense || 0)),
-        badge(isLocked ? 'ล็อคแล้ว' : 'ยังไม่ล็อค'), a.note || '',
-        isLocked ? '<span class="muted">ล็อคยอดแล้ว</span>' : '<button class="btn small gold" onclick="lockMonth(' + i + ')">🔒 ล็อคยอดเดือนนี้</button>'];
-    })) + '</div>';
+  var total = DB.orders.reduce(function(s, o) { return s + o.total; }, 0);
+  var locked = localStorage.getItem('ok1_lock_2026_12') === '1';
+  return '<div class="card highlight">' +
+    '<h3>📒 บัญชี / ล็อคยอดเดือน (ธันวาคม 2026)</h3>' +
+    '<p>ยอดขายรวมประจำงวด: <b>฿' + total.toLocaleString() + '</b> | สถานะงวดบัญชี: <b>' + (locked ? '🔒 ล็อคยอดแล้ว' : '🔓 เปิดให้บันทึก') + '</b></p>' +
+    '<button class="btn ' + (locked ? 'ghost' : 'primary') + '" onclick="toggleLockMonth()">' + (locked ? '🔓 ปลดล็อคยอดเดือน' : '🔒 ล็อคยอดประจำเดือน') + '</button>' +
+  '</div>';
 }
 
-function lockMonth(i) {
-  if (ROLE !== 'owner') return alert('เฉพาะเจ้าของเท่านั้นที่ล็อคยอดเดือนได้');
-  var rows = dataFor('Accounting');
-  if (rows[i]) {
-    rows[i].locked = true;
-    rows[i].status = 'ล็อคแล้ว';
-    updateSheetRow('Accounting', rows[i], function() { toast('ล็อคยอดเดือนเรียบร้อย 🔒'); });
-  }
+function toggleLockMonth() {
+  var cur = localStorage.getItem('ok1_lock_2026_12') === '1';
+  localStorage.setItem('ok1_lock_2026_12', cur ? '0' : '1');
+  toast(cur ? 'ปลดล็อคยอดเดือนแล้ว' : 'ล็อคยอดประจำเดือนเรียบร้อย');
+  render();
 }
 
 function pageUsers() {
-  var rows = userList();
-  return dataSourceBanner() + '<h1>👤 ผู้ใช้ / บทบาท</h1><div class="card"><h3>รายชื่อผู้ใช้ (' + rows.length + ')</h3>' +
-    table(['ชื่อผู้ใช้', 'บทบาท', 'สิทธิ์การใช้งาน'], rows.map(function(u) { return [u.name || '', u.role || '', u.note || '']; })) + '</div>';
+  return '<div class="card highlight"><h3>🔐 ผู้ใช้ / บทบาท</h3>' +
+    '<table><thead><tr><th>ชื่อผู้ใช้</th><th>ชื่อ-นามสกุล</th><th>บทบาท</th><th>สถานะ</th></tr></thead><tbody>' +
+    DB.users.map(function(u) {
+      return '<tr><td><b>' + u.username + '</b></td><td>' + u.name + '</td><td>' + u.role + '</td><td>' + u.status + '</td></tr>';
+    }).join('') +
+    '</tbody></table></div>';
+}
+
+function pageFactory() {
+  var f = getFactory();
+  return '<div class="card highlight">' +
+    '<h3>🏢 ตั้งค่าโรงงาน (ข้อมูลหัวเอกสารทางการเงิน)</h3>' +
+    '<div class="row r2">' +
+      '<div><label>ชื่อระบบ *</label><input id="fSysName" value="' + escapeHtml(f.systemName) + '" placeholder="เช่น OK1 ERP"></div>' +
+      '<div><label>ชื่อบริษัท / กิจการ *</label><input id="fCompName" value="' + escapeHtml(f.companyName) + '" placeholder="เช่น บริษัท โอเคหนึ่ง โปรดักชั่น จำกัด"></div>' +
+    '</div>' +
+    '<div class="row r2" style="margin-top:12px;">' +
+      '<div><label>เลขทะเบียนผู้เสียภาษี *</label><input id="fTaxId" value="' + escapeHtml(f.taxId) + '" placeholder="เลขประจำตัวผู้เสียภาษี 13 หลัก"></div>' +
+      '<div><label>ช่องทางติดต่อ (โทร / อีเมล / LINE)</label><input id="fContact" value="' + escapeHtml(f.contact) + '" placeholder="โทร. ... | อีเมล: ..."></div>' +
+    '</div>' +
+    '<div style="margin-top:12px;">' +
+      '<label>ที่ตั้งสถานประกอบการ / โรงงาน *</label>' +
+      '<textarea id="fAddress" rows="2" placeholder="ระบุที่อยู่สำหรับแสดงบนหัวเอกสารทางการเงิน">' + escapeHtml(f.address) + '</textarea>' +
+    '</div>' +
+    '<div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">' +
+      '<button class="btn primary" onclick="saveFactory()">💾 บันทึกตั้งค่าโรงงาน</button>' +
+      '<button class="btn ghost" onclick="resetFactory()">↩️ คืนค่าเริ่มต้น</button>' +
+    '</div>' +
+  '</div>' +
+  '<div class="card">' +
+    '<h3>👁️ ตัวอย่างหัวเอกสารทางการเงิน</h3>' +
+    '<div class="doc-preview">' + factoryHeaderHtml('ใบกำกับภาษี / ใบส่งของ / ใบสั่งขาย', 'DOC-SAMPLE-001', '2026-12-01') + '</div>' +
+  '</div>';
+}
+
+function saveFactory() {
+  var obj = {
+    systemName: (document.getElementById('fSysName').value || '').trim() || 'OK1 ERP',
+    companyName: (document.getElementById('fCompName').value || '').trim(),
+    taxId: (document.getElementById('fTaxId').value || '').trim(),
+    contact: (document.getElementById('fContact').value || '').trim(),
+    address: (document.getElementById('fAddress').value || '').trim()
+  };
+  if (!obj.companyName) return toast('กรุณากรอกชื่อบริษัท / กิจการ');
+  localStorage.setItem('ok1_factory', JSON.stringify(obj));
+  toast('บันทึกข้อมูลตั้งค่าโรงงานเรียบร้อย');
+  render();
+}
+
+function resetFactory() {
+  localStorage.removeItem('ok1_factory');
+  toast('คืนค่าข้อมูลโรงงานเริ่มต้นแล้ว');
+  render();
+}
+
+function pageGuide() {
+  // แสดงเมนูคู่มือใช้งานไว้ในระบบ พร้อมช่องทางรองรับคู่มือ/สเปกรายละเอียดที่จะจัดทำเพิ่มเติมภายหลัง
+  return '<div class="card highlight">' +
+    '<h3>📖 คู่มือใช้งานระบบ</h3>' +
+    '<p class="muted" style="font-size:14px;line-height:1.6;">' +
+      'หน้านี้ออกแบบรองรับสำหรับแสดงคู่มือการใช้งานระบบและสเปกขั้นตอนการทำงานฉบับสมบูรณ์ (อยู่ระหว่างจัดทำรายละเอียดเพิ่มเติมภายหลัง)' +
+    '</p>' +
+    '<div style="background:#faf7ff;border:1px solid #e4d8fa;border-radius:12px;padding:14px;margin-top:12px;">' +
+      '<b>โครงสร้างหัวข้อที่จะบรรจุในคู่มือใช้งาน:</b>' +
+      '<ul style="margin:8px 0 0;padding-left:20px;line-height:1.8;">' +
+        '<li><b>ขั้นตอนที่ 1:</b> การตั้งค่าโรงงาน (หัวเอกสารทางการเงิน) และการเชื่อมต่อ Google Sheet</li>' +
+        '<li><b>ขั้นตอนที่ 2:</b> ขั้นตอนงานขาย (รับออร์เดอร์ขาย, ทะเบียนลูกค้า, ทะเบียนสินค้า & สต็อกขาย)</li>' +
+        '<li><b>ขั้นตอนที่ 3:</b> ขั้นตอนงานผลิต (สั่งผลิต & สูตร BOM, สต็อก & รับวัตถุดิบ, ทะเบียนซัพพลายเออร์)</li>' +
+        '<li><b>ขั้นตอนที่ 4:</b> เอกสาร & บัญชี (พิมพ์เอกสารใบสั่ง, การปิดงวดและล็อคยอดรายเดือน)</li>' +
+      '</ul>' +
+    '</div>' +
+  '</div>';
 }
 
 function pageSettings() {
-  return '<h1>⚙️ ตั้งค่าเชื่อม Google Sheet</h1><div class="config"><b>วิธีเชื่อม:</b> วางลิงก์ Web App (.../exec) จาก Apps Script ของ Google Sheet แล้วกดบันทึก</div><br>' +
-    '<div class="card"><h3>ลิงก์ Web App (Apps Script)</h3><input id="apiUrl" placeholder="https://script.google.com/macros/s/.../exec" value="' + API + '"><br><br>' +
-    '<button class="btn gold" onclick="saveApi()">💾 บันทึก + โหลดข้อมูลจริง</button> <button class="btn" onclick="copyApiUrl()">📋 คัดลอกลิงก์</button> <button class="btn ghost" onclick="resetDemo()">🔄 กลับสู่โหมดทดลอง</button> <span class="muted" id="apiMsg"></span></div>';
+  var url = getSheetUrl();
+  return '<div class="card highlight">' +
+    '<h3>🔗 ตั้งค่าเชื่อม Sheet</h3>' +
+    '<label>Google Apps Script Web App URL (.../exec)</label>' +
+    '<input id="sheetUrlInput" value="' + escapeHtml(url) + '" placeholder="https://script.google.com/macros/s/xxxxx/exec">' +
+    '<div style="margin-top:12px;">' +
+      '<button class="btn primary" onclick="saveSheetUrl()">💾 บันทึกการเชื่อมต่อ</button>' +
+    '</div>' +
+  '</div>';
 }
 
-function copyApiUrl() { var u = (document.getElementById('apiUrl') || {}).value || ''; if (!u) return alert('กรุณาวางลิงก์ก่อน'); copyText(u, 'คัดลอกลิงก์แล้ว ✅'); }
-function saveApi() { var u = (document.getElementById('apiUrl') || {}).value.trim(); if (!u) return alert('วางลิงก์ Web App (.../exec) ก่อน'); API = u; localStorage.setItem('ok1_api', API); loadAll(); }
-function resetDemo() { API = ''; localStorage.removeItem('ok1_api'); LIVE = null; LOAD_FAILED = false; document.getElementById('conn').textContent = '● โหมดทดลอง (Demo)'; render(); toast('กลับสู่โหมดทดลองแล้ว'); }
-
-function loadAll() {
-  if (!API) { LOAD_FAILED = false; render(); return; }
-  fetch(API + '?action=getAll').then(function(r) { return r.json(); }).then(function(j) {
-    if (j.ok && j.data) {
-      LIVE = normalizeData(j.data);
-      LOAD_FAILED = false;
-      document.getElementById('conn').textContent = '● เชื่อม Google Sheet แล้ว';
-      render();
-    } else {
-      LOAD_FAILED = true;
-      document.getElementById('conn').textContent = '● เชื่อม Sheet ไม่สำเร็จ';
-      render();
-    }
-  }).catch(function(e) {
-    LOAD_FAILED = true;
-    document.getElementById('conn').textContent = '● เชื่อม Sheet ไม่สำเร็จ';
-    render();
-  });
+function saveSheetUrl() {
+  var val = (document.getElementById('sheetUrlInput').value || '').trim();
+  localStorage.setItem('ok1_sheet_url', val);
+  toast('บันทึก URL เชื่อมต่อ Sheet เรียบร้อย');
 }
 
-function setRole(v) { ROLE = v; localStorage.setItem('ok1_role', v); render(); }
-function doLogin() {
-  var sel = document.getElementById('loginName');
-  var pass = document.getElementById('loginPass');
-  var u = userList().find(function(x) { return x.name === (sel || {}).value; });
-  if (!u || String(u.pass) !== String((pass || {}).value)) { alert('รหัสผ่านไม่ถูกต้อง'); return; }
-  ROLE = u.role; localStorage.setItem('ok1_role', ROLE); localStorage.setItem('ok1_logged', '1');
-  document.getElementById('roleSel').value = ROLE;
-  document.getElementById('loginScreen').style.display = 'none';
-  render(); toast('สวัสดี ' + u.name);
-}
-function doLogout() { localStorage.removeItem('ok1_logged'); document.getElementById('loginScreen').style.display = 'flex'; refreshLoginUsers(); }
-function checkLogin() {
-  if (!localStorage.getItem('ok1_logged')) document.getElementById('loginScreen').style.display = 'flex';
-  document.getElementById('roleSel').value = ROLE;
+// ================= RENDER =================
+function render() {
+  renderBrand();
+  renderNav();
+
+  var meta = NAV.find(function(n) { return n.k === CURRENT; }) || NAV[0];
+  document.getElementById('pageTitle').textContent = meta.t;
+  document.getElementById('pageSub').textContent = meta.sub || '';
+
+  var roleNames = {
+    owner: 'เจ้าของระบบ (Owner)',
+    admin: 'แอดมิน (Admin)',
+    staff: 'ฝ่ายผลิต / คลังสินค้า (Staff)',
+    accounting: 'ฝ่ายบัญชี (Accounting)'
+  };
+  document.getElementById('roleBadge').textContent = 'ผู้ใช้งาน: ' + (roleNames[ROLE] || ROLE);
+
+  var el = document.getElementById('content');
+  if (CURRENT === 'dashboard') el.innerHTML = pageDashboard();
+  else if (CURRENT === 'orders') el.innerHTML = pageOrders();
+  else if (CURRENT === 'customers') el.innerHTML = pageCustomers();
+  else if (CURRENT === 'products') el.innerHTML = pageProducts();
+  else if (CURRENT === 'production') el.innerHTML = pageProduction();
+  else if (CURRENT === 'stock') el.innerHTML = pageStock();
+  else if (CURRENT === 'suppliers') el.innerHTML = pageSuppliers();
+  else if (CURRENT === 'documents') el.innerHTML = pageDocuments();
+  else if (CURRENT === 'accounting') el.innerHTML = pageAccounting();
+  else if (CURRENT === 'users') el.innerHTML = pageUsers();
+  else if (CURRENT === 'factory') el.innerHTML = pageFactory();
+  else if (CURRENT === 'guide') el.innerHTML = pageGuide();
+  else if (CURRENT === 'settings') el.innerHTML = pageSettings();
 }
 
-checkLogin();
 render();
-if (API) loadAll();
 </script>
 </body>
 </html>
