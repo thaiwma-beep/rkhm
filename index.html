@@ -1,739 +1,317 @@
 <!DOCTYPE html>
-<html lang="th">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>OK1 ERP — ระบบบริหารจัดการโรงงานและงานขาย</title>
+<html lang="th"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OK1 ERP — ระบบจัดการร้านผลิตอาหาร • Glassy Sidebar V26 — รอบที่ 3</title>
 <style>
-  :root {
-    --primary: #4a1d96;
-    --primary-dark: #22123e;
-    --primary-soft: #efe7ff;
-    --gold: #f5c451;
-    --bg: #f6f4fb;
-    --card: #ffffff;
-    --border: #e6def8;
-    --text: #22123e;
-    --muted: #6e5e8a;
-    --danger-bg: #fde8e8;
-    --danger-text: #a61b1b;
-    --danger-border: #f5a3a3;
-  }
-  * { box-sizing: border-box; font-family: 'Sarabun', 'Segoe UI', Tahoma, sans-serif; }
-  body { margin: 0; background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
-
-  /* Sidebar */
-  aside {
-    width: 268px;
-    background: #ffffff;
-    border-right: 1px solid var(--border);
-    padding: 16px 12px;
-    display: flex;
-    flex-direction: column;
-    flex-shrink: 0;
-  }
-  .brand-box {
-    background: linear-gradient(135deg, var(--primary-dark), var(--primary));
-    color: #fff;
-    padding: 14px 14px;
-    border-radius: 14px;
-    margin-bottom: 10px;
-  }
-  .brand-box .sys-title { font-size: 18px; font-weight: 800; letter-spacing: .02em; }
-  .brand-box .comp-sub { font-size: 12px; opacity: .88; margin-top: 2px; line-height: 1.4; }
-
-  nav { flex: 1; display: flex; flex-direction: column; }
-  nav h4 {
-    margin: 16px 6px 6px;
-    font-size: 12px;
-    color: #5b2ea6;
-    letter-spacing: .03em;
-    border-bottom: 1px solid #ece4ff;
-    padding-bottom: 5px;
-    font-weight: 800;
-  }
-  nav button {
-    display: flex;
-    gap: 10px;
-    align-items: center;
-    width: 100%;
-    text-align: left;
-    background: transparent;
-    border: 0;
-    padding: 9px 12px;
-    border-radius: 10px;
-    cursor: pointer;
-    font-size: 13.8px;
-    color: var(--text);
-    margin-bottom: 2px;
-    transition: background .15s, color .15s;
-  }
-  nav button.active, nav button:hover {
-    background: var(--primary-soft);
-    font-weight: 700;
-    color: var(--primary);
-  }
-  nav .sub-ico {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 24px;
-    height: 24px;
-    border-radius: 7px;
-    background: #f3efff;
-    font-size: 13px;
-    flex-shrink: 0;
-  }
-  nav button.active .sub-ico {
-    background: var(--gold);
-    color: var(--primary-dark);
-  }
-  nav button.sidebar-logout {
-    margin-top: 18px;
-    background: var(--danger-bg);
-    color: var(--danger-text);
-    font-weight: 800;
-    border: 1px solid var(--danger-border);
-    justify-content: center;
-  }
-  nav button.sidebar-logout:hover {
-    background: #fbd5d5;
-    color: #821111;
-  }
-  .closeNav, .menuToggle { display: none; }
-
-  /* Main Area */
-  main { flex: 1; padding: 20px 24px; overflow-y: auto; }
-  .topbar {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 14px 18px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 16px;
-  }
-  .topbar h1 { margin: 0; font-size: 20px; color: var(--primary-dark); }
-  .muted { color: var(--muted); font-size: 13px; margin-top: 2px; }
-  .role-badge {
-    background: var(--primary-soft);
-    color: var(--primary);
-    font-weight: 700;
-    font-size: 12.5px;
-    padding: 6px 12px;
-    border-radius: 999px;
-    white-space: nowrap;
-  }
-
-  /* Cards & Forms */
-  .card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 18px;
-    margin-bottom: 16px;
-    box-shadow: 0 2px 8px rgba(34,18,62,.03);
-  }
-  .card.highlight { border-left: 4px solid var(--primary); }
-  .card h3 { margin: 0 0 12px; font-size: 16px; color: var(--primary-dark); }
-  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 16px; }
-  .kpi {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 14px 16px;
-  }
-  .kpi .lbl { font-size: 12.5px; color: var(--muted); }
-  .kpi .val { font-size: 22px; font-weight: 800; color: var(--primary); margin-top: 4px; }
-
-  .row { display: grid; gap: 12px; }
-  .r2 { grid-template-columns: repeat(2, 1fr); }
-  .r3 { grid-template-columns: repeat(3, 1fr); }
-  label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; color: var(--primary-dark); }
-  input, select, textarea {
-    width: 100%;
-    padding: 9px 11px;
-    border: 1px solid #d7c9f5;
-    border-radius: 9px;
-    font-size: 14px;
-    background: #fff;
-    color: var(--text);
-  }
-  input:focus, select:focus, textarea:focus { outline: 2px solid #cbb4fa; border-color: var(--primary); }
-
-  .btn {
-    border: 0;
-    border-radius: 9px;
-    padding: 9px 15px;
-    font-size: 13.5px;
-    font-weight: 700;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .btn.primary { background: var(--primary); color: #fff; }
-  .btn.gold { background: var(--gold); color: var(--primary-dark); }
-  .btn.ghost { background: #f2edff; color: var(--primary); }
-  .btn.small { padding: 6px 10px; font-size: 12.5px; }
-
-  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-  th, td { padding: 10px 10px; border-bottom: 1px solid #efeaf9; text-align: left; }
-  th { background: #faf7ff; color: var(--primary-dark); font-weight: 800; }
-
-  .doc-preview {
-    background: #fff;
-    border: 1.5px dashed #b9a4e8;
-    border-radius: 12px;
-    padding: 18px;
-  }
-  .doc-header {
-    border-bottom: 2px solid var(--primary-dark);
-    padding-bottom: 10px;
-    margin-bottom: 12px;
-  }
-  .doc-header .doc-sys { font-size: 12px; font-weight: 800; color: var(--primary); text-transform: uppercase; }
-  .doc-header .doc-comp { font-size: 18px; font-weight: 800; color: var(--primary-dark); margin: 2px 0; }
-  .doc-header .doc-meta { font-size: 13px; color: #433659; line-height: 1.55; }
-
-  .toast {
-    position: fixed;
-    bottom: 18px;
-    right: 18px;
-    background: var(--primary-dark);
-    color: #fff;
-    padding: 10px 16px;
-    border-radius: 10px;
-    font-size: 13.5px;
-    display: none;
-    z-index: 999;
-  }
-
-  /* Login overlay */
-  #loginScreen {
-    position: fixed; inset: 0;
-    background: linear-gradient(135deg, #22123e, #4a1d96);
-    display: none; align-items: center; justify-content: center;
-    padding: 16px; z-index: 1000;
-  }
-  .login-box {
-    background: #fff; width: 100%; max-width: 390px;
-    border-radius: 16px; padding: 24px;
-    box-shadow: 0 12px 32px rgba(0,0,0,.25);
-  }
-
-  @media (max-width: 820px) {
-    body { flex-direction: column; }
-    aside {
-      position: fixed; top: 0; left: 0; bottom: 0; z-index: 500;
-      transform: translateX(-100%); transition: transform .2s;
-      overflow-y: auto;
-    }
-    aside.open { transform: translateX(0); }
-    .closeNav {
-      display: block; width: 100%; background: #f3efff; border: 0;
-      padding: 8px; border-radius: 8px; font-weight: 700; margin-bottom: 8px; cursor: pointer;
-    }
-    .menuToggle { display: inline-flex; }
-    .r2, .r3 { grid-template-columns: 1fr; }
-  }
-</style>
-</head>
-<body>
-
-<aside id="sidebar">
-  <div class="brand-box" id="brandBox"></div>
-  <nav id="nav"></nav>
-</aside>
-
+*{box-sizing:border-box}body{margin:0;font-family:'Segoe UI',Tahoma,sans-serif;background:linear-gradient(135deg,#e9e1ff 0%,#f4f1ff 35%,#ffe9f0 70%,#e6f7ff 100%);background-attachment:fixed;color:#22123e}
+a{color:#5b2ea6}header{background:#22123e;color:#fff;padding:14px 18px;display:flex;justify-content:space-between;gap:12px;align-items:center;position:sticky;top:0;z-index:10;flex-wrap:wrap}
+header b{font-size:20px}header b span{color:#f5c451}.pill{background:#f5c451;color:#22123e;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:800}
+.layout{display:flex;max-width:1440px;margin:0 auto}nav{width:272px;flex:0 0 272px;padding:16px 14px;position:sticky;top:58px;height:calc(100vh - 58px);overflow:auto;z-index:20;
+background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);
+border-right:1px solid rgba(255,255,255,.85);border-top:1px solid rgba(255,255,255,.7);
+box-shadow:inset 0 0 0 1px rgba(255,255,255,.35), 8px 0 32px rgba(34,18,62,.10)}
+nav h4{margin:16px 8px 6px;font-size:11px;color:#7a6aa0;letter-spacing:.14em;font-weight:800}
+nav button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:rgba(255,255,255,.35);border:1px solid rgba(255,255,255,.55);padding:10px 12px;border-radius:14px;cursor:pointer;font-size:14px;color:#22123e;margin-bottom:6px;transition:.15s;box-shadow:0 1px 6px rgba(34,18,62,.05)}
+nav button:hover{background:rgba(255,255,255,.85);transform:translateX(2px)}
+nav button.active{background:linear-gradient(135deg,rgba(91,46,166,.92),rgba(140,80,220,.92));color:#fff;font-weight:700;border-color:transparent;box-shadow:0 6px 18px rgba(91,46,166,.35)}
+nav button.logout{background:linear-gradient(135deg,#22123e,#4a2a8a);color:#fff;font-weight:800;border-color:transparent;box-shadow:0 6px 18px rgba(34,18,62,.30)}
+nav button.logout:hover{background:linear-gradient(135deg,#3a2166,#5b2ea6)}
+.glassver{margin:2px 6px 10px;padding:8px 10px;border-radius:12px;background:rgba(245,196,81,.35);border:1px solid rgba(245,196,81,.6);font-size:11px;font-weight:800;color:#22123e;text-align:center}
+.glassclose{display:none}
+main{flex:1;padding:18px;min-width:0}.topbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+h1{margin:4px 0 2px;font-size:26px}.muted{color:#666;font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}@media(max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}
+nav{position:fixed;left:0;top:58px;bottom:0;height:auto;transform:translateX(-105%);transition:transform .25s;box-shadow:0 0 0 9999px rgba(34,18,62,.25), 8px 0 32px rgba(34,18,62,.20)}
+body.navopen nav{transform:translateX(0)}
+.glassclose{display:block;position:absolute;top:10px;right:10px;border:0;background:rgba(255,255,255,.8);border-radius:999px;width:32px;height:32px;cursor:pointer;font-size:16px}}
+#hamburger{display:inline-flex !important}}
+.kpi{background:#fff;border:1px solid #e5ddff;border-radius:16px;padding:14px}.kpi b{font-size:22px}.kpi small{display:block;color:#666}
+.card{background:#fff;border:1px solid #e5ddff;border-radius:16px;padding:16px;margin-bottom:14px}.card h3{margin:0 0 10px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{padding:9px 8px;border-bottom:1px solid #eee;text-align:left;vertical-align:top}th{background:#22123e;color:#fff;white-space:nowrap}
+.badge{padding:4px 8px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}.ok{background:#e6f7ec;color:#157347}.warn{background:#fff3cd;color:#8a6d00}.bad{background:#fde8e8;color:#a00}.info{background:#e8f0ff;color:#1d4ed8}.gray{background:#eee;color:#444}
+input,select,textarea{padding:9px 10px;border:1px solid #ccc;border-radius:9px;width:100%;font-size:14px}label{font-size:12px;font-weight:700}
+.row{display:grid;gap:10px}.r2{grid-template-columns:1fr 1fr}.r3{grid-template-columns:1fr 1fr 1fr}.r4{grid-template-columns:1fr 1fr 1fr 1fr}@media(max-width:700px){.r2,.r3,.r4{grid-template-columns:1fr}}
+.btn{background:#22123e;color:#fff;border:0;padding:10px 16px;border-radius:999px;cursor:pointer;font-weight:700}.btn.gold{background:#f5c451;color:#22123e}.btn.ghost{background:#eee;color:#22123e}.btn.small{padding:6px 10px;font-size:12px}.btn:disabled{opacity:.5}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.toolbar input{max-width:280px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.tabs button{border:1px solid #ddd;background:#fff;padding:7px 12px;border-radius:999px;cursor:pointer}.tabs button.active{background:#22123e;color:#fff}
+.toast{position:fixed;right:16px;bottom:16px;background:#22123e;color:#fff;padding:12px 16px;border-radius:12px;z-index:99;display:none}
+.config{background:#fff3cd;border:1px solid #e6b800;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.7}
+.lockbox{background:#fde8e8;border:1px solid #f5a3a3;border-radius:12px;padding:12px 14px}
+.flex{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#loginScreen{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:16px;background:linear-gradient(135deg,#22123e,#5b2ea6 55%,#8c50dc)}
+.login-card{width:100%;max-width:380px;background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.85);border-radius:24px;padding:28px 24px;box-shadow:0 24px 60px rgba(0,0,0,.35);text-align:center}
+.login-card h1{margin:4px 0 2px;font-size:30px}.login-card .sub{color:#666;font-size:13px;margin-bottom:18px}
+.login-card label{display:block;text-align:left;margin:10px 0 4px}
+.login-err{color:#a00;font-size:13px;min-height:20px;margin-top:10px;font-weight:700}
+.login-hint{margin-top:14px;background:#f4f1ff;border-radius:12px;padding:10px;font-size:12px;color:#444;line-height:1.8;text-align:left}
+#saveBanner{background:#e6f7ec;border:1px solid #7fc98f;border-radius:12px;padding:12px 14px;margin-bottom:12px;font-weight:700;color:#157347}
+tr.row-new td{background:#fff7d6 !important}
+.btn.danger{background:#fde8e8;color:#a00;border:1px solid #f5a3a3}.btn.danger:hover{background:#f8d0d0}
+.field-err{color:#a00;font-size:12px;min-height:16px;display:block;margin-top:2px;font-weight:700}
+label .req{color:#c00}
+@media(max-width:700px){
+ table thead{display:none}
+ table tbody tr{display:block;background:#fff;border:1px solid #e5ddff;border-radius:14px;margin-bottom:10px;padding:6px 8px;box-shadow:0 2px 8px rgba(34,18,62,.06)}
+ table tbody td{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed #eee;padding:8px 4px}
+ table tbody td:last-child{border-bottom:0}
+ table tbody td:first-child{font-weight:800;color:#22123e}
+}
+#docModal{display:none;position:fixed;inset:0;z-index:120;background:rgba(34,18,62,.45);align-items:center;justify-content:center;padding:16px}
+#docModal.open{display:flex}
+.doc-paper{width:100%;max-width:640px;max-height:88vh;overflow:auto;background:#fff;border-radius:18px;padding:22px 24px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.doc-paper pre{white-space:pre-wrap;font-family:inherit;font-size:14px;line-height:1.8;margin:12px 0}
+.mode-demo{background:#fff3cd;border:1px solid #e6b800;border-radius:12px;padding:10px 14px;margin-bottom:12px;font-weight:700;color:#8a6d00}
+.mode-live{background:#e6f7ec;border:1px solid #7fc98f;border-radius:12px;padding:10px 14px;margin-bottom:12px;font-weight:700;color:#157347}
+@media(max-width:700px){
+ body{font-size:15px}
+ nav button{padding:13px 12px;font-size:15px;min-height:44px}
+ .btn{padding:12px 18px;font-size:15px;min-height:44px}
+ .btn.small{padding:9px 12px;font-size:13px;min-height:36px}
+ input,select,textarea{padding:12px 10px;font-size:15px;min-height:44px}
+ h1{font-size:22px}
+ .login-card{padding:22px 18px}
+}
+#navOverlay{display:none;position:fixed;inset:0;top:58px;background:rgba(34,18,62,.25);z-index:15}
+body.navopen #navOverlay{display:block}
+#hamburger{display:inline-flex !important}
+</style></head><body>
+<div id="loginScreen"><div class="login-card">
+<h1>OK1 <span style="color:#5b2ea6">ERP</span></h1><div class="sub">ระบบจัดการร้านผลิตอาหาร<br>น้ำพริกเผา • หมูหยอง • ไส้กรอก</div>
+<div><label>ชื่อผู้ใช้</label><input id="loginUser" placeholder="เช่น owner" autocomplete="username"></div>
+<div><label>รหัสผ่าน</label><input id="loginPass" type="password" placeholder="รหัสผ่าน 4 หลัก" autocomplete="current-password" onkeydown="if(event.key==='Enter')tryLogin()"></div>
+<div class="login-err" id="loginErr"></div>
+<button class="btn gold" style="width:100%;padding:12px;font-size:16px" onclick="tryLogin()">เข้าสู่ระบบ</button>
+<div class="login-hint"><b>ผู้ใช้ตั้งต้น (โหมดทดลอง):</b><br>เจ้าของ — ชื่อ <b>owner</b> รหัส <b>1111</b><br>แอดมิน — ชื่อ <b>admin</b> รหัส <b>2222</b><br>คนผลิต — ชื่อ <b>staff</b> รหัส <b>3333</b><br>สำนักงานบัญชี — ชื่อ <b>accounting</b> รหัส <b>4444</b><br>เชื่อม Sheet แล้วจะใช้รหัสจากชีต Users แทน</div>
+</div></div>
+<div id="appWrap" style="display:none">
+<header><button id="hamburger" class="btn small" onclick="document.body.classList.toggle('navopen')">☰ เมนู</button><div><b>OK1 <span>ERP</span></b> &nbsp;ระบบร้านผลิตอาหาร — น้ำพริกเผา • หมูหยอง • ไส้กรอก</div>
+<div class="flex"><span id="conn" class="pill">● โหมดทดลอง (Demo)</span><span class="pill" id="userBadge">👤 —</span></div></header>
+<div class="layout">
+<nav id="nav"></nav>
 <main>
-  <!-- Topbar: ไม่มีปุ่มออกจากระบบแล้ว คงเหลือไว้เฉพาะปุ่มออกจากระบบบน Sidebar -->
-  <div class="topbar">
-    <div style="display:flex;align-items:center;gap:10px;">
-      <button class="btn ghost small menuToggle" onclick="toggleMobileMenu()">☰ เมนู</button>
-      <div>
-        <h1 id="pageTitle">แดชบอร์ดภาพรวม</h1>
-        <div class="muted" id="pageSub">ภาพรวมสถานะงานขาย งานผลิต และสต็อก</div>
-      </div>
-    </div>
-    <div class="role-badge" id="roleBadge">ผู้ใช้งาน: เจ้าของระบบ (Owner)</div>
-  </div>
-
-  <div id="content"></div>
-</main>
-
-<div id="loginScreen">
-  <div class="login-box">
-    <h2 style="margin:0 0 6px;color:#22123e;" id="loginSysTitle">OK1 ERP</h2>
-    <div class="muted" style="margin-bottom:16px;">เข้าสู่ระบบเพื่อใช้งาน (คลิกปุ่มด้านล่างเพื่อเข้าใช้งานอีกครั้ง)</div>
-    <label>เลือกบทบาทผู้ใช้งาน</label>
-    <select id="loginRole" style="margin-bottom:14px;">
-      <option value="owner">เจ้าของระบบ (Owner)</option>
-      <option value="admin">แอดมิน (Admin)</option>
-      <option value="staff">ฝ่ายผลิต / คลังสินค้า (Staff)</option>
-      <option value="accounting">ฝ่ายบัญชี (Accounting)</option>
-    </select>
-    <button class="btn primary" style="width:100%;justify-content:center;" onclick="doLogin()">🔐 เข้าสู่ระบบ</button>
-  </div>
-</div>
-
-<div class="toast" id="toast"></div>
-
+<div id="page"></div>
+</main></div>
+</div><div id="docModal" onclick="if(event.target===this)closeDoc()"><div class="doc-paper"><div class="flex" style="justify-content:space-between"><h3 style="margin:0" id="docTitle">เอกสาร</h3><button class="btn small ghost" onclick="closeDoc()">✕ ปิด</button></div><pre id="docBody"></pre><div class="flex"><button class="btn gold" onclick="downloadDocPNG()">🖼️ ดาวน์โหลด PNG</button><button class="btn" onclick="copyDoc()">📋 คัดลอกเอกสาร</button></div><div class="muted" id="docNote" style="margin-top:10px"></div></div></div><div id="navOverlay" onclick="document.body.classList.remove('navopen')"></div><div class="toast" id="toast"></div>
 <script>
-// ================= STATE & FACTORY CONFIG =================
-var CURRENT = 'dashboard';
-var ROLE = localStorage.getItem('ok1_role') || 'owner';
-
-var DEFAULT_FACTORY = {
-  systemName: 'OK1 ERP',
-  companyName: 'บริษัท โอเคหนึ่ง โปรดักชั่น จำกัด',
-  address: '123/45 ถนนแจ้งวัฒนะ แขวงทุ่งสองห้อง เขตหลักสี่ กรุงเทพมหานคร 10210',
-  taxId: '0105566001234',
-  contact: 'โทร. 02-123-4567 | อีเมล: finance@ok1erp.co.th | LINE: @ok1erp'
+// ============ DEMO DATA — ตรงกับไฟล์เดิม ============
+const DEMO = {
+ Dashboard:{income:128500,expense:76400,orders:42,lowStock:3},
+ Orders:[
+  {date:'2026-11-25',no:'ORD-001',customer:'อารีย์',product:'น้ำพริกเผาโฮมเมด',qty:50,unit:'กระปุก',total:7500,channel:'เงินสด',status:'รอคอนเฟิร์ม'},
+  {date:'2026-11-24',no:'ORD-002',customer:'ร้านค้าปลีก กรุงเทพมหานคร',product:'หมูหยองพรีเมียม',qty:100,unit:'กระปุก',total:18000,channel:'เครดิต',status:'รอผลิต'},
+  {date:'2026-11-24',no:'ORD-003',customer:'ลูกค้า ทั่วไป',product:'เครื่องปรุงไส้กรอก',qty:20,unit:'ถุง',total:6000,channel:'เงินสด',status:'ส่งแล้ว'},
+  {date:'2026-11-23',no:'ORD-004',customer:'อารีย์',product:'น้ำพริกเผาโฮมเมด',qty:30,unit:'กระปุก',total:4500,channel:'เครดิต',status:'สำเร็จ'},
+  {date:'2026-11-22',no:'ORD-005',customer:'ร้านค้าปลีก',product:'หมูหยองพรีเมียม',qty:10,unit:'กระปุก',total:1800,channel:'เงินสด',status:'ยกเลิก'},
+ ],
+ Products:[
+  {code:'P-001',name:'น้ำพริกเผาโฮมเมด',unit:'กระปุก',price:150,stock:120,status:'ใช้งาน'},
+  {code:'P-002',name:'หมูหยองพรีเมียม',unit:'กระปุก',price:180,stock:45,status:'ใช้งาน'},
+  {code:'P-003',name:'เครื่องปรุงไส้กรอก',unit:'ถุง',price:300,stock:30,status:'ใช้งาน'},
+ ],
+ Stock:[
+  {code:'RM-001',name:'เนื้อหมูสันนอก',qty:25,unit:'กก.',min:20,status:'ปกติ',exp:'2026-12-10'},
+  {code:'RM-002',name:'หมูบด',qty:12,unit:'กก.',min:20,status:'วัตถุดิบใกล้หมด',exp:'2026-11-28'},
+  {code:'RM-003',name:'พริกแห้ง จินดา',qty:8,unit:'กก.',min:10,status:'วัตถุดิบใกล้หมด',exp:'2027-03-01'},
+  {code:'RM-004',name:'กระปุก',qty:500,unit:'ใบ',min:100,status:'ปกติ',exp:'-'},
+ ],
+ Customers:[
+  {name:'อารีย์',type:'ปลีก',phone:'เบอร์หลัก 081-xxx-xxxx',province:'กรุงเทพมหานคร',addr:'หมู่ 1',status:'ใช้งาน'},
+  {name:'ร้านค้าปลีก กรุงเทพมหานคร',type:'เครดิต',phone:'02-xxx-xxxx',province:'กรุงเทพมหานคร',addr:'-',status:'ใช้งาน'},
+ ],
+ Suppliers:[
+  {name:'ซัพพลายเออร์ หมูสด',phone:'เบอร์หลัก 081-xxx-xxxx',credit:'เครดิต 7 วัน',status:'ใช้งาน'},
+  {name:'ซัพพลายเออร์ พริกแห้ง',phone:'-',credit:'เงินสด',status:'พักการสั่งซื้อ'},
+ ],
+ Production:[
+  {date:'2026-11-25',product:'น้ำพริกเผาโฮมเมด',qty:50,unit:'กระปุก',worker:'คนผลิต กะเช้า',shift:'กะเช้า',material:'วัตถุดิบที่ต้องใช้: พริกแห้ง 5 กก.',status:'รอผลิต'},
+  {date:'2026-11-24',product:'หมูหยองพรีเมียม',qty:100,unit:'กระปุก',worker:'คนผลิต กะเช้า',shift:'กะเช้า',material:'วัตถุดิบที่ต้องใช้: หมูบด 20 กก.',status:'สำเร็จ'},
+ ],
+ BOM:[
+  {code:'P-001',product:'น้ำพริกเผาโฮมเมด',material:'พริกแห้ง จินดา',per:0.10,unit:'กก.'},
+  {code:'P-001',product:'น้ำพริกเผาโฮมเมด',material:'กระเทียม',per:0.05,unit:'กก.'},
+  {code:'P-002',product:'หมูหยองพรีเมียม',material:'เนื้อหมูสันนอก',per:0.20,unit:'กก.'},
+  {code:'P-003',product:'เครื่องปรุงไส้กรอก',material:'กระเทียม',per:0.02,unit:'กก.'},
+ ],
+ Accounting:[
+  {month:'2026-11',income:128500,expense:76400,locked:false,note:'รอส่งต่อสำนักงานบัญชี'},
+  {month:'2026-10',income:112000,expense:69000,locked:true,note:'ส่งแล้ว / ล็อคแล้ว'},
+ ],
+ Users:[
+  {name:'เจ้าของ',role:'owner',note:'ดูได้ทุกอย่าง / ล็อคยอดเดือนได้'},
+  {name:'แอดมิน',role:'admin',note:'จัดการออเดอร์ สต็อก ผลิต'},
+  {name:'คนผลิต',role:'staff',note:'ดูผลิต + เบิกวัตถุดิบ'},
+  {name:'สำนักงานบัญชี',role:'accounting',note:'ดูบัญชีอย่างเดียว'},
+ ],
 };
-
-function getFactory() {
-  try {
-    var saved = JSON.parse(localStorage.getItem('ok1_factory') || 'null');
-    return Object.assign({}, DEFAULT_FACTORY, saved || {});
-  } catch (e) {
-    return Object.assign({}, DEFAULT_FACTORY);
-  }
-}
-
-function getSheetUrl() {
-  return localStorage.getItem('ok1_sheet_url') || '';
-}
-
-// ================= SAMPLE DATA =================
-var DB = {
-  orders: [
-    { no: 'SO-202612-001', date: '2026-12-01', customer: 'บจก. สยามเทรดดิ้ง', product: 'ซอสปรุงรสสูตรต้นตำรับ 500ml', qty: 120, unit: 'ขวด', total: 5400, status: 'รอดำเนินการ' },
-    { no: 'SO-202612-002', date: '2026-12-01', customer: 'ร้านเจ๊พรค้าส่ง', product: 'น้ำจิ้มสุกี้สูตรเข้มข้น 350ml', qty: 80, unit: 'ขวด', total: 3200, status: 'พร้อมจัดส่ง' }
-  ],
-  customers: [
-    { code: 'C-001', name: 'บจก. สยามเทรดดิ้ง', taxId: '0105559012345', phone: '02-888-9900', addr: 'เขตบางรัก กรุงเทพฯ' },
-    { code: 'C-002', name: 'ร้านเจ๊พรค้าส่ง', taxId: '3100900123456', phone: '081-234-5678', addr: 'อ.เมือง จ.นนทบุรี' }
-  ],
-  products: [
-    { sku: 'FG-001', name: 'ซอสปรุงรสสูตรต้นตำรับ 500ml', price: 45, stock: 240, unit: 'ขวด' },
-    { sku: 'FG-002', name: 'น้ำจิ้มสุกี้สูตรเข้มข้น 350ml', price: 40, stock: 150, unit: 'ขวด' }
-  ],
-  production: [
-    { no: 'MO-202612-001', date: '2026-12-01', product: 'ซอสปรุงรสสูตรต้นตำรับ 500ml', qty: 200, bom: 'ถั่วเหลืองหมัก 40 กก., น้ำตาลทราย 15 กก., ขวด PET 200 ใบ', status: 'กำลังผลิต' }
-  ],
-  rawMaterials: [
-    { code: 'RM-001', name: 'ถั่วเหลืองหมักเกรด A', stock: 320, min: 100, unit: 'กก.', supplier: 'บจก. เกษตรไทยซัพพลาย' },
-    { code: 'RM-002', name: 'ขวด PET 500ml พร้อมฝา', stock: 850, min: 300, unit: 'ใบ', supplier: 'บจก. ไทยแพ็คเกจจิ้ง' }
-  ],
-  suppliers: [
-    { code: 'SUP-01', name: 'บจก. เกษตรไทยซัพพลาย', contact: 'คุณสมชาย 089-111-2233', category: 'วัตถุดิบเกษตร' },
-    { code: 'SUP-02', name: 'บจก. ไทยแพ็คเกจจิ้ง', contact: 'คุณวิภา 086-444-5566', category: 'บรรจุภัณฑ์' }
-  ],
-  users: [
-    { username: 'owner01', name: 'คุณธนากร (เจ้าของ)', role: 'owner', status: 'ใช้งานอยู่' },
-    { username: 'admin01', name: 'คุณนภาพร (แอดมิน)', role: 'admin', status: 'ใช้งานอยู่' },
-    { username: 'prod01', name: 'คุณสมศักดิ์ (หัวหน้าผลิต)', role: 'staff', status: 'ใช้งานอยู่' },
-    { username: 'acc01', name: 'คุณกัญญา (บัญชี)', role: 'accounting', status: 'ใช้งานอยู่' }
-  ]
-};
-
-// ================= SIDEBAR MENU DEFINITION =================
-// ส่วนที่ไม่มีเครื่องหมาย - นำหน้า => หมวดหลัก (g)
-// ส่วนที่มีเครื่องหมาย - นำหน้า => รายการย่อยพร้อม Icon ขนาดเล็กที่มีความหมายตรงกับข้อความ
-var NAV = [
-  // หมวดหลัก: ภาพรวม & เอกสาร
-  { k: 'dashboard', t: 'แดชบอร์ดภาพรวม', i: '📊', g: 'ภาพรวม & เอกสาร', sub: 'สรุปยอดขาย สถานะผลิต และสต็อกคงเหลือ' },
-
-  // หมวดหลัก: ขั้นตอนงานขาย (Sales)
-  { k: 'orders', t: 'รับออร์เดอร์ขาย', i: '🛒', g: 'ขั้นตอนงานขาย (Sales)', sub: 'บันทึกคำสั่งซื้อและตรวจสอบสต็อกพร้อมขาย' },
-  { k: 'customers', t: 'ทะเบียนลูกค้า', i: '🧑‍💼', g: 'ขั้นตอนงานขาย (Sales)', sub: 'ฐานข้อมูลลูกค้า ที่อยู่จัดส่ง และเลขผู้เสียภาษี' },
-  { k: 'products', t: 'ทะเบียนสินค้า & สต็อกขาย', i: '🏷️', g: 'ขั้นตอนงานขาย (Sales)', sub: 'รายการสินค้าสำเร็จรูป ราคาขาย และยอดคงคลัง' },
-
-  // หมวดหลัก: ขั้นตอนงานผลิต (Production)
-  { k: 'production', t: 'สั่งผลิต & สูตร BOM', i: '⚙️', g: 'ขั้นตอนงานผลิต (Production)', sub: 'เปิดใบสั่งผลิตและคำนวณวัตถุดิบตามสูตรมาตรฐาน' },
-  { k: 'stock', t: 'สต็อก & รับวัตถุดิบ', i: '📥', g: 'ขั้นตอนงานผลิต (Production)', sub: 'รับวัตถุดิบเข้าคลังและตรวจสอบจุดสั่งซื้อขั้นต่ำ' },
-  { k: 'suppliers', t: 'ทะเบียนซัพพลายเออร์', i: '🚛', g: 'ขั้นตอนงานผลิต (Production)', sub: 'รายชื่อผู้จำหน่ายวัตถุดิบและบรรจุภัณฑ์' },
-
-  // หมวดหลัก: เอกสาร & บัญชี
-  { k: 'documents', t: 'พิมพ์เอกสารใบสั่ง', i: '🖨️', g: 'เอกสาร & บัญชี', sub: 'ออกใบสั่งขาย / ใบส่งของ / ใบสั่งผลิตพร้อมหัวเอกสารโรงงาน' },
-  { k: 'accounting', t: 'บัญชี / ล็อคยอดเดือน', i: '📒', g: 'เอกสาร & บัญชี', sub: 'สรุปรายรับ-ต้นทุนประจำเดือนและล็อคปิดงวดบัญชี' },
-
-  // หมวดหลัก: ตั้งค่าระบบ
-  { k: 'users', t: 'ผู้ใช้ / บทบาท', i: '🔐', g: 'ตั้งค่าระบบ', sub: 'จัดการบัญชีผู้ใช้งานและสิทธิ์การเข้าถึงเมนู' },
-  { k: 'factory', t: 'ตั้งค่าโรงงาน', i: '🏢', g: 'ตั้งค่าระบบ', sub: 'กำหนดชื่อระบบ ชื่อบริษัท ที่ตั้ง เลขผู้เสียภาษี และช่องทางติดต่อ' },
-  { k: 'guide', t: 'คู่มือใช้งาน', i: '📖', g: 'ตั้งค่าระบบ', sub: 'คู่มือการใช้งานระบบและสเปกขั้นตอนการทำงาน' },
-  { k: 'settings', t: 'ตั้งค่าเชื่อม Sheet', i: '🔗', g: 'ตั้งค่าระบบ', sub: 'เชื่อมต่อฐานข้อมูล Google Sheets / Apps Script' }
+const LOGIN_USERS=[
+ {user:'owner',pass:'1111',role:'owner',name:'เจ้าของ'},
+ {user:'admin',pass:'2222',role:'admin',name:'แอดมิน'},
+ {user:'staff',pass:'3333',role:'staff',name:'คนผลิต'},
+ {user:'accounting',pass:'4444',role:'accounting',name:'สำนักงานบัญชี'},
 ];
+let ROLE='owner';let CURRENT_USER=null;let LAST_SAVE='';let LAST_ADDED='';
+function applySession(){const s=JSON.parse(sessionStorage.getItem('ok1_session')||'null');if(s){CURRENT_USER=s;ROLE=s.role;document.getElementById('loginScreen').style.display='none';document.getElementById('appWrap').style.display='block';document.getElementById('userBadge').textContent='👤 '+s.name+' ('+s.user+')';return true;}document.getElementById('loginScreen').style.display='flex';document.getElementById('appWrap').style.display='none';return false;}
+function tryLogin(){const u=(document.getElementById('loginUser').value||'').trim().toLowerCase();const pw=(document.getElementById('loginPass').value||'').trim();const err=document.getElementById('loginErr');
+ // ถ้าเชื่อม Sheet แล้วและมีตาราง Users ให้ใช้รหัสจากชีตเป็นหลัก
+ let found=null;
+ if(LIVE&&LIVE.Users&&LIVE.Users.length){const lu=LIVE.Users.find(x=>String(x.user||x.name||'').toLowerCase()===u);if(lu&&String(lu.pass||lu.password||'')===pw)found={user:u,role:lu.role||'staff',name:lu.name||u};}
+ if(!found){const local=LOGIN_USERS.find(x=>x.user===u&&x.pass===pw);if(local)found={user:local.user,role:local.role,name:local.name};}
+ if(!found){err.textContent='❌ ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง ลองอีกครั้ง';return;}
+ err.textContent='';sessionStorage.setItem('ok1_session',JSON.stringify(found));document.getElementById('loginPass').value='';applySession();render();toast('ยินดีต้อนรับ '+found.name);}
+function confirmSave(msg,id){LAST_SAVE=msg;LAST_ADDED=id||'';toast(msg);}
+let CURRENT='dashboard';
+let FILTER={q:'',status:'ทั้งหมด'};
+let API=localStorage.getItem('ok1_api')||'';
+let LIVE=null; // ข้อมูลจริงจาก Sheet ถ้าเชื่อมแล้ว
 
-var PERMS = {
-  owner: ['dashboard', 'orders', 'customers', 'products', 'production', 'stock', 'suppliers', 'documents', 'accounting', 'users', 'factory', 'guide', 'settings'],
-  admin: ['dashboard', 'orders', 'customers', 'products', 'production', 'stock', 'suppliers', 'documents', 'accounting', 'factory', 'guide', 'settings'],
-  staff: ['dashboard', 'orders', 'production', 'stock', 'products', 'documents', 'guide'],
-  accounting: ['dashboard', 'orders', 'customers', 'documents', 'accounting', 'factory', 'guide']
-};
-
-function allowedPages() {
-  return PERMS[ROLE] || PERMS.owner;
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',6000);}
+function setRole(v){ROLE=v;toast('เปลี่ยนบทบาทเป็น: '+v);render();}
+function saveApi(){const v=document.getElementById('apiUrl').value.trim();if(!v)return alert('วาง URL Apps Script ก่อน');localStorage.setItem('ok1_api',v);API=v;document.getElementById('conn').textContent='● เชื่อม Google Sheet แล้ว';toast('บันทึก URL แล้ว กำลังโหลดข้อมูลจริง...');loadAll();}
+async function loadAll(){
+  if(!API) return;
+  try{const r=await fetch(API+'?action=getAll');const j=await r.json();if(j.ok&&j.data){LIVE=j.data;document.getElementById('conn').textContent='● เชื่อม Google Sheet แล้ว';render();}}catch(e){toast('เชื่อม Sheet ไม่สำเร็จ: '+e.message);}
 }
-
-function toast(msg) {
-  var el = document.getElementById('toast');
-  el.textContent = msg;
-  el.style.display = 'block';
-  clearTimeout(window._tTimer);
-  window._tTimer = setTimeout(function() { el.style.display = 'none'; }, 2600);
+function dataFor(key){ if(LIVE&&LIVE[key]&&LIVE[key].length) return LIVE[key]; return DEMO[key]||[]; }
+function badge(s){
+  const m={'รอคอนเฟิร์ม':'warn','รอผลิต':'warn','ส่งแล้ว':'info','สำเร็จ':'ok','สำเร็จ ':'ok','ยกเลิก':'bad','ใช้งาน':'ok','พักการสั่งซื้อ':'gray','วัตถุดิบใกล้หมด':'warn','ปกติ':'ok','ล็อคแล้ว':'ok','รอคอนเฟิร์ม ':'warn','ส่งออก':'info'};
+  return `<span class="badge ${m[s]||'gray'}">${s}</span>`;
 }
+function money(n){return Number(n||0).toLocaleString('th-TH')+' ฿';}
+function table(heads,rows){return `<div style="overflow-x:auto"><table><tr>${heads.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr class='${LAST_ADDED&&r.some(c=>String(c).includes(LAST_ADDED))?'row-new':''}'>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;}
+function filterRows(rows,fields){let out=rows;if(FILTER.q){const q=FILTER.q.toLowerCase();out=out.filter(r=>fields.some(f=>String(r[f]||'').toLowerCase().includes(q)));}if(FILTER.status!=='ทั้งหมด'){out=out.filter(r=>Object.values(r).includes(FILTER.status));}return out;}
+function searchBar(statuses){return `<div class="toolbar"><input placeholder="🔍 ค้นหา..." value="${FILTER.q}" oninput="FILTER.q=this.value;render()"><select style="max-width:180px" onchange="FILTER.status=this.value;render()"><option>ทั้งหมด</option>${statuses.map(s=>`<option ${FILTER.status===s?'selected':''}>${s}</option>`).join('')}</select><button class="btn ghost" onclick="FILTER={q:'',status:'ทั้งหมด'};render()">ล้างตัวกรอง</button></div>`;}
 
-function toggleMobileMenu(forceClose) {
-  var sb = document.getElementById('sidebar');
-  if (forceClose) sb.classList.remove('open');
-  else sb.classList.toggle('open');
+const NAV=[
+ {k:'dashboard',t:'แดชบอร์ด',i:'📊',g:'หลัก'},
+ {k:'documents',t:'เอกสาร',i:'📄',g:'หลัก'},
+ {k:'orders',t:'ออเดอร์ / ขาย',i:'🧾',g:'ขาย'},
+ {k:'customers',t:'ลูกค้า',i:'👥',g:'ขาย'},
+ {k:'products',t:'สินค้า',i:'🥫',g:'สินค้า'},
+ {k:'bom',t:'BOM / สูตรผลิต',i:'🧪',g:'สินค้า'},
+ {k:'stock',t:'สต็อกวัตถุดิบ',i:'📦',g:'สินค้า'},
+ {k:'production',t:'ผลิต',i:'🏭',g:'ผลิต'},
+ {k:'suppliers',t:'ซัพพลายเออร์',i:'🚚',g:'ซื้อ'},
+ {k:'accounting',t:'บัญชี / ล็อคยอดเดือน',i:'🧮',g:'บัญชี'},
+ {k:'users',t:'ผู้ใช้ / บทบาท',i:'👤',g:'ตั้งค่า'},
+ {k:'settings',t:'ตั้งค่าเชื่อม Sheet',i:'⚙️',g:'ตั้งค่า'},
+];
+function logout(){if(!confirm('ออกจากระบบใช่ไหม?'))return;sessionStorage.removeItem('ok1_session');CURRENT_USER=null;LAST_SAVE='';LAST_ADDED='';document.getElementById('loginUser').value='';document.getElementById('loginPass').value='';document.body.classList.remove('navopen');applySession();}
+function renderNav(){let g='';document.getElementById('nav').innerHTML=`<button class="glassclose" onclick="document.body.classList.remove('navopen')">✕</button><button class="logout" onclick="logout()">🚪 ออกจากระบบ</button><div class="glassver">✨ Glassy Sidebar • V26 — รอบที่ 3</div>`+NAV.map(n=>{let h='';if(n.g!==g){g=n.g;h=`<h4>${g.toUpperCase()}</h4>`;}return h+`<button class="${CURRENT===n.k?'active':''}" onclick="go('${n.k}')">${n.i} ${n.t}</button>`;}).join('');}
+function go(k){CURRENT=k;document.body.classList.remove('navopen');render();}
+function render(){if(!applySession())return;renderNav();if(LAST_SAVE){document.getElementById('page').innerHTML='';} const el=document.getElementById('page');if(CURRENT==='dashboard')el.innerHTML=pageDashboard();else if(CURRENT==='orders')el.innerHTML=pageOrders();else if(CURRENT==='products')el.innerHTML=pageProducts();else if(CURRENT==='documents')el.innerHTML=pageDocuments();else if(CURRENT==='bom')el.innerHTML=pageBOM();else if(CURRENT==='stock')el.innerHTML=pageStock();else if(CURRENT==='customers')el.innerHTML=pageCustomers();else if(CURRENT==='suppliers')el.innerHTML=pageSuppliers();else if(CURRENT==='production')el.innerHTML=pageProduction();else if(CURRENT==='accounting')el.innerHTML=pageAccounting();else if(CURRENT==='users')el.innerHTML=pageUsers();else if(CURRENT==='settings')el.innerHTML=pageSettings();if(LAST_SAVE){el.innerHTML=`<div id="saveBanner">✅ ${LAST_SAVE} <button class="btn small ghost" style="float:right" onclick="LAST_SAVE='';render()">ปิด</button></div>`+el.innerHTML;}
+ const modeBanner=API
+ ?`<div class="mode-live">🟢 ข้อมูลจริงจาก Google Sheet — ข้อมูลที่เห็นคือข้อมูลในชีต</div>`
+ :`<div class="mode-demo">🟡 โหมดทดลอง (Demo) — ข้อมูลที่เห็นเป็นข้อมูลตัวอย่าง ยังไม่ใช่ข้อมูลจริงใน Sheet • ไปที่เมนู “ตั้งค่าเชื่อม Sheet” เพื่อเชื่อมข้อมูลจริง</div>`;
+ el.innerHTML=modeBanner+el.innerHTML;
+ const navHere=NAV.find(n=>n.k===CURRENT);if(navHere){el.innerHTML=`<div class="muted" style="margin-bottom:8px">${navHere.g} &nbsp;›&nbsp; <b style="color:#22123e">${navHere.t}</b></div>`+el.innerHTML;}
+ window.scrollTo(0,0);}
+
+function pageDashboard(){
+ const orders=dataFor('Orders');const stock=dataFor('Stock');
+ const income=orders.filter(o=>o.status!=='ยกเลิก').reduce((s,o)=>s+Number(o.total||0),0);
+ const acc=dataFor('Accounting');const latestAcc=acc.length?acc[acc.length-1]:null;
+ const expense=latestAcc?Number(latestAcc.expense||0):0;
+ const d={income:income,expense:expense,orders:orders.length,lowStock:stock.filter(s=>String(s.status||'').includes('ใกล้หมด')).length};
+ const low=stock.filter(s=>String(s.status||'').includes('ใกล้หมด'));
+ return `<div class="topbar"><div><h1>📊 แดชบอร์ด</h1><div class="muted">ภาพรวมวันนี้ • ${new Date().toLocaleDateString('th-TH',{day:'numeric',month:'long',year:'numeric'})}</div></div><button class="btn gold" onclick="go('orders')">+ เพิ่มออเดอร์</button></div>
+ <div class="kpis"><div class="kpi"><small>รายรับ (จากออเดอร์จริง)</small><b>${money(d.income)}</b>${!API?'<small>ตัวเลขตัวอย่าง — โหมดทดลอง</small>':''}</div><div class="kpi"><small>รายจ่าย (จากบัญชี)</small><b>${money(d.expense)}</b>${!API?'<small>ตัวเลขตัวอย่าง — โหมดทดลอง</small>':''}</div><div class="kpi"><small>กำไร (โดยประมาณ)</small><b>${money(d.income-d.expense)}</b></div><div class="kpi"><small>ออเดอร์ทั้งหมด</small><b>${orders.length} รายการ</b></div></div>
+ <div class="card"><h3>⚠️ วัตถุดิบใกล้หมด (${low.length})</h3>${low.length?table(['วัตถุดิบ','คงเหลือ','ขั้นต่ำ','สถานะ'],low.map(s=>[s.name,s.qty+' '+s.unit,s.min+' '+s.unit,badge(s.status)])):'<p>ไม่มีวัตถุดิบใกล้หมด</p>'}</div>
+ <div class="card"><h3>🧾 ออเดอร์ล่าสุด</h3>${table(['วันที่','เลขที่','ลูกค้า','สินค้า','จำนวน','ยอด','สถานะ'],orders.slice(0,5).map(o=>[o.date,o.no,o.customer,o.product,o.qty+' '+o.unit,money(o.total),badge(o.status)]))}</div>
+ <div class="card"><h3>ℹ️ วิธีใช้งาน</h3><p class="muted">1) ไปหน้า ตั้งค่าเชื่อม Sheet แล้ววาง URL Apps Script → 2) ข้อมูลจะดึงจาก Sheet จริงทันที → 3) ถ้ายังไม่เชื่อม ระบบจะแสดงข้อมูลทดลอง (Demo) ให้ทดสอบก่อนได้</p></div>`;
 }
-
-function renderBrand() {
-  var f = getFactory();
-  document.getElementById('brandBox').innerHTML =
-    '<div class="sys-title">' + escapeHtml(f.systemName) + '</div>' +
-    '<div class="comp-sub">' + escapeHtml(f.companyName) + '</div>';
-  document.title = f.systemName + ' — ' + f.companyName;
+function pageOrders(){
+ const rows=filterRows(dataFor('Orders'),['customer','product','no','status']);
+ return `<h1>🧾 ออเดอร์ / ขาย</h1><p class="muted">ช่องทาง: เงินสด / เครดิต • สถานะ: รอคอนเฟิร์ม → รอผลิต → ส่งแล้ว → สำเร็จ</p>${searchBar(['รอคอนเฟิร์ม','รอผลิต','ส่งแล้ว','สำเร็จ','ยกเลิก'])}
+ <div class="card"><h3>➕ เพิ่มออเดอร์ใหม่</h3><div class="row r4"><div><label>ลูกค้า <span class="req">*</span></label><select id="oCustomer">${dataFor('Customers').map(c=>`<option>${c.name}</option>`).join('')||'<option>— ยังไม่มีลูกค้า —</option>'}</select><span class="field-err" id="oCustomerErr"></span><small class="muted">เลือกจากทะเบียนลูกค้า — ถ้ายังไม่มีชื่อ ไปเพิ่มที่เมนูลูกค้าก่อน</small></div><div><label>สินค้า <span class="req">*</span></label><select id="oProduct">${dataFor('Products').map(pr=>`<option>${pr.name}</option>`).join('')}</select><span class="field-err" id="oProductErr"></span><small class="muted">เลือกจากทะเบียนสินค้า — ราคาดึงตามทะเบียน</small></div><div><label>จำนวน <span class="req">*</span></label><input id="oQty" type="number" value="10" min="1" oninput="this.value=this.value.replace(/[^0-9]/g,'')"><span class="field-err" id="oQtyErr"></span></div><div><label>ช่องทาง</label><select id="oChannel"><option>เงินสด</option><option>เครดิต</option></select></div></div><br><button class="btn" onclick="addOrder()">บันทึกออเดอร์</button> <span id="oMsg"></span></div>
+ <div class="card"><h3>รายการทั้งหมด (${rows.length})</h3>${table(['วันที่','เลขที่','ลูกค้า','สินค้า','จำนวน','ยอด','ช่องทาง','สถานะ','จัดการ'],rows.map((o,i)=>[o.date,o.no,o.customer,o.product,o.qty+' '+(o.unit||''),money(o.total),o.channel||'',badge(o.status),`<button class="btn small" onclick="changeStatus('Orders',${i})">เลื่อนสถานะ →</button>`]))}</div>`;
 }
-
-function renderNav() {
-  var currentGroup = '';
-  var allow = allowedPages();
-  var itemsHtml = NAV.filter(function(n) { return allow.indexOf(n.k) >= 0; }).map(function(n) {
-    var groupHeader = '';
-    if (n.g !== currentGroup) {
-      currentGroup = n.g;
-      groupHeader = '<h4>' + escapeHtml(currentGroup) + '</h4>';
-    }
-    return groupHeader +
-      '<button class="' + (CURRENT === n.k ? 'active' : '') + '" onclick="go('' + n.k + '')">' +
-        '<span class="sub-ico" aria-hidden="true">' + n.i + '</span>' +
-        '<span>' + escapeHtml(n.t) + '</span>' +
-      '</button>';
-  }).join('');
-
-  // ปุ่มออกจากระบบมีอยู่ตำแหน่งเดียวบน Sidebar เท่านั้น
-  document.getElementById('nav').innerHTML =
-    '<button class="closeNav" onclick="toggleMobileMenu(true)">✕ ปิดเมนู</button>' +
-    itemsHtml +
-    '<button class="sidebar-logout" onclick="doLogout()">🚪 ออกจากระบบ</button>';
+function pageProducts(){
+ const rows=filterRows(dataFor('Products'),['name','code']);
+ return `<h1>🥫 สินค้า</h1>${searchBar(['ใช้งาน'])}<div class="card"><h3>รายการสินค้า (${rows.length})</h3>${table(['รหัส','สินค้า','หน่วย','ราคา','สต็อก','สถานะ'],rows.map(p=>[p.code,p.name,p.unit,money(p.price),p.stock+' '+p.unit,badge(p.status)]))}</div>
+ <div class="card"><h3>➕ เพิ่มสินค้า</h3><div class="row r3"><div><label>ชื่อสินค้า <span class="req">*</span></label><input id="pName" placeholder="เช่น น้ำพริกเผา"></div><div><label>ราคา <span class="req">*</span></label><input id="pPrice" type="number" value="150" min="1"></div><div><label>หน่วย</label><input id="pUnit" value="กระปุก"></div></div><br><button class="btn" onclick="addRow('Products')">บันทึกสินค้า</button></div>`;
 }
-
-function go(key) {
-  CURRENT = key;
-  toggleMobileMenu(true);
-  render();
+let BOM_EDIT=-1; // -1 = เพิ่มใหม่, >=0 = กำลังแก้แถวที่ BOM_EDIT ของ DEMO.BOM
+let CURRENT_DOC='';
+function buildOrderDoc(o){return `ใบสั่งขาย\nเลขที่: ${o.no}\nวันที่: ${o.date}\nลูกค้า: ${o.customer}\n------------------------------\nสินค้า: ${o.product}\nจำนวน: ${o.qty} ${o.unit||''}\nยอดรวม: ${money(o.total)}\nช่องทาง: ${o.channel||'-'}\nสถานะ: ${o.status}\n${o.deliverDate?('จัดส่งวันที่: '+o.deliverDate+'\n'):''}${o.deliverNote?('หมายเหตุจัดส่ง: '+o.deliverNote+'\n'):''}------------------------------\nOK1 ERP — ระบบจัดการร้านผลิตอาหาร`;}
+function buildProductionDoc(pr){const bom=dataFor('BOM').filter(b=>b.product===pr.product);const mats=bom.length?bom.map(b=>`- ${b.material}: ${(Number(b.per)*Number(pr.qty||0)).toFixed(2)} ${b.unit} (${Number(b.per).toFixed(2)} ${b.unit} × ${pr.qty})`).join('\n'):(pr.material||'-');return `ใบสั่งผลิต\nวันที่: ${pr.date}\nสินค้า: ${pr.product}\nจำนวน: ${pr.qty} ${pr.unit||''}\nคนผลิต: ${pr.worker||'-'} | กะ: ${pr.shift||'-'}\nสถานะ: ${pr.status}\n------------------------------\nวัตถุดิบที่ต้องใช้ (ตามสูตร BOM):\n${mats}\n------------------------------\nOK1 ERP — ระบบจัดการร้านผลิตอาหาร`;}
+function showDoc(kind,i){const rows=dataFor(kind==='order'?'Orders':'Production');const item=rows[i];if(!item)return;CURRENT_DOC=kind==='order'?buildOrderDoc(item):buildProductionDoc(item);document.getElementById('docTitle').textContent=kind==='order'?('ใบสั่งขาย — '+(item.no||'')):('ใบสั่งผลิต — '+(item.product||''));document.getElementById('docBody').textContent=CURRENT_DOC;document.getElementById('docNote').textContent='👁️ นี่คือตัวอย่างเอกสารก่อนโหลด — ตรวจให้ถูกต้องก่อนกดดาวน์โหลด PNG หรือคัดลอก';document.getElementById('docModal').classList.add('open');}
+function closeDoc(){document.getElementById('docModal').classList.remove('open');}
+function copyDoc(){if(!CURRENT_DOC)return;navigator.clipboard.writeText(CURRENT_DOC).then(()=>toast('คัดลอกเอกสารแล้ว'),()=>toast('คัดลอกไม่สำเร็จ — ลองเลือกข้อความแล้วคัดลอกเอง')); }
+function downloadDocPNG(){if(!CURRENT_DOC)return;const lines=CURRENT_DOC.split('\n');const W=760,lineH=30,pad=36;const H=pad*2+lines.length*lineH+20;const cv=document.createElement('canvas');cv.width=W;cv.height=H;const ctx=cv.getContext('2d');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W,H);ctx.fillStyle='#22123e';ctx.font='700 24px Tahoma';ctx.fillText('OK1 ERP',pad,pad);ctx.font='15px Tahoma';ctx.fillStyle='#333';lines.forEach((ln,i)=>ctx.fillText(ln,pad,pad+36+i*lineH));const a=document.createElement('a');a.href=cv.toDataURL('image/png');a.download='OK1-document.png';a.click();toast('ดาวน์โหลด PNG แล้ว');}
+function pageDocuments(){
+ const orders=dataFor('Orders');const prods=dataFor('Production');
+ return `<h1>📄 เอกสาร</h1><p class="muted">ดูตัวอย่างเอกสารก่อนทุกครั้ง — ถูกต้องแล้วค่อยกดดาวน์โหลด PNG หรือคัดลอก</p>
+ <div class="card"><h3>เอกสารขาย — ใบสั่งขาย (${orders.length})</h3>${table(['วันที่','เลขที่','ลูกค้า','สินค้า','ยอด','สถานะ','จัดการ'],orders.map((o,i)=>[o.date,o.no,o.customer,o.product,money(o.total),badge(o.status),`<button class="btn small gold" onclick="showDoc('order',${i})">👁️ ดูตัวอย่าง</button>`]))}</div>
+ <div class="card"><h3>เอกสารผลิต — ใบสั่งผลิต (${prods.length})</h3>${table(['วันที่','สินค้า','จำนวน','คนผลิต','กะ','สถานะ','จัดการ'],prods.map((pr,i)=>[pr.date,pr.product,pr.qty+' '+(pr.unit||''),pr.worker||'',pr.shift||'',badge(pr.status),`<button class="btn small gold" onclick="showDoc('production',${i})">👁️ ดูตัวอย่าง</button>`]))}</div>`;
 }
-
-function doLogout() {
-  document.getElementById('loginSysTitle').textContent = getFactory().systemName;
-  document.getElementById('loginScreen').style.display = 'flex';
+function pageBOM(){
+    const rows=filterRows(dataFor('BOM'),['product','material','code']);
+    const products=['น้ำพริกเผาโฮมเมด','หมูหยองพรีเมียม','เครื่องปรุงไส้กรอก'];
+    return `<h1>🧪 BOM / สูตรผลิต</h1><p class="muted">สูตรว่า 1 หน่วยของสินค้าแต่ละตัว ต้องใช้วัตถุดิบอะไร เท่าไร — ตัวเลขนี้คือตัวที่หน้า “ผลิต” ใช้คำนวณวัตถุดิบที่ต้องใช้</p>${searchBar(['น้ำพริกเผาโฮมเมด','หมูหยองพรีเมียม','เครื่องปรุงไส้กรอก'])}
+    <div class="card"><h3>ตารางสูตรทั้งหมด (${rows.length})</h3>${table(['รหัสสินค้า','สินค้า','วัตถุดิบ','ต่อ 1 หน่วย','หน่วย','จัดการ'],rows.map(b=>[b.code,b.product,b.material,Number(b.per).toFixed(2),b.unit,`<button class="btn small gold" onclick="editBOM('${b.code}','${b.material}')">✏️ แก้ไข</button> <button class="btn small" class="btn small danger" onclick="deleteBOM('${b.code}','${b.material}')">🗑️ ลบ</button>`]))}</div>
+    <div class="card"><h3>🧮 ลองคำนวณวัตถุดิบที่ต้องใช้</h3><div class="row r3"><div><label>สินค้าที่จะผลิต</label><select id="bomProduct">${products.map(x=>`<option>${x}</option>`).join('')}</select></div><div><label>จำนวนที่จะผลิต</label><input id="bomQty" type="number" value="50" oninput="calcBOM()"></div><div><label>&nbsp;</label><button class="btn" onclick="calcBOM()">คำนวณ</button></div></div><div id="bomResult" style="margin-top:12px"></div></div>
+    <div class="card"><h3 id="bomFormTitle">➕ เพิ่มสูตรใหม่</h3><p id="bomEditNote" class="muted" style="display:none">✏️ กำลังแก้ไขสูตรเดิมอยู่ — แก้เสร็จกด “💾 บันทึกการแก้ไข” เพื่อทับสูตรเก่า / ถ้าจะเพิ่มวัตถุดิบตัวใหม่ให้สูตรเดิม ให้แก้ช่องวัตถุดิบเป็นตัวใหม่แล้วกด “➕ บันทึกสูตรใหม่” ได้เลย</p><div class="row r3"><div><label>รหัสสินค้า</label><input id="bomCode" placeholder="เช่น P-001"></div><div><label>สินค้า</label><input id="bomProd" placeholder="เช่น น้ำพริกเผาโฮมเมด"></div><div><label>วัตถุดิบ</label><input id="bomMat" placeholder="เช่น พริกแห้ง จินดา"></div></div><br><div class="row r2"><div><label>ต่อ 1 หน่วย</label><input id="bomPer" type="number" step="0.01" value="0.10"></div><div><label>หน่วยวัตถุดิบ</label><input id="bomUnit" value="กก."></div></div><br><button class="btn" onclick="addBOM()">➕ บันทึกสูตรใหม่</button> <button class="btn gold" id="bomSaveEditBtn" style="display:none" onclick="saveEditBOM()">💾 บันทึกการแก้ไข</button> <button class="btn ghost" id="bomCancelBtn" style="display:none" onclick="cancelEditBOM()">ยกเลิกการแก้ไข</button> <span id="bomMsg"></span></div>`;
 }
-
-function doLogin() {
-  ROLE = document.getElementById('loginRole').value || 'owner';
-  localStorage.setItem('ok1_role', ROLE);
-  document.getElementById('loginScreen').style.display = 'none';
-  if (allowedPages().indexOf(CURRENT) < 0) CURRENT = 'dashboard';
-  toast('เข้าสู่ระบบเรียบร้อยแล้ว');
-  render();
+function calcBOM(){const prod=document.getElementById('bomProduct').value;const q=Number(document.getElementById('bomQty').value||0);const rows=dataFor('BOM').filter(b=>b.product===prod);document.getElementById('bomResult').innerHTML=rows.length?`<p><b>ผลิต ${prod} จำนวน ${q} หน่วย ต้องใช้:</b></p><ul>${rows.map(b=>`<li>${b.material} — <b>${(Number(b.per)*q).toFixed(2)} ${b.unit}</b> (${Number(b.per).toFixed(2)} ${b.unit} × ${q})</li>`).join('')}</ul>`:'<p class="muted">ยังไม่มีสูตรของสินค้านี้ — เพิ่มสูตรด้านล่างได้เลย</p>';}
+function editBOM(code,mat){const rows=dataFor('BOM');const i=rows.findIndex(b=>b.code===code&&b.material===mat);if(i<0)return alert('ไม่เจอสูตรนี้');const b=rows[i];BOM_EDIT=i;document.getElementById('bomCode').value=b.code;document.getElementById('bomProd').value=b.product;document.getElementById('bomMat').value=b.material;document.getElementById('bomPer').value=b.per;document.getElementById('bomUnit').value=b.unit;document.getElementById('bomFormTitle').textContent='✏️ แก้ไขสูตรเดิม';document.getElementById('bomEditNote').style.display='block';document.getElementById('bomSaveEditBtn').style.display='inline-block';document.getElementById('bomCancelBtn').style.display='inline-block';document.getElementById('bomFormTitle').scrollIntoView({behavior:'smooth'});toast('กำลังแก้ไขสูตร '+b.product+' — '+b.material);}
+function cancelEditBOM(){BOM_EDIT=-1;['bomCode','bomProd','bomMat'].forEach(id=>document.getElementById(id).value='');document.getElementById('bomPer').value='0.10';document.getElementById('bomUnit').value='กก.';document.getElementById('bomFormTitle').textContent='➕ เพิ่มสูตรใหม่';document.getElementById('bomEditNote').style.display='none';document.getElementById('bomSaveEditBtn').style.display='none';document.getElementById('bomCancelBtn').style.display='none';}
+function deleteBOM(code,mat){const rows=dataFor('BOM');const i=rows.findIndex(b=>b.code===code&&b.material===mat);if(i<0)return alert('ไม่เจอสูตรนี้');const b=rows[i];if(!confirm('ลบวัตถุดิบนี้ออกจากสูตรใช่ไหม?\n'+b.product+' — '+b.material+' '+b.per+' '+b.unit+'\n(สูตรตัวอื่นของสินค้านี้จะไม่ถูกลบ)'))return;if(!API){DEMO.BOM.splice(i,1);if(BOM_EDIT===i)BOM_EDIT=-1;toast('ลบแล้ว: '+b.material+' ออกจากสูตร '+b.product);render();return;}toast('ลบแล้ว — เชื่อม Sheet แล้วจะลบออกจากชีต BOM');}
+function saveEditBOM(){if(BOM_EDIT<0)return alert('ยังไม่ได้เลือกแถวที่จะแก้ไข — กด ✏️ แก้ไข ที่แถวนั้นก่อน');const code=document.getElementById('bomCode').value.trim();const prod=document.getElementById('bomProd').value.trim();const mat=document.getElementById('bomMat').value.trim();const per=Number(document.getElementById('bomPer').value||0);if(per<=0){alert('⚠️ ใส่ “ต่อ 1 หน่วย” มากกว่า 0');return;}const unit=document.getElementById('bomUnit').value.trim()||'กก.';if(!code||!prod||!mat)return alert('กรอก รหัสสินค้า / สินค้า / วัตถุดิบ ให้ครบก่อน');if(!API){DEMO.BOM[BOM_EDIT]={code,product:prod,material:mat,per,unit};toast('บันทึกการแก้ไขแล้ว — สูตรเก่าถูกทับด้วยค่าใหม่');BOM_EDIT=-1;render();return;}toast('บันทึกการแก้ไขแล้ว — เชื่อม Sheet แล้วจะบันทึกลงชีต BOM');}
+function addBOM(){const code=document.getElementById('bomCode').value.trim();const prod=document.getElementById('bomProd').value.trim();const mat=document.getElementById('bomMat').value.trim();const per=Number(document.getElementById('bomPer').value||0);const unit=document.getElementById('bomUnit').value.trim()||'กก.';if(!code||!prod||!mat)return alert('กรอก รหัสสินค้า / สินค้า / วัตถุดิบ ให้ครบก่อน');if(!API){DEMO.BOM.push({code,product:prod,material:mat,per,unit});confirmSave('เพิ่มสูตรใหม่แล้ว: '+prod+' — '+mat+' '+per+' '+unit+' (โหมดทดลอง)',code+'|'+mat);render();return;}toast('บันทึกสูตรแล้ว — เชื่อม Sheet แล้วจะบันทึกลงชีต BOM');}
+function pageStock(){
+ const rows=filterRows(dataFor('Stock'),['name','code','status']);
+ return `<h1>📦 สต็อกวัตถุดิบ</h1><p class="muted">น้ำหนักรวม • วันหมดอายุ • แจ้งเตือนวัตถุดิบใกล้หมดอัตโนมัติ</p>${searchBar(['ปกติ','วัตถุดิบใกล้หมด'])}<div class="card"><h3>รายการวัตถุดิบ (${rows.length})</h3>${table(['รหัส','วัตถุดิบ','คงเหลือ','ขั้นต่ำ','วันหมดอายุ','สถานะ','จัดการ'],rows.map((s,i)=>[s.code,s.name,s.qty+' '+s.unit,s.min+' '+s.unit,s.exp||'-',badge(s.status),`<button class="btn small gold" onclick="useStock(${i})">วัตถุดิบที่ต้องใช้</button>`]))}</div>`;
 }
-
-function escapeHtml(str) {
-  return String(str || '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+function pageCustomers(){
+ const rows=filterRows(dataFor('Customers'),['name','province','type']);
+ return `<h1>👥 ลูกค้า</h1>${searchBar(['ปลีก','เครดิต','ใช้งาน'])}<div class="card"><h3>รายชื่อลูกค้า (${rows.length})</h3>${table(['ชื่อ','ประเภท','เบอร์หลัก','จังหวัด','ที่อยู่','สถานะ'],rows.map(c=>[c.name,c.type,c.phone||'',c.province||'',c.addr||'',badge(c.status||'ใช้งาน')]))}</div>
+ <div class="card"><h3>➕ เพิ่มลูกค้า</h3><div class="row r3"><div><label>ชื่อ <span class="req">*</span></label><input id="cName"></div><div><label>ประเภท</label><select id="cType"><option>ปลีก</option><option>เครดิต</option></select></div><div><label>จังหวัด</label><input id="cProv" value="กรุงเทพมหานคร"></div></div><br><button class="btn" onclick="addRow('Customers')">บันทึกลูกค้า</button></div>`;
 }
-
-function factoryHeaderHtml(docTitle, docNo, docDate) {
-  var f = getFactory();
-  return '<div class="doc-header">' +
-    '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">' +
-      '<div>' +
-        '<div class="doc-sys">' + escapeHtml(f.systemName) + '</div>' +
-        '<div class="doc-comp">' + escapeHtml(f.companyName) + '</div>' +
-        '<div class="doc-meta">' +
-          'ที่ตั้ง: ' + escapeHtml(f.address) + '<br>' +
-          'เลขทะเบียนผู้เสียภาษี: <b>' + escapeHtml(f.taxId) + '</b> | ช่องทางติดต่อ: ' + escapeHtml(f.contact) +
-        '</div>' +
-      '</div>' +
-      (docTitle ? '<div style="text-align:right;background:#f6f2ff;padding:8px 12px;border-radius:10px;border:1px solid #dfd3fa;">' +
-        '<div style="font-weight:800;color:#4a1d96;font-size:15px;">' + escapeHtml(docTitle) + '</div>' +
-        (docNo ? '<div style="font-size:12.5px;">เลขที่: <b>' + escapeHtml(docNo) + '</b></div>' : '') +
-        (docDate ? '<div style="font-size:12.5px;">วันที่: ' + escapeHtml(docDate) + '</div>' : '') +
-      '</div>' : '') +
-    '</div>' +
-  '</div>';
+function pageSuppliers(){
+ const rows=filterRows(dataFor('Suppliers'),['name','status']);
+ return `<h1>🚚 ซัพพลายเออร์</h1>${searchBar(['ใช้งาน','พักการสั่งซื้อ'])}<div class="card"><h3>รายชื่อ (${rows.length})</h3>${table(['ชื่อ','เบอร์หลัก','เครดิต','สถานะ'],rows.map(s=>[s.name,s.phone||'',s.credit||'',badge(s.status)]))}</div>`;
 }
-
-// ================= PAGES =================
-function pageDashboard() {
-  var totalSales = DB.orders.reduce(function(s, o) { return s + Number(o.total || 0); }, 0);
-  return '<div class="grid-4">' +
-    '<div class="kpi"><div class="lbl">ยอดขายรวมเดือนนี้</div><div class="val">฿' + totalSales.toLocaleString() + '</div></div>' +
-    '<div class="kpi"><div class="lbl">ออร์เดอร์ขายทั้งหมด</div><div class="val">' + DB.orders.length + ' รายการ</div></div>' +
-    '<div class="kpi"><div class="lbl">ใบสั่งผลิตที่กำลังดำเนินการ</div><div class="val">' + DB.production.length + ' รายการ</div></div>' +
-    '<div class="kpi"><div class="lbl">รายการวัตถุดิบในคลัง</div><div class="val">' + DB.rawMaterials.length + ' รายการ</div></div>' +
-  '</div>' +
-  '<div class="card highlight">' +
-    '<h3>📋 ออร์เดอร์ขายล่าสุด</h3>' +
-    '<table><thead><tr><th>เลขที่</th><th>วันที่</th><th>ลูกค้า</th><th>สินค้า</th><th>จำนวน</th><th>ยอดรวม</th><th>สถานะ</th></tr></thead><tbody>' +
-    DB.orders.map(function(o) {
-      return '<tr><td><b>' + o.no + '</b></td><td>' + o.date + '</td><td>' + o.customer + '</td><td>' + o.product + '</td><td>' + o.qty + ' ' + o.unit + '</td><td>฿' + o.total.toLocaleString() + '</td><td>' + o.status + '</td></tr>';
-    }).join('') +
-    '</tbody></table>' +
-  '</div>';
+function pageProduction(){
+ const rows=filterRows(dataFor('Production'),['product','worker','status']);
+ return `<h1>🏭 ผลิต</h1><p class="muted">วัตถุดิบที่ต้องใช้ → ตัดสต็อกวัตถุดิบอัตโนมัติ (เมื่อเชื่อม Sheet)</p>${searchBar(['รอผลิต','สำเร็จ'])}
+ <div class="card"><h3>➕ สั่งผลิตใหม่ + เบิกวัตถุดิบ</h3><div class="row r3"><div><label>สินค้าที่จะผลิต <span class="req">*</span></label><select id="prProduct">${dataFor('Products').map(pr=>`<option>${pr.name}</option>`).join('')}</select><span class="field-err" id="prProductErr"></span><small class="muted">เลือกจากทะเบียนสินค้า</small></div><div><label>จำนวน <span class="req">*</span></label><input id="prQty" type="number" value="50" min="1" oninput="this.value=this.value.replace(/[^0-9]/g,'')"><span class="field-err" id="prQtyErr"></span></div><div><label>กะ</label><select id="prShift"><option>กะเช้า</option><option>กะบ่าย</option></select></div></div><br><button class="btn" onclick="addProduction()">สั่งผลิต + เบิกวัตถุดิบ</button> <span id="prMsg"></span></div>
+ <div class="card"><h3>คิวผลิต (${rows.length})</h3>${table(['วันที่','สินค้า','จำนวน','คนผลิต','กะ','วัตถุดิบที่ต้องใช้','สถานะ'],rows.map(p=>[p.date,p.product,p.qty+' '+(p.unit||''),p.worker||'',p.shift||'',p.material||'',badge(p.status)]))}</div>`;
 }
-
-function pageOrders() {
-  return '<div class="card highlight">' +
-    '<h3>🛒 บันทึกรับออร์เดอร์ขายใหม่</h3>' +
-    '<div class="row r3">' +
-      '<div><label>ลูกค้า</label><select id="ordCust">' + DB.customers.map(function(c) { return '<option>' + c.name + '</option>'; }).join('') + '</select></div>' +
-      '<div><label>สินค้า</label><select id="ordProd">' + DB.products.map(function(p) { return '<option value="' + p.name + '" data-price="' + p.price + '">' + p.name + ' (฿' + p.price + ')</option>'; }).join('') + '</select></div>' +
-      '<div><label>จำนวนสั่งซื้อ</label><input id="ordQty" type="number" value="50" min="1"></div>' +
-    '</div>' +
-    '<div style="margin-top:12px;"><button class="btn primary" onclick="addOrder()">➕ บันทึกออร์เดอร์ขาย</button></div>' +
-  '</div>' +
-  '<div class="card"><h3>รายการออร์เดอร์ขาย</h3>' +
-    '<table><thead><tr><th>เลขที่</th><th>ลูกค้า</th><th>สินค้า</th><th>จำนวน</th><th>ยอดรวม</th><th>สถานะ</th></tr></thead><tbody>' +
-    DB.orders.map(function(o) {
-      return '<tr><td><b>' + o.no + '</b></td><td>' + o.customer + '</td><td>' + o.product + '</td><td>' + o.qty + ' ' + o.unit + '</td><td>฿' + o.total.toLocaleString() + '</td><td>' + o.status + '</td></tr>';
-    }).join('') +
-    '</tbody></table>' +
-  '</div>';
+function pageAccounting(){
+ const rows=dataFor('Accounting');
+ const locked=rows.find(r=>String(r.month)==='2026-11');
+ return `<h1>🧮 บัญชี / ล็อคยอดเดือน</h1>
+ ${ROLE==='accounting'?'<div class="card"><p>👁️ บทบาทสำนักงานบัญชี: ดูได้อย่างเดียว แก้ไขไม่ได้</p></div>':''}
+ <div class="card"><h3>สรุปตามเดือน</h3>${table(['เดือน','รายรับ','รายจ่าย','กำไร','สถานะ','หมายเหตุ'],rows.map(a=>[a.month,money(a.income),money(a.expense),money(Number(a.income)-Number(a.expense)),a.locked?badge('ล็อคแล้ว'):badge('รอคอนเฟิร์ม'),a.note||'']))}</div>
+ <div class="card"><h3>🔒 ล็อคยอดเดือน 2026-11</h3>${locked&&locked.locked?'<div class="lockbox"><b>ล็อคแล้ว</b> — เดือนนี้แก้ไขไม่ได้แล้ว เฉพาะเจ้าของเท่านั้นที่ปลดล็อคได้</div>':`<p>เฉพาะ <b>เจ้าของ</b> เท่านั้นที่ล็อคได้ หลังล็อคจะแก้ไขออเดอร์/บัญชีของเดือนนั้นไม่ได้</p><button class="btn" ${ROLE!=='owner'?'disabled':''} onclick="lockMonth()">🔒 ล็อคยอดเดือนนี้</button> ${ROLE!=='owner'?'<small>คุณเป็นบทบาท '+ROLE+' จึงล็อคไม่ได้</small>':''}`}</div>
+ <div class="card"><h3>📤 ส่งออกให้สำนักงานบัญชี</h3><button class="btn gold" onclick="exportCSV()">⬇️ ดาวน์โหลด CSV เดือนนี้</button> <span id="exMsg"></span></div>`;
 }
-
-function addOrder() {
-  var cust = document.getElementById('ordCust').value;
-  var sel = document.getElementById('ordProd');
-  var prod = sel.value;
-  var price = Number(sel.options[sel.selectedIndex].getAttribute('data-price') || 0);
-  var qty = Number(document.getElementById('ordQty').value || 0);
-  if (qty <= 0) return toast('กรุณาระบุจำนวนมากกว่า 0');
-  var no = 'SO-202612-00' + (DB.orders.length + 1);
-  DB.orders.unshift({ no: no, date: '2026-12-01', customer: cust, product: prod, qty: qty, unit: 'ขวด', total: price * qty, status: 'รอดำเนินการ' });
-  toast('บันทึกออร์เดอร์ ' + no + ' เรียบร้อย');
-  render();
+function pageUsers(){
+ return `<h1>👤 ผู้ใช้ / บทบาท</h1><div class="card">${table(['ชื่อ','บทบาท','สิทธิ์'],DEMO.Users.map(u=>[u.name,u.role,u.note]))}</div><div class="card"><h3>ลองสลับบทบาท</h3><p class="muted">เลือกบทบาทที่มุมขวาบนของเว็บ แล้วลองเข้าเมนู บัญชี / ล็อคยอดเดือน ดู — ถ้าไม่ใช่เจ้าของ ปุ่มล็อคจะกดไม่ได้</p></div>`;
 }
-
-function pageCustomers() {
-  return '<div class="card highlight"><h3>🧑‍💼 ทะเบียนลูกค้า</h3>' +
-    '<table><thead><tr><th>รหัส</th><th>ชื่อลูกค้า / บริษัท</th><th>เลขผู้เสียภาษี</th><th>เบอร์ติดต่อ</th><th>ที่อยู่</th></tr></thead><tbody>' +
-    DB.customers.map(function(c) {
-      return '<tr><td><b>' + c.code + '</b></td><td>' + c.name + '</td><td>' + c.taxId + '</td><td>' + c.phone + '</td><td>' + c.addr + '</td></tr>';
-    }).join('') +
-    '</tbody></table></div>';
+function pageSettings(){
+ return `<h1>⚙️ ตั้งค่าเชื่อม Sheet</h1>
+ <div class="config"><b>ขั้นตอนเชื่อมจริง (ทำครั้งเดียว):</b><ol><li>เปิด Google Sheet 1 ไฟล์ → Extensions → Apps Script</li><li>วางโค้ดจากไฟล์ <b>OK1-ERP-Code.gs</b> → รัน <b>setupSheets()</b> ครั้งเดียว</li><li>Deploy → New deployment → Web app → Execute as: Me / Who has access: Anyone → Deploy</li><li>คัดลอกลิงก์ .../exec มาวางด้านล่าง → กดบันทึก</li></ol>
+ <label>URL Web App (Apps Script)</label><input id="apiUrl" value="${API}" placeholder="https://script.google.com/macros/s/XXXX/exec">
+ <br><br><button class="btn gold" onclick="saveApi()">บันทึก + โหลดข้อมูลจริง</button> <button class="btn ghost" onclick="localStorage.removeItem('ok1_api');API='';LIVE=null;document.getElementById('conn').textContent='● โหมดทดลอง (Demo)';render();toast('กลับสู่โหมดทดลองแล้ว')">กลับไปโหมดทดลอง</button></div>
+ <div class="card"><h3>โครง Sheet ที่ต้องมี (8 ชีต)</h3><p class="muted">Dashboard | Orders | Products | Stock | Customers | Suppliers | Production | Accounting — แถวแรกคือชื่อคอลัมน์ ฟังก์ชัน setupSheets() จะสร้างให้เอง</p></div>`;
 }
-
-function pageProducts() {
-  return '<div class="card highlight"><h3>🏷️ ทะเบียนสินค้า & สต็อกขาย</h3>' +
-    '<table><thead><tr><th>รหัส SKU</th><th>ชื่อสินค้า</th><th>ราคาขาย/หน่วย</th><th>สต็อกพร้อมขาย</th><th>หน่วย</th></tr></thead><tbody>' +
-    DB.products.map(function(p) {
-      return '<tr><td><b>' + p.sku + '</b></td><td>' + p.name + '</td><td>฿' + p.price + '</td><td><b>' + p.stock + '</b></td><td>' + p.unit + '</td></tr>';
-    }).join('') +
-    '</tbody></table></div>';
+// actions (demo + live)
+function addOrder(){
+ const c=document.getElementById('oCustomer').value||'';const p=document.getElementById('oProduct').value;const q=Number(document.getElementById('oQty').value||0);const ch=document.getElementById('oChannel').value;
+ let bad=false;
+ const ce=document.getElementById('oCustomerErr'),qe=document.getElementById('oQtyErr');
+ if(!c||c.indexOf('ยังไม่มีลูกค้า')===0){ce.textContent='⚠️ เลือกลูกค้าก่อน — ถ้ายังไม่มีชื่อ ไปเพิ่มที่เมนูลูกค้า';bad=true;}else ce.textContent='';
+ if(!q||q<=0){qe.textContent='⚠️ ใส่จำนวนมากกว่า 0';bad=true;}else qe.textContent='';
+ if(bad)return;
+ if(!API){const no='ORD-'+Math.floor(Math.random()*900+100);DEMO.Orders.unshift({date:new Date().toISOString().slice(0,10),no:no,customer:c,product:p,qty:q,unit:'กระปุก',total:q*(function(){const pr=dataFor('Products').find(x=>x.name===p);return pr?Number(pr.price||0):0;})(),channel:ch,status:'รอคอนเฟิร์ม'});confirmSave('บันทึกออเดอร์แล้ว: '+no+' — ลูกค้า '+c+' • '+p+' '+q+' หน่วย (โหมดทดลอง)',no);render();return;}
+ fetch(API,{method:'POST',body:JSON.stringify({action:'saveOrder',customer:c,product:p,qty:q,channel:ch})}).then(()=>{toast('บันทึกลง Sheet แล้ว');loadAll();});
 }
-
-function pageProduction() {
-  return '<div class="card highlight"><h3>⚙️ สั่งผลิต & สูตร BOM</h3>' +
-    '<table><thead><tr><th>เลขที่ใบสั่งผลิต</th><th>วันที่</th><th>สินค้าที่ผลิต</th><th>จำนวน</th><th>สูตรวัตถุดิบ (BOM)</th><th>สถานะ</th></tr></thead><tbody>' +
-    DB.production.map(function(m) {
-      return '<tr><td><b>' + m.no + '</b></td><td>' + m.date + '</td><td>' + m.product + '</td><td>' + m.qty + '</td><td>' + m.bom + '</td><td>' + m.status + '</td></tr>';
-    }).join('') +
-    '</tbody></table></div>';
-}
-
-function pageStock() {
-  return '<div class="card highlight"><h3>📥 สต็อก & รับวัตถุดิบ</h3>' +
-    '<table><thead><tr><th>รหัส</th><th>ชื่อวัตถุดิบ</th><th>คงเหลือ</th><th>จุดสั่งซื้อขั้นต่ำ</th><th>หน่วย</th><th>ซัพพลายเออร์หลัก</th></tr></thead><tbody>' +
-    DB.rawMaterials.map(function(r) {
-      return '<tr><td><b>' + r.code + '</b></td><td>' + r.name + '</td><td><b>' + r.stock + '</b></td><td>' + r.min + '</td><td>' + r.unit + '</td><td>' + r.supplier + '</td></tr>';
-    }).join('') +
-    '</tbody></table></div>';
-}
-
-function pageSuppliers() {
-  return '<div class="card highlight"><h3>🚛 ทะเบียนซัพพลายเออร์</h3>' +
-    '<table><thead><tr><th>รหัส</th><th>ชื่อซัพพลายเออร์</th><th>ผู้ติดต่อ / โทรศัพท์</th><th>หมวดสินค้า</th></tr></thead><tbody>' +
-    DB.suppliers.map(function(s) {
-      return '<tr><td><b>' + s.code + '</b></td><td>' + s.name + '</td><td>' + s.contact + '</td><td>' + s.category + '</td></tr>';
-    }).join('') +
-    '</tbody></table></div>';
-}
-
-function pageDocuments() {
-  var o = DB.orders[0];
-  var c = DB.customers.find(function(x) { return x.name === o.customer; }) || {};
-  return '<div class="card highlight">' +
-    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">' +
-      '<h3 style="margin:0;">🖨️ ตัวอย่างเอกสารทางการเงิน / ใบสั่งขาย (ใช้หัวเอกสารจากตั้งค่าโรงงาน)</h3>' +
-      '<button class="btn gold" onclick="window.print()">🖨️ สั่งพิมพ์เอกสาร</button>' +
-    '</div>' +
-    '<div class="doc-preview">' +
-      factoryHeaderHtml('ใบสั่งขาย / ใบส่งของ', o.no, o.date) +
-      '<div style="margin-bottom:12px;font-size:13.5px;line-height:1.6;">' +
-        '<b>ลูกค้า:</b> ' + escapeHtml(o.customer) + ' &nbsp;|&nbsp; <b>เลขผู้เสียภาษีลูกค้า:</b> ' + escapeHtml(c.taxId || '-') + '<br>' +
-        '<b>ที่อยู่จัดส่ง:</b> ' + escapeHtml(c.addr || '-') + ' &nbsp;|&nbsp; <b>โทร:</b> ' + escapeHtml(c.phone || '-') +
-      '</div>' +
-      '<table><thead><tr><th>รายการสินค้า</th><th>จำนวน</th><th>หน่วย</th><th>จำนวนเงินรวม</th></tr></thead><tbody>' +
-        '<tr><td>' + escapeHtml(o.product) + '</td><td>' + o.qty + '</td><td>' + escapeHtml(o.unit) + '</td><td><b>฿' + o.total.toLocaleString() + '</b></td></tr>' +
-      '</tbody></table>' +
-    '</div>' +
-  '</div>';
-}
-
-function pageAccounting() {
-  var total = DB.orders.reduce(function(s, o) { return s + o.total; }, 0);
-  var locked = localStorage.getItem('ok1_lock_2026_12') === '1';
-  return '<div class="card highlight">' +
-    '<h3>📒 บัญชี / ล็อคยอดเดือน (ธันวาคม 2026)</h3>' +
-    '<p>ยอดขายรวมประจำงวด: <b>฿' + total.toLocaleString() + '</b> | สถานะงวดบัญชี: <b>' + (locked ? '🔒 ล็อคยอดแล้ว' : '🔓 เปิดให้บันทึก') + '</b></p>' +
-    '<button class="btn ' + (locked ? 'ghost' : 'primary') + '" onclick="toggleLockMonth()">' + (locked ? '🔓 ปลดล็อคยอดเดือน' : '🔒 ล็อคยอดประจำเดือน') + '</button>' +
-  '</div>';
-}
-
-function toggleLockMonth() {
-  var cur = localStorage.getItem('ok1_lock_2026_12') === '1';
-  localStorage.setItem('ok1_lock_2026_12', cur ? '0' : '1');
-  toast(cur ? 'ปลดล็อคยอดเดือนแล้ว' : 'ล็อคยอดประจำเดือนเรียบร้อย');
-  render();
-}
-
-function pageUsers() {
-  return '<div class="card highlight"><h3>🔐 ผู้ใช้ / บทบาท</h3>' +
-    '<table><thead><tr><th>ชื่อผู้ใช้</th><th>ชื่อ-นามสกุล</th><th>บทบาท</th><th>สถานะ</th></tr></thead><tbody>' +
-    DB.users.map(function(u) {
-      return '<tr><td><b>' + u.username + '</b></td><td>' + u.name + '</td><td>' + u.role + '</td><td>' + u.status + '</td></tr>';
-    }).join('') +
-    '</tbody></table></div>';
-}
-
-function pageFactory() {
-  var f = getFactory();
-  return '<div class="card highlight">' +
-    '<h3>🏢 ตั้งค่าโรงงาน (ข้อมูลหัวเอกสารทางการเงิน)</h3>' +
-    '<div class="row r2">' +
-      '<div><label>ชื่อระบบ *</label><input id="fSysName" value="' + escapeHtml(f.systemName) + '" placeholder="เช่น OK1 ERP"></div>' +
-      '<div><label>ชื่อบริษัท / กิจการ *</label><input id="fCompName" value="' + escapeHtml(f.companyName) + '" placeholder="เช่น บริษัท โอเคหนึ่ง โปรดักชั่น จำกัด"></div>' +
-    '</div>' +
-    '<div class="row r2" style="margin-top:12px;">' +
-      '<div><label>เลขทะเบียนผู้เสียภาษี *</label><input id="fTaxId" value="' + escapeHtml(f.taxId) + '" placeholder="เลขประจำตัวผู้เสียภาษี 13 หลัก"></div>' +
-      '<div><label>ช่องทางติดต่อ (โทร / อีเมล / LINE)</label><input id="fContact" value="' + escapeHtml(f.contact) + '" placeholder="โทร. ... | อีเมล: ..."></div>' +
-    '</div>' +
-    '<div style="margin-top:12px;">' +
-      '<label>ที่ตั้งสถานประกอบการ / โรงงาน *</label>' +
-      '<textarea id="fAddress" rows="2" placeholder="ระบุที่อยู่สำหรับแสดงบนหัวเอกสารทางการเงิน">' + escapeHtml(f.address) + '</textarea>' +
-    '</div>' +
-    '<div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">' +
-      '<button class="btn primary" onclick="saveFactory()">💾 บันทึกตั้งค่าโรงงาน</button>' +
-      '<button class="btn ghost" onclick="resetFactory()">↩️ คืนค่าเริ่มต้น</button>' +
-    '</div>' +
-  '</div>' +
-  '<div class="card">' +
-    '<h3>👁️ ตัวอย่างหัวเอกสารทางการเงิน</h3>' +
-    '<div class="doc-preview">' + factoryHeaderHtml('ใบกำกับภาษี / ใบส่งของ / ใบสั่งขาย', 'DOC-SAMPLE-001', '2026-12-01') + '</div>' +
-  '</div>';
-}
-
-function saveFactory() {
-  var obj = {
-    systemName: (document.getElementById('fSysName').value || '').trim() || 'OK1 ERP',
-    companyName: (document.getElementById('fCompName').value || '').trim(),
-    taxId: (document.getElementById('fTaxId').value || '').trim(),
-    contact: (document.getElementById('fContact').value || '').trim(),
-    address: (document.getElementById('fAddress').value || '').trim()
-  };
-  if (!obj.companyName) return toast('กรุณากรอกชื่อบริษัท / กิจการ');
-  localStorage.setItem('ok1_factory', JSON.stringify(obj));
-  toast('บันทึกข้อมูลตั้งค่าโรงงานเรียบร้อย');
-  render();
-}
-
-function resetFactory() {
-  localStorage.removeItem('ok1_factory');
-  toast('คืนค่าข้อมูลโรงงานเริ่มต้นแล้ว');
-  render();
-}
-
-function pageGuide() {
-  // แสดงเมนูคู่มือใช้งานไว้ในระบบ พร้อมช่องทางรองรับคู่มือ/สเปกรายละเอียดที่จะจัดทำเพิ่มเติมภายหลัง
-  return '<div class="card highlight">' +
-    '<h3>📖 คู่มือใช้งานระบบ</h3>' +
-    '<p class="muted" style="font-size:14px;line-height:1.6;">' +
-      'หน้านี้ออกแบบรองรับสำหรับแสดงคู่มือการใช้งานระบบและสเปกขั้นตอนการทำงานฉบับสมบูรณ์ (อยู่ระหว่างจัดทำรายละเอียดเพิ่มเติมภายหลัง)' +
-    '</p>' +
-    '<div style="background:#faf7ff;border:1px solid #e4d8fa;border-radius:12px;padding:14px;margin-top:12px;">' +
-      '<b>โครงสร้างหัวข้อที่จะบรรจุในคู่มือใช้งาน:</b>' +
-      '<ul style="margin:8px 0 0;padding-left:20px;line-height:1.8;">' +
-        '<li><b>ขั้นตอนที่ 1:</b> การตั้งค่าโรงงาน (หัวเอกสารทางการเงิน) และการเชื่อมต่อ Google Sheet</li>' +
-        '<li><b>ขั้นตอนที่ 2:</b> ขั้นตอนงานขาย (รับออร์เดอร์ขาย, ทะเบียนลูกค้า, ทะเบียนสินค้า & สต็อกขาย)</li>' +
-        '<li><b>ขั้นตอนที่ 3:</b> ขั้นตอนงานผลิต (สั่งผลิต & สูตร BOM, สต็อก & รับวัตถุดิบ, ทะเบียนซัพพลายเออร์)</li>' +
-        '<li><b>ขั้นตอนที่ 4:</b> เอกสาร & บัญชี (พิมพ์เอกสารใบสั่ง, การปิดงวดและล็อคยอดรายเดือน)</li>' +
-      '</ul>' +
-    '</div>' +
-  '</div>';
-}
-
-function pageSettings() {
-  var url = getSheetUrl();
-  return '<div class="card highlight">' +
-    '<h3>🔗 ตั้งค่าเชื่อม Sheet</h3>' +
-    '<label>Google Apps Script Web App URL (.../exec)</label>' +
-    '<input id="sheetUrlInput" value="' + escapeHtml(url) + '" placeholder="https://script.google.com/macros/s/xxxxx/exec">' +
-    '<div style="margin-top:12px;">' +
-      '<button class="btn primary" onclick="saveSheetUrl()">💾 บันทึกการเชื่อมต่อ</button>' +
-    '</div>' +
-  '</div>';
-}
-
-function saveSheetUrl() {
-  var val = (document.getElementById('sheetUrlInput').value || '').trim();
-  localStorage.setItem('ok1_sheet_url', val);
-  toast('บันทึก URL เชื่อมต่อ Sheet เรียบร้อย');
-}
-
-// ================= RENDER =================
-function render() {
-  renderBrand();
-  renderNav();
-
-  var meta = NAV.find(function(n) { return n.k === CURRENT; }) || NAV[0];
-  document.getElementById('pageTitle').textContent = meta.t;
-  document.getElementById('pageSub').textContent = meta.sub || '';
-
-  var roleNames = {
-    owner: 'เจ้าของระบบ (Owner)',
-    admin: 'แอดมิน (Admin)',
-    staff: 'ฝ่ายผลิต / คลังสินค้า (Staff)',
-    accounting: 'ฝ่ายบัญชี (Accounting)'
-  };
-  document.getElementById('roleBadge').textContent = 'ผู้ใช้งาน: ' + (roleNames[ROLE] || ROLE);
-
-  var el = document.getElementById('content');
-  if (CURRENT === 'dashboard') el.innerHTML = pageDashboard();
-  else if (CURRENT === 'orders') el.innerHTML = pageOrders();
-  else if (CURRENT === 'customers') el.innerHTML = pageCustomers();
-  else if (CURRENT === 'products') el.innerHTML = pageProducts();
-  else if (CURRENT === 'production') el.innerHTML = pageProduction();
-  else if (CURRENT === 'stock') el.innerHTML = pageStock();
-  else if (CURRENT === 'suppliers') el.innerHTML = pageSuppliers();
-  else if (CURRENT === 'documents') el.innerHTML = pageDocuments();
-  else if (CURRENT === 'accounting') el.innerHTML = pageAccounting();
-  else if (CURRENT === 'users') el.innerHTML = pageUsers();
-  else if (CURRENT === 'factory') el.innerHTML = pageFactory();
-  else if (CURRENT === 'guide') el.innerHTML = pageGuide();
-  else if (CURRENT === 'settings') el.innerHTML = pageSettings();
-}
-
-render();
-</script>
-</body>
-</html>
+function addRow(kind){confirmSave('บันทึกแล้ว (โหมดทดลอง) — เชื่อม Sheet แล้วจะบันทึกลง Sheet จริง');render();}
+function addProduction(){const p=document.getElementById('prProduct').value;const q=document.getElementById('prQty').value;const qe=document.getElementById('prQtyErr');if(!q||Number(q)<=0){qe.textContent='⚠️ ใส่จำนวนมากกว่า 0';return;}qe.textContent='';document.getElementById('prMsg').textContent=' สั่งผลิต '+p+' '+q+' หน่วยแล้ว (ทดลอง) — เชื่อม Sheet แล้วจะตัดสต็อกวัตถุดิบอัตโนมัติ';toast('สั่งผลิตแล้ว');}
+function useStock(i){toast('วัตถุดิบที่ต้องใช้แล้ว (ทดลอง)');}
+function changeStatus(kind,i){const seq=['รอคอนเฟิร์ม','รอผลิต','ส่งแล้ว','สำเร็จ'];const cur=DEMO.Orders[i].status;const nx=seq[seq.indexOf(cur)+1];if(nx){DEMO.Orders[i].status=nx;toast('เลื่อนสถานะเป็น '+nx);}else toast('ออเดอร์นี้สำเร็จแล้ว');render();}
+function lockMonth(){if(ROLE!=='owner')return alert('เฉพาะเจ้าของเท่านั้น');const r=DEMO.Accounting.find(x=>x.month==='2026-11');if(r)r.locked=true;toast('ล็อคยอดเดือน 2026-11 แล้ว');render();}
+function exportCSV(){const rows=dataFor('Orders');let csv='วันที่,เลขที่,ลูกค้า,สินค้า,จำนวน,ยอด,สถานะ\n'+rows.map(o=>[o.date,o.no,o.customer,o.product,o.qty,o.total,o.status].join(',')).join('\n');const b=new Blob(['\ufeff'+csv],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='OK1-Orders-2026-11.csv';a.click();document.getElementById('exMsg').textContent=' ดาวน์โหลดแล้ว';}
+applySession();render();
+if(API){document.getElementById('conn').textContent='● เชื่อม Google Sheet แล้ว';loadAll();}
+</script></body></html>
