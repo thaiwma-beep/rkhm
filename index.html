@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="th"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>OK1 ERP — ระบบจัดการร้านผลิตอาหาร • Glassy Sidebar V26 — รอบที่ 3</title>
+<title>OK1 ERP — ระบบจัดการร้านผลิตอาหาร • Glassy Sidebar V28 — แก้ปุ่มลบ + ช่องค้นหา</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:'Segoe UI',Tahoma,sans-serif;background:linear-gradient(135deg,#e9e1ff 0%,#f4f1ff 35%,#ffe9f0 70%,#e6f7ff 100%);background-attachment:fixed;color:#22123e}
 a{color:#5b2ea6}header{background:#22123e;color:#fff;padding:14px 18px;display:flex;justify-content:space-between;gap:12px;align-items:center;position:sticky;top:0;z-index:10;flex-wrap:wrap}
@@ -55,6 +55,8 @@ label .req{color:#c00}
  table tbody td:last-child{border-bottom:0}
  table tbody td:first-child{font-weight:800;color:#22123e}
 }
+#bomModal{display:none;position:fixed;inset:0;z-index:120;background:rgba(34,18,62,.45);align-items:center;justify-content:center;padding:16px}
+#bomModal.open{display:flex}
 #docModal{display:none;position:fixed;inset:0;z-index:120;background:rgba(34,18,62,.45);align-items:center;justify-content:center;padding:16px}
 #docModal.open{display:flex}
 .doc-paper{width:100%;max-width:640px;max-height:88vh;overflow:auto;background:#fff;border-radius:18px;padding:22px 24px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
@@ -90,7 +92,13 @@ body.navopen #navOverlay{display:block}
 <main>
 <div id="page"></div>
 </main></div>
-</div><div id="docModal" onclick="if(event.target===this)closeDoc()"><div class="doc-paper"><div class="flex" style="justify-content:space-between"><h3 style="margin:0" id="docTitle">เอกสาร</h3><button class="btn small ghost" onclick="closeDoc()">✕ ปิด</button></div><pre id="docBody"></pre><div class="flex"><button class="btn gold" onclick="downloadDocPNG()">🖼️ ดาวน์โหลด PNG</button><button class="btn" onclick="copyDoc()">📋 คัดลอกเอกสาร</button></div><div class="muted" id="docNote" style="margin-top:10px"></div></div></div><div id="navOverlay" onclick="document.body.classList.remove('navopen')"></div><div class="toast" id="toast"></div>
+</div><div id="bomModal" onclick="if(event.target===this)closeBOMPopup()"><div class="doc-paper"><div class="flex" style="justify-content:space-between"><h3 style="margin:0" id="bomPopTitle">สูตรผลิต</h3><button class="btn small ghost" onclick="closeBOMPopup()">✕ ปิด</button></div>
+<p class="muted" id="bomPopHint" style="margin:8px 0"></p>
+<div class="row r2"><div><label>สินค้า</label><input id="popProd" disabled></div><div><label>รหัสสินค้า</label><input id="popCode" disabled></div></div>
+<div class="row r3"><div><label>วัตถุดิบ <span class="req">*</span></label><select id="popMat"></select></div><div><label>ต่อ 1 หน่วย <span class="req">*</span></label><input id="popPer" type="number" step="0.01" min="0.01" value="0.10"></div><div><label>หน่วย</label><select id="popUnit"><option>กก.</option><option>ใบ</option><option>ถุง</option><option>ขวด</option><option>ชิ้น</option></select></div></div>
+<div id="popStageBox" style="margin-top:12px"><div class="flex" style="justify-content:space-between"><b>วัตถุดิบที่จะเพิ่มในครั้งนี้</b><button class="btn small gold" onclick="stageBOM()">➕ เพิ่มวัตถุดิบตัวนี้เข้าในรายการ</button></div><div id="popStageList" class="muted" style="margin-top:8px">ยังไม่มี — กรอกวัตถุดิบแล้วกด “เพิ่มวัตถุดิบตัวนี้เข้าในรายการ” จะเพิ่มได้หลายตัวก่อนบันทึก</div></div>
+<div class="flex" style="margin-top:14px"><button class="btn" id="bomPopSaveBtn" onclick="saveBOMPopup()">💾 บันทึกทั้งหมด</button><button class="btn ghost" onclick="closeBOMPopup()">ยกเลิก</button></div>
+<div class="muted" id="bomPopErr" style="margin-top:8px;color:#a00;font-weight:700"></div></div></div><div id="docModal"  onclick="if(event.target===this)closeDoc()"><div class="doc-paper"><div class="flex" style="justify-content:space-between"><h3 style="margin:0" id="docTitle">เอกสาร</h3><button class="btn small ghost" onclick="closeDoc()">✕ ปิด</button></div><pre id="docBody"></pre><div class="flex"><button class="btn gold" onclick="downloadDocPNG()">🖼️ ดาวน์โหลด PNG</button><button class="btn" onclick="copyDoc()">📋 คัดลอกเอกสาร</button></div><div class="muted" id="docNote" style="margin-top:10px"></div></div></div><div id="navOverlay" onclick="document.body.classList.remove('navopen')"></div><div class="toast" id="toast"></div>
 <script>
 // ============ DEMO DATA — ตรงกับไฟล์เดิม ============
 const DEMO = {
@@ -158,6 +166,7 @@ function tryLogin(){const u=(document.getElementById('loginUser').value||'').tri
  if(!found){err.textContent='❌ ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง ลองอีกครั้ง';return;}
  err.textContent='';sessionStorage.setItem('ok1_session',JSON.stringify(found));document.getElementById('loginPass').value='';applySession();render();toast('ยินดีต้อนรับ '+found.name);}
 function confirmSave(msg,id){LAST_SAVE=msg;LAST_ADDED=id||'';toast(msg);}
+let SEARCH_FOCUS=false;
 let CURRENT='dashboard';
 let FILTER={q:'',status:'ทั้งหมด'};
 let API=localStorage.getItem('ok1_api')||'';
@@ -178,7 +187,7 @@ function badge(s){
 function money(n){return Number(n||0).toLocaleString('th-TH')+' ฿';}
 function table(heads,rows){return `<div style="overflow-x:auto"><table><tr>${heads.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr class='${LAST_ADDED&&r.some(c=>String(c).includes(LAST_ADDED))?'row-new':''}'>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;}
 function filterRows(rows,fields){let out=rows;if(FILTER.q){const q=FILTER.q.toLowerCase();out=out.filter(r=>fields.some(f=>String(r[f]||'').toLowerCase().includes(q)));}if(FILTER.status!=='ทั้งหมด'){out=out.filter(r=>Object.values(r).includes(FILTER.status));}return out;}
-function searchBar(statuses){return `<div class="toolbar"><input placeholder="🔍 ค้นหา..." value="${FILTER.q}" oninput="FILTER.q=this.value;render()"><select style="max-width:180px" onchange="FILTER.status=this.value;render()"><option>ทั้งหมด</option>${statuses.map(s=>`<option ${FILTER.status===s?'selected':''}>${s}</option>`).join('')}</select><button class="btn ghost" onclick="FILTER={q:'',status:'ทั้งหมด'};render()">ล้างตัวกรอง</button></div>`;}
+function searchBar(statuses){return `<div class="toolbar"><input id="searchBox" placeholder="🔍 ค้นหา..." value="${FILTER.q}" onfocus="SEARCH_FOCUS=true" onblur="SEARCH_FOCUS=false" oninput="FILTER.q=this.value;render()"><select style="max-width:180px" onchange="FILTER.status=this.value;render()"><option>ทั้งหมด</option>${statuses.map(s=>`<option ${FILTER.status===s?'selected':''}>${s}</option>`).join('')}</select><button class="btn ghost" onclick="FILTER={q:'',status:'ทั้งหมด'};render()">ล้างตัวกรอง</button></div>`;}
 
 const NAV=[
  {k:'dashboard',t:'แดชบอร์ด',i:'📊',g:'หลัก'},
@@ -195,9 +204,10 @@ const NAV=[
  {k:'settings',t:'ตั้งค่าเชื่อม Sheet',i:'⚙️',g:'ตั้งค่า'},
 ];
 function logout(){if(!confirm('ออกจากระบบใช่ไหม?'))return;sessionStorage.removeItem('ok1_session');CURRENT_USER=null;LAST_SAVE='';LAST_ADDED='';document.getElementById('loginUser').value='';document.getElementById('loginPass').value='';document.body.classList.remove('navopen');applySession();}
-function renderNav(){let g='';document.getElementById('nav').innerHTML=`<button class="glassclose" onclick="document.body.classList.remove('navopen')">✕</button><button class="logout" onclick="logout()">🚪 ออกจากระบบ</button><div class="glassver">✨ Glassy Sidebar • V26 — รอบที่ 3</div>`+NAV.map(n=>{let h='';if(n.g!==g){g=n.g;h=`<h4>${g.toUpperCase()}</h4>`;}return h+`<button class="${CURRENT===n.k?'active':''}" onclick="go('${n.k}')">${n.i} ${n.t}</button>`;}).join('');}
+function renderNav(){let g='';document.getElementById('nav').innerHTML=`<button class="glassclose" onclick="document.body.classList.remove('navopen')">✕</button><button class="logout" onclick="logout()">🚪 ออกจากระบบ</button><div class="glassver">✨ Glassy Sidebar • V28 — แก้ปุ่มลบ + ช่องค้นหา</div>`+NAV.map(n=>{let h='';if(n.g!==g){g=n.g;h=`<h4>${g.toUpperCase()}</h4>`;}return h+`<button class="${CURRENT===n.k?'active':''}" onclick="go('${n.k}')">${n.i} ${n.t}</button>`;}).join('');}
 function go(k){CURRENT=k;document.body.classList.remove('navopen');render();}
-function render(){if(!applySession())return;renderNav();if(LAST_SAVE){document.getElementById('page').innerHTML='';} const el=document.getElementById('page');if(CURRENT==='dashboard')el.innerHTML=pageDashboard();else if(CURRENT==='orders')el.innerHTML=pageOrders();else if(CURRENT==='products')el.innerHTML=pageProducts();else if(CURRENT==='documents')el.innerHTML=pageDocuments();else if(CURRENT==='bom')el.innerHTML=pageBOM();else if(CURRENT==='stock')el.innerHTML=pageStock();else if(CURRENT==='customers')el.innerHTML=pageCustomers();else if(CURRENT==='suppliers')el.innerHTML=pageSuppliers();else if(CURRENT==='production')el.innerHTML=pageProduction();else if(CURRENT==='accounting')el.innerHTML=pageAccounting();else if(CURRENT==='users')el.innerHTML=pageUsers();else if(CURRENT==='settings')el.innerHTML=pageSettings();if(LAST_SAVE){el.innerHTML=`<div id="saveBanner">✅ ${LAST_SAVE} <button class="btn small ghost" style="float:right" onclick="LAST_SAVE='';render()">ปิด</button></div>`+el.innerHTML;}
+function render(){if(!applySession())return;renderNav();if(LAST_SAVE){document.getElementById('page').innerHTML='';} const el=document.getElementById('page');if(CURRENT==='dashboard')el.innerHTML=pageDashboard();else if(CURRENT==='orders')el.innerHTML=pageOrders();else if(CURRENT==='products')el.innerHTML=pageProducts();else if(CURRENT==='documents')el.innerHTML=pageDocuments();else if(CURRENT==='bom')el.innerHTML=pageBOM();else if(CURRENT==='stock')el.innerHTML=pageStock();else if(CURRENT==='customers')el.innerHTML=pageCustomers();else if(CURRENT==='suppliers')el.innerHTML=pageSuppliers();else if(CURRENT==='production')el.innerHTML=pageProduction();else if(CURRENT==='accounting')el.innerHTML=pageAccounting();else if(CURRENT==='users')el.innerHTML=pageUsers();else if(CURRENT==='settings')el.innerHTML=pageSettings();if(SEARCH_FOCUS&&FILTER.q){const sb=document.getElementById('searchBox');if(sb){sb.focus();try{sb.setSelectionRange(sb.value.length,sb.value.length);}catch(e){}}}
+if(LAST_SAVE){el.innerHTML=`<div id="saveBanner">✅ ${LAST_SAVE} <button class="btn small ghost" style="float:right" onclick="LAST_SAVE='';render()">ปิด</button></div>`+el.innerHTML;}
  const modeBanner=API
  ?`<div class="mode-live">🟢 ข้อมูลจริงจาก Google Sheet — ข้อมูลที่เห็นคือข้อมูลในชีต</div>`
  :`<div class="mode-demo">🟡 โหมดทดลอง (Demo) — ข้อมูลที่เห็นเป็นข้อมูลตัวอย่าง ยังไม่ใช่ข้อมูลจริงใน Sheet • ไปที่เมนู “ตั้งค่าเชื่อม Sheet” เพื่อเชื่อมข้อมูลจริง</div>`;
@@ -244,19 +254,119 @@ function pageDocuments(){
  <div class="card"><h3>เอกสารผลิต — ใบสั่งผลิต (${prods.length})</h3>${table(['วันที่','สินค้า','จำนวน','คนผลิต','กะ','สถานะ','จัดการ'],prods.map((pr,i)=>[pr.date,pr.product,pr.qty+' '+(pr.unit||''),pr.worker||'',pr.shift||'',badge(pr.status),`<button class="btn small gold" onclick="showDoc('production',${i})">👁️ ดูตัวอย่าง</button>`]))}</div>`;
 }
 function pageBOM(){
-    const rows=filterRows(dataFor('BOM'),['product','material','code']);
-    const products=['น้ำพริกเผาโฮมเมด','หมูหยองพรีเมียม','เครื่องปรุงไส้กรอก'];
-    return `<h1>🧪 BOM / สูตรผลิต</h1><p class="muted">สูตรว่า 1 หน่วยของสินค้าแต่ละตัว ต้องใช้วัตถุดิบอะไร เท่าไร — ตัวเลขนี้คือตัวที่หน้า “ผลิต” ใช้คำนวณวัตถุดิบที่ต้องใช้</p>${searchBar(['น้ำพริกเผาโฮมเมด','หมูหยองพรีเมียม','เครื่องปรุงไส้กรอก'])}
-    <div class="card"><h3>ตารางสูตรทั้งหมด (${rows.length})</h3>${table(['รหัสสินค้า','สินค้า','วัตถุดิบ','ต่อ 1 หน่วย','หน่วย','จัดการ'],rows.map(b=>[b.code,b.product,b.material,Number(b.per).toFixed(2),b.unit,`<button class="btn small gold" onclick="editBOM('${b.code}','${b.material}')">✏️ แก้ไข</button> <button class="btn small" class="btn small danger" onclick="deleteBOM('${b.code}','${b.material}')">🗑️ ลบ</button>`]))}</div>
-    <div class="card"><h3>🧮 ลองคำนวณวัตถุดิบที่ต้องใช้</h3><div class="row r3"><div><label>สินค้าที่จะผลิต</label><select id="bomProduct">${products.map(x=>`<option>${x}</option>`).join('')}</select></div><div><label>จำนวนที่จะผลิต</label><input id="bomQty" type="number" value="50" oninput="calcBOM()"></div><div><label>&nbsp;</label><button class="btn" onclick="calcBOM()">คำนวณ</button></div></div><div id="bomResult" style="margin-top:12px"></div></div>
-    <div class="card"><h3 id="bomFormTitle">➕ เพิ่มสูตรใหม่</h3><p id="bomEditNote" class="muted" style="display:none">✏️ กำลังแก้ไขสูตรเดิมอยู่ — แก้เสร็จกด “💾 บันทึกการแก้ไข” เพื่อทับสูตรเก่า / ถ้าจะเพิ่มวัตถุดิบตัวใหม่ให้สูตรเดิม ให้แก้ช่องวัตถุดิบเป็นตัวใหม่แล้วกด “➕ บันทึกสูตรใหม่” ได้เลย</p><div class="row r3"><div><label>รหัสสินค้า</label><input id="bomCode" placeholder="เช่น P-001"></div><div><label>สินค้า</label><input id="bomProd" placeholder="เช่น น้ำพริกเผาโฮมเมด"></div><div><label>วัตถุดิบ</label><input id="bomMat" placeholder="เช่น พริกแห้ง จินดา"></div></div><br><div class="row r2"><div><label>ต่อ 1 หน่วย</label><input id="bomPer" type="number" step="0.01" value="0.10"></div><div><label>หน่วยวัตถุดิบ</label><input id="bomUnit" value="กก."></div></div><br><button class="btn" onclick="addBOM()">➕ บันทึกสูตรใหม่</button> <button class="btn gold" id="bomSaveEditBtn" style="display:none" onclick="saveEditBOM()">💾 บันทึกการแก้ไข</button> <button class="btn ghost" id="bomCancelBtn" style="display:none" onclick="cancelEditBOM()">ยกเลิกการแก้ไข</button> <span id="bomMsg"></span></div>`;
+    const q=(FILTER.q||'').toLowerCase();
+    const prods=dataFor('Products').filter(pr=>(pr.name||'').toLowerCase().includes(q)||(pr.code||'').toLowerCase().includes(q));
+    const allBOM=dataFor('BOM');
+    const cards=prods.map(pr=>{
+      const rows=allBOM.filter(b=>b.product===pr.name||b.code===pr.code);
+      const list=rows.length
+        ? table(['วัตถุดิบ','ต่อ 1 หน่วย','หน่วย','จัดการ'],rows.map(b=>[b.material,Number(b.per).toFixed(2),b.unit,`<button class="btn small gold" onclick="openBOMPopup('edit','${b.code}','${b.material}')">✏️ แก้ไข</button> <button class="btn small danger" onclick="deleteBOM('${b.code}','${b.material}')">🗑️ ลบ</button>`]))
+        : '<p class="muted">ยังไม่มีสูตรของสินค้านี้ — กด “➕ เพิ่มวัตถุดิบ” เพื่อเริ่มใส่สูตรได้เลย</p>';
+      return `<div class="card"><div class="flex" style="justify-content:space-between;flex-wrap:wrap"><h3 style="margin:0">${pr.code} — ${pr.name}</h3><span class="muted">${rows.length} วัตถุดิบ</span></div>${list}<button class="btn small gold" style="margin-top:10px" onclick="openBOMPopup('add','${pr.code}')">➕ เพิ่มวัตถุดิบ</button></div>`;
+    }).join('');
+    return `<h1>🧪 BOM / สูตรผลิต</h1><p class="muted">สูตรจัดกลุ่มตามสินค้า — 1 สินค้า = 1 การ์ด กด “➕ เพิ่มวัตถุดิบ” ในการ์ดนั้นเพื่อใส่สูตรหลายตัวทีเดียว</p>${searchBar(['น้ำพริกเผาโฮมเมด','หมูหยองพรีเมียม','เครื่องปรุงไส้กรอก'])}
+    <div class="card"><h3>🧮 ลองคำนวณวัตถุดิบที่ต้องใช้</h3><div class="row r3"><div><label>สินค้าที่จะผลิต</label><select id="bomProduct">${dataFor('Products').map(x=>`<option>${x.name}</option>`).join('')}</select></div><div><label>จำนวนที่จะผลิต</label><input id="bomQty" type="number" value="50" oninput="calcBOM()"></div><div><label>&nbsp;</label><button class="btn" onclick="calcBOM()">คำนวณ</button></div></div><div id="bomResult" style="margin-top:12px"></div><div id="bomCalcBtns" style="display:none;margin-top:10px" class="flex"><button class="btn small gold" onclick="showCalcDoc()">👁️ ดูตัวอย่าง</button><button class="btn small" onclick="downloadDocPNG()">🖼️ ดาวน์โหลด PNG</button><button class="btn small" onclick="copyDoc()">📋 คัดลอกเอกสาร</button></div></div>
+    ${cards||'<div class="card"><p class="muted">ไม่พบสินค้า — ลองล้างคำค้น หรือเพิ่มสินค้าที่เมนูสินค้าก่อน</p></div>'}`;
 }
-function calcBOM(){const prod=document.getElementById('bomProduct').value;const q=Number(document.getElementById('bomQty').value||0);const rows=dataFor('BOM').filter(b=>b.product===prod);document.getElementById('bomResult').innerHTML=rows.length?`<p><b>ผลิต ${prod} จำนวน ${q} หน่วย ต้องใช้:</b></p><ul>${rows.map(b=>`<li>${b.material} — <b>${(Number(b.per)*q).toFixed(2)} ${b.unit}</b> (${Number(b.per).toFixed(2)} ${b.unit} × ${q})</li>`).join('')}</ul>`:'<p class="muted">ยังไม่มีสูตรของสินค้านี้ — เพิ่มสูตรด้านล่างได้เลย</p>';}
-function editBOM(code,mat){const rows=dataFor('BOM');const i=rows.findIndex(b=>b.code===code&&b.material===mat);if(i<0)return alert('ไม่เจอสูตรนี้');const b=rows[i];BOM_EDIT=i;document.getElementById('bomCode').value=b.code;document.getElementById('bomProd').value=b.product;document.getElementById('bomMat').value=b.material;document.getElementById('bomPer').value=b.per;document.getElementById('bomUnit').value=b.unit;document.getElementById('bomFormTitle').textContent='✏️ แก้ไขสูตรเดิม';document.getElementById('bomEditNote').style.display='block';document.getElementById('bomSaveEditBtn').style.display='inline-block';document.getElementById('bomCancelBtn').style.display='inline-block';document.getElementById('bomFormTitle').scrollIntoView({behavior:'smooth'});toast('กำลังแก้ไขสูตร '+b.product+' — '+b.material);}
-function cancelEditBOM(){BOM_EDIT=-1;['bomCode','bomProd','bomMat'].forEach(id=>document.getElementById(id).value='');document.getElementById('bomPer').value='0.10';document.getElementById('bomUnit').value='กก.';document.getElementById('bomFormTitle').textContent='➕ เพิ่มสูตรใหม่';document.getElementById('bomEditNote').style.display='none';document.getElementById('bomSaveEditBtn').style.display='none';document.getElementById('bomCancelBtn').style.display='none';}
-function deleteBOM(code,mat){const rows=dataFor('BOM');const i=rows.findIndex(b=>b.code===code&&b.material===mat);if(i<0)return alert('ไม่เจอสูตรนี้');const b=rows[i];if(!confirm('ลบวัตถุดิบนี้ออกจากสูตรใช่ไหม?\n'+b.product+' — '+b.material+' '+b.per+' '+b.unit+'\n(สูตรตัวอื่นของสินค้านี้จะไม่ถูกลบ)'))return;if(!API){DEMO.BOM.splice(i,1);if(BOM_EDIT===i)BOM_EDIT=-1;toast('ลบแล้ว: '+b.material+' ออกจากสูตร '+b.product);render();return;}toast('ลบแล้ว — เชื่อม Sheet แล้วจะลบออกจากชีต BOM');}
-function saveEditBOM(){if(BOM_EDIT<0)return alert('ยังไม่ได้เลือกแถวที่จะแก้ไข — กด ✏️ แก้ไข ที่แถวนั้นก่อน');const code=document.getElementById('bomCode').value.trim();const prod=document.getElementById('bomProd').value.trim();const mat=document.getElementById('bomMat').value.trim();const per=Number(document.getElementById('bomPer').value||0);if(per<=0){alert('⚠️ ใส่ “ต่อ 1 หน่วย” มากกว่า 0');return;}const unit=document.getElementById('bomUnit').value.trim()||'กก.';if(!code||!prod||!mat)return alert('กรอก รหัสสินค้า / สินค้า / วัตถุดิบ ให้ครบก่อน');if(!API){DEMO.BOM[BOM_EDIT]={code,product:prod,material:mat,per,unit};toast('บันทึกการแก้ไขแล้ว — สูตรเก่าถูกทับด้วยค่าใหม่');BOM_EDIT=-1;render();return;}toast('บันทึกการแก้ไขแล้ว — เชื่อม Sheet แล้วจะบันทึกลงชีต BOM');}
-function addBOM(){const code=document.getElementById('bomCode').value.trim();const prod=document.getElementById('bomProd').value.trim();const mat=document.getElementById('bomMat').value.trim();const per=Number(document.getElementById('bomPer').value||0);const unit=document.getElementById('bomUnit').value.trim()||'กก.';if(!code||!prod||!mat)return alert('กรอก รหัสสินค้า / สินค้า / วัตถุดิบ ให้ครบก่อน');if(!API){DEMO.BOM.push({code,product:prod,material:mat,per,unit});confirmSave('เพิ่มสูตรใหม่แล้ว: '+prod+' — '+mat+' '+per+' '+unit+' (โหมดทดลอง)',code+'|'+mat);render();return;}toast('บันทึกสูตรแล้ว — เชื่อม Sheet แล้วจะบันทึกลงชีต BOM');}
+let CALC_DOC='';let CALC_TITLE='';
+function calcBOM(){const prod=document.getElementById('bomProduct').value;const q=Number(document.getElementById('bomQty').value||0);const rows=dataFor('BOM').filter(b=>b.product===prod);
+  document.getElementById('bomCalcBtns').style.display=rows.length?'flex':'none';
+  if(!rows.length){CALC_DOC='';document.getElementById('bomResult').innerHTML='<p class="muted">ยังไม่มีสูตรของสินค้านี้ — กด “➕ เพิ่มวัตถุดิบ” ในการ์ดสินค้านั้นเพื่อเริ่มใส่สูตร</p>';return;}
+  CALC_TITLE='ใบคำนวณวัตถุดิบที่ต้องใช้ — '+prod;
+  CALC_DOC=`ใบคำนวณวัตถุดิบที่ต้องใช้\nสินค้า: ${prod}\nจำนวนที่จะผลิต: ${q} หน่วย\n------------------------------\n${rows.map(b=>`${b.material}: ${(Number(b.per)*q).toFixed(2)} ${b.unit} (${Number(b.per).toFixed(2)} ${b.unit} × ${q})`).join('\n')}\n------------------------------\nOK1 ERP — ระบบจัดการร้านผลิตอาหาร`;
+  document.getElementById('bomResult').innerHTML=`<p><b>ผลิต ${prod} จำนวน ${q} หน่วย ต้องใช้:</b></p><ul>${rows.map(b=>`<li>${b.material} — <b>${(Number(b.per)*q).toFixed(2)} ${b.unit}</b> (${Number(b.per).toFixed(2)} ${b.unit} × ${q})</li>`).join('')}</ul><p class="muted">กด 👁️ ดูตัวอย่าง เพื่อตรวจก่อนดาวน์โหลด PNG หรือคัดลอก</p>`;}
+function showCalcDoc(){if(!CALC_DOC)return alert('กด “คำนวณ” ก่อน');CURRENT_DOC=CALC_DOC;document.getElementById('docTitle').textContent=CALC_TITLE;document.getElementById('docBody').textContent=CALC_DOC;document.getElementById('docNote').textContent='👁️ นี่คือตัวอย่างเอกสารก่อนโหลด — ตรวจให้ถูกต้องก่อนกดดาวน์โหลด PNG หรือคัดลอก';document.getElementById('docModal').classList.add('open');}
+let BOM_MODE='add';let BOM_STAGE=[];let BOM_ORIG_MAT='';
+function matOptions(){const mats=[...new Set(dataFor('Stock').map(s=>s.name))];const extra=['พริกแห้ง','กระเทียม','หมูสับ','หมูสันนอก','พริกแห้ง จินดา','เครื่องปรุงไส้กรอก'];const all=[...new Set([...mats,...extra])];return all.map(m=>`<option>${m}</option>`).join('');}
+function openBOMPopup(mode,code,mat){
+  const pr=dataFor('Products').find(x=>x.code===code)||{code:code,name:''};
+  BOM_MODE=mode;BOM_STAGE=[];
+  document.getElementById('popProd').value=pr.name||'';
+  document.getElementById('popCode').value=code;
+  document.getElementById('popMat').innerHTML=matOptions();
+  if(mode==='edit'){
+    const rows=dataFor('BOM');const i=rows.findIndex(b=>b.code===code&&b.material===mat);if(i<0)return alert('ไม่เจอสูตรนี้');
+    BOM_EDIT=i;const b=rows[i];BOM_ORIG_MAT=b.material;
+    document.getElementById('popMat').value=b.material;
+    document.getElementById('popPer').value=b.per;
+    document.getElementById('popUnit').value=b.unit;
+    document.getElementById('bomPopTitle').textContent='✏️ แก้ไขวัตถุดิบในสูตร';
+    document.getElementById('bomPopHint').textContent='กำลังแก้ไข: '+(pr.name||'')+' — '+b.material+' (บันทึกแล้วจะทับค่าเก่าทันที สูตรตัวอื่นไม่เปลี่ยน)';
+    document.getElementById('popStageBox').style.display='none';
+    document.getElementById('bomPopSaveBtn').textContent='💾 บันทึกการแก้ไข';
+  }else{
+    BOM_EDIT=-1;
+    document.getElementById('popPer').value='0.10';
+    document.getElementById('bomPopTitle').textContent='➕ เพิ่มวัตถุดิบให้สูตร: '+(pr.name||'');
+    document.getElementById('bomPopHint').textContent='สูตร 1 ตัวมีวัตถุดิบได้หลายตัว — กรอกวัตถุดิบ 1 ตัว แล้วกด “เพิ่มวัตถุดิบตัวนี้เข้าในรายการ” ทำซ้ำได้เรื่อยๆ เช่น พริกแห้ง 0.10 กก. แล้ว กระเทียม 0.05 กก. จากนั้นกด “บันทึกทั้งหมด” ทีเดียว';
+    document.getElementById('popStageBox').style.display='block';
+    document.getElementById('bomPopSaveBtn').textContent='💾 บันทึกทั้งหมด';
+    renderStageBOM();
+  }
+  document.getElementById('bomPopErr').textContent='';
+  document.getElementById('bomModal').classList.add('open');
+}
+function closeBOMPopup(){document.getElementById('bomModal').classList.remove('open');BOM_STAGE=[];BOM_EDIT=-1;}
+function renderStageBOM(){
+  const el=document.getElementById('popStageList');
+  el.innerHTML=BOM_STAGE.length?('<ul style="margin:0;padding-left:18px">'+BOM_STAGE.map((s,i)=>`<li>${s.material} — ${Number(s.per).toFixed(2)} ${s.unit} <button class="btn small danger" onclick="BOM_STAGE.splice(${i},1);renderStageBOM()">ลบ</button></li>`).join('')+'</ul>'):'ยังไม่มี — กรอกวัตถุดิบแล้วกด “เพิ่มวัตถุดิบตัวนี้เข้าในรายการ” จะเพิ่มได้หลายตัวก่อนบันทึก';
+}
+function stageBOM(){
+  const mat=document.getElementById('popMat').value;const per=Number(document.getElementById('popPer').value||0);const unit=document.getElementById('popUnit').value;
+  const err=document.getElementById('bomPopErr');
+  if(!mat){err.textContent='⚠️ เลือกวัตถุดิบก่อน';return;}
+  if(per<=0){err.textContent='⚠️ ใส่ “ต่อ 1 หน่วย” มากกว่า 0';return;}
+  if(BOM_STAGE.some(s=>s.material===mat)){err.textContent='⚠️ วัตถุดิบนี้อยู่ในรายการแล้ว — ถ้าจะเปลี่ยนปริมาณ ให้ลบตัวเดิมออกก่อน';return;}
+  err.textContent='';BOM_STAGE.push({material:mat,per,unit});renderStageBOM();
+  document.getElementById('popPer').value='0.10';toast('เพิ่มเข้าในรายการแล้ว: '+mat);
+}
+async function bomApi(action,body){
+  if(!API)return {ok:false,error:'ยังไม่เชื่อม Sheet'};
+  try{const r=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({action:action},body||{}))});const j=await r.json();return j||{ok:false,error:'ไม่มีคำตอบจากเซิร์ฟเวอร์'};}catch(e){return {ok:false,error:e.message};}
+}
+async function saveBOMPopup(){
+  const code=document.getElementById('popCode').value;const prod=document.getElementById('popProd').value;
+  const mat=document.getElementById('popMat').value;const per=Number(document.getElementById('popPer').value||0);const unit=document.getElementById('popUnit').value;
+  const err=document.getElementById('bomPopErr');
+  if(BOM_MODE==='edit'){
+    if(!mat){err.textContent='⚠️ เลือกวัตถุดิบก่อน';return;}
+    if(per<=0){err.textContent='⚠️ ใส่ “ต่อ 1 หน่วย” มากกว่า 0';return;}
+    const rows=dataFor('BOM');
+    if(!API){DEMO.BOM[BOM_EDIT]={code,product:prod,material:mat,per,unit};}
+    else{const list=LIVE&&LIVE.BOM?LIVE.BOM:rows;list[BOM_EDIT]={code,product:prod,material:mat,per,unit};const ok=await bomApi('updateRow',{sheet:'BOM',key:{code:code,material:BOM_ORIG_MAT},row:{code:code,product:prod,material:mat,per:per,unit:unit}});if(!ok.ok)toast('⚠️ บันทึกในหน้าจอแล้ว แต่ซิงก์ลงชีตไม่สำเร็จ: '+(ok.error||''));}
+    toast('บันทึกการแก้ไขแล้ว — สูตรเก่าถูกทับด้วยค่าใหม่');closeBOMPopup();render();return;
+  }
+  let items=BOM_STAGE.slice();
+  if(items.length===0){
+    if(!mat){err.textContent='⚠️ เลือกวัตถุดิบก่อน แล้วกด “เพิ่มวัตถุดิบตัวนี้เข้าในรายการ”';return;}
+    if(per<=0){err.textContent='⚠️ ใส่ “ต่อ 1 หน่วย” มากกว่า 0';return;}
+    items=[{material:mat,per,unit}];
+  }
+  const dup=items.find(s=>dataFor('BOM').some(b=>b.code===code&&b.material===s.material));
+  if(dup){err.textContent='⚠️ สูตรนี้มี “'+dup.material+'” อยู่แล้ว — ลบตัวซ้ำออกจากรายการก่อน หรือกดแก้ไขที่แถวนั้นแทน';return;}
+  err.textContent='';
+  if(!API){items.forEach(s=>DEMO.BOM.push({code,product:prod,material:s.material,per:s.per,unit:s.unit}));}
+  else{const list=LIVE&&LIVE.BOM?LIVE.BOM:dataFor('BOM');items.forEach(s=>list.push({code,product:prod,material:s.material,per:s.per,unit:s.unit}));for(const s of items){await bomApi('saveRow',{sheet:'BOM',row:{code:code,product:prod,material:s.material,per:s.per,unit:s.unit}});}}
+  toast('เพิ่มสูตรแล้ว '+items.length+' วัตถุดิบ: '+prod);closeBOMPopup();render();
+}
+async function deleteBOM(code,mat){
+  const rows=dataFor('BOM');const i=rows.findIndex(b=>b.code===code&&b.material===mat);if(i<0)return alert('ไม่เจอสูตรนี้');
+  const b=rows[i];
+  if(!confirm('ลบวัตถุดิบนี้ออกจากสูตรใช่ไหม?\n'+b.product+' — '+b.material+' '+b.per+' '+b.unit+'\n(สูตรตัวอื่นของสินค้านี้จะไม่ถูกลบ)'))return;
+  if(!API){DEMO.BOM.splice(i,1);toast('ลบแล้วจริง: '+b.material+' ออกจากสูตร '+b.product);render();return;}
+  // สำคัญ: อย่าลบออกจากหน้าจอก่อน — ส่งคำสั่งลบลงชีตก่อน แล้วโหลดข้อมูลจริงกลับมาตรวจว่าหายไปจริงไหม
+  toast('กำลังลบออกจากชีต BOM...');
+  const res=await bomApi('deleteRow',{sheet:'BOM',key:{code:code,material:mat}});
+  if(!res.ok){
+    alert('❌ ลบไม่สำเร็จ: '+(res.error||'เซิร์ฟเวอร์ไม่ตอบ')+'\n\nสาเหตุที่พบบ่อยที่สุด: Code.gs ที่ Deploy อยู่ใน Apps Script เป็นเวอร์ชันเก่า ยังไม่มีคำสั่งลบ (deleteRow)\nวิธีแก้: เอาไฟล์ Code.gs V24 ไปวางทับใน Apps Script แล้วกด Deploy → New deployment แล้วเอา URL /exec ใหม่ไปวางที่เมนู “ตั้งค่าเชื่อม Sheet”');
+    return;
+  }
+  await loadAll(); // โหลดข้อมูลจริงจากชีตกลับมาตรวจ
+  const stillThere=dataFor('BOM').some(x=>x.code===code&&x.material===mat);
+  if(stillThere){alert('❌ ชีตบอกว่าลบสำเร็จ แต่โหลดกลับมายังเจอแถวเดิม — ลองรีเฟรชหน้าเว็บ 1 ครั้ง ถ้ายังอยู่ แปลว่า URL ที่เชื่อมอยู่ชี้ไป Deployment เก่า ให้ Deploy ใหม่แล้ววาง URL ใหม่');return;}
+  toast('ลบแล้วจริง: '+b.material+' ออกจากสูตร '+b.product+' (ลบออกจากชีต BOM แล้ว)');
+}
+function addBOM(){return openBOMPopup('add',dataFor('Products')[0]?dataFor('Products')[0].code:'P-001');}
 function pageStock(){
  const rows=filterRows(dataFor('Stock'),['name','code','status']);
  return `<h1>📦 สต็อกวัตถุดิบ</h1><p class="muted">น้ำหนักรวม • วันหมดอายุ • แจ้งเตือนวัตถุดิบใกล้หมดอัตโนมัติ</p>${searchBar(['ปกติ','วัตถุดิบใกล้หมด'])}<div class="card"><h3>รายการวัตถุดิบ (${rows.length})</h3>${table(['รหัส','วัตถุดิบ','คงเหลือ','ขั้นต่ำ','วันหมดอายุ','สถานะ','จัดการ'],rows.map((s,i)=>[s.code,s.name,s.qty+' '+s.unit,s.min+' '+s.unit,s.exp||'-',badge(s.status),`<button class="btn small gold" onclick="useStock(${i})">วัตถุดิบที่ต้องใช้</button>`]))}</div>`;
