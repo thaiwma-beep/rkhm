@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="th"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>OK1 ERP — ระบบจัดการร้านผลิตอาหาร • Glassy Sidebar V37 — สต็อกวัตถุดิบ เพิ่ม/แก้ไข/ลบ แบบ Popup</title>
+<title>OK1 ERP — ระบบจัดการร้านผลิตอาหาร • Glassy Sidebar V38 — เชื่อมวงจรธุรกิจ ผลิตตัดสต็อก / ส่งของเข้าบัญชี / รับเข้า / ใบส่งของ</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:'Segoe UI',Tahoma,sans-serif;background:linear-gradient(135deg,#e9e1ff 0%,#f4f1ff 35%,#ffe9f0 70%,#e6f7ff 100%);background-attachment:fixed;color:#22123e}
 a{color:#5b2ea6}header{background:#22123e;color:#fff;padding:14px 18px;display:flex;justify-content:space-between;gap:12px;align-items:center;position:sticky;top:0;z-index:10;flex-wrap:wrap}
@@ -65,6 +65,8 @@ label .req{color:#c00}
 #prodModal.open{display:flex}
 #ordModal{display:none;position:fixed;inset:0;z-index:120;background:rgba(34,18,62,.45);align-items:center;justify-content:center;padding:16px}
 #ordModal.open{display:flex}
+#recvModal{display:none;position:fixed;inset:0;z-index:120;background:rgba(34,18,62,.45);align-items:center;justify-content:center;padding:16px}
+#recvModal.open{display:flex}
 #stkModal{display:none;position:fixed;inset:0;z-index:120;background:rgba(34,18,62,.45);align-items:center;justify-content:center;padding:16px}
 #stkModal.open{display:flex}
 #accModal{display:none;
@@ -150,7 +152,12 @@ body.navopen #navOverlay{display:block}
 <div class="row r2" style="margin-top:10px"><div><label>วันจัดส่ง</label><input id="popOrdDelDate" type="date"></div><div><label>หมายเหตุจัดส่ง</label><input id="popOrdDelNote" placeholder="เช่น ส่งก่อนเที่ยง"></div></div>
 <div class="card" style="margin-top:12px"><b>รายละเอียด</b><div class="muted" id="popOrdNote" style="margin-top:6px"></div></div>
 <div class="flex" style="margin-top:14px"><button class="btn" id="ordPopSaveBtn" onclick="saveOrdPopup()">💾 บันทึก</button><button class="btn ghost" onclick="closeOrdPopup()">ยกเลิก</button></div>
-<div class="muted" id="ordPopErr" style="margin-top:8px;color:#a00;font-weight:700"></div></div></div><div id="stkModal" onclick="if(event.target===this)closeStkPopup()"><div class="doc-paper"><div class="flex" style="justify-content:space-between"><h3 style="margin:0" id="stkPopTitle">วัตถุดิบ</h3><button class="btn small ghost" onclick="closeStkPopup()">✕ ปิด</button></div>
+<div class="muted" id="ordPopErr" style="margin-top:8px;color:#a00;font-weight:700"></div></div></div><div id="recvModal" onclick="if(event.target===this)closeRecvPopup()"><div class="doc-paper"><div class="flex" style="justify-content:space-between"><h3 style="margin:0" id="recvPopTitle">รับวัตถุดิบเข้า</h3><button class="btn small ghost" onclick="closeRecvPopup()">✕ ปิด</button></div>
+<p class="muted" id="recvPopHint" style="margin:8px 0"></p>
+<div class="row r2"><div><label>จำนวนที่รับเข้า <span class="req">*</span></label><input id="popRecvQty" type="number" min="1" value="0"></div><div><label>ซัพพลายเออร์ (เจ้าที่สั่งซื้อ)</label><select id="popRecvSup"></select></div></div>
+<div class="card" style="margin-top:12px"><b>รายละเอียด</b><div class="muted" id="popRecvNote" style="margin-top:6px"></div></div>
+<div class="flex" style="margin-top:14px"><button class="btn" onclick="saveRecvPopup()">📥 ยืนยันรับเข้า</button><button class="btn ghost" onclick="closeRecvPopup()">ยกเลิก</button></div>
+<div class="muted" id="recvPopErr" style="margin-top:8px;color:#a00;font-weight:700"></div></div></div><div id="stkModal"  onclick="if(event.target===this)closeStkPopup()"><div class="doc-paper"><div class="flex" style="justify-content:space-between"><h3 style="margin:0" id="stkPopTitle">วัตถุดิบ</h3><button class="btn small ghost" onclick="closeStkPopup()">✕ ปิด</button></div>
 <p class="muted" id="stkPopHint" style="margin:8px 0"></p>
 <div class="row r2"><div><label>รหัสวัตถุดิบ <span class="req">*</span></label><input id="popStkCode" placeholder="เช่น RM-005"></div><div><label>ชื่อวัตถุดิบ <span class="req">*</span></label><input id="popStkName" placeholder="เช่น พริกแห้ง จินดา"></div></div>
 <div class="row r3"><div><label>คงเหลือ <span class="req">*</span></label><input id="popStkQty" type="number" min="0" value="0"></div><div><label>หน่วย</label><select id="popStkUnit"><option>กก.</option><option>ใบ</option><option>ลิตร</option><option>ถุง</option><option>กล่อง</option><option>ชิ้น</option><option>มัด</option><option>ขวด</option></select></div><div><label>ขั้นต่ำ (แจ้งเตือนเมื่อต่ำกว่านี้)</label><input id="popStkMin" type="number" min="0" value="0"></div></div>
@@ -276,7 +283,7 @@ const NAV=[
  {k:'settings',t:'ตั้งค่าเชื่อม Sheet',i:'⚙️',g:'ตั้งค่า'},
 ];
 function logout(){if(!confirm('ออกจากระบบใช่ไหม?'))return;sessionStorage.removeItem('ok1_session');CURRENT_USER=null;LAST_SAVE='';LAST_ADDED='';document.getElementById('loginUser').value='';document.getElementById('loginPass').value='';document.body.classList.remove('navopen');applySession();}
-function renderNav(){let g='';document.getElementById('nav').innerHTML=`<button class="glassclose" onclick="document.body.classList.remove('navopen')">✕</button><button class="logout" onclick="logout()">🚪 ออกจากระบบ</button><div class="glassver">✨ Glassy Sidebar • V37 — สต็อกวัตถุดิบ เพิ่ม/แก้ไข/ลบ แบบ Popup</div>`+NAV.map(n=>{let h='';if(n.g!==g){g=n.g;h=`<h4>${g.toUpperCase()}</h4>`;}return h+`<button class="${CURRENT===n.k?'active':''}" onclick="go('${n.k}')">${n.i} ${n.t}</button>`;}).join('');}
+function renderNav(){let g='';document.getElementById('nav').innerHTML=`<button class="glassclose" onclick="document.body.classList.remove('navopen')">✕</button><button class="logout" onclick="logout()">🚪 ออกจากระบบ</button><div class="glassver">✨ Glassy Sidebar • V38 — เชื่อมวงจรธุรกิจ ผลิตตัดสต็อก / ส่งของเข้าบัญชี / รับเข้า / ใบส่งของ</div>`+NAV.map(n=>{let h='';if(n.g!==g){g=n.g;h=`<h4>${g.toUpperCase()}</h4>`;}return h+`<button class="${CURRENT===n.k?'active':''}" onclick="go('${n.k}')">${n.i} ${n.t}</button>`;}).join('');}
 function go(k){CURRENT=k;document.body.classList.remove('navopen');render();}
 function render(){if(!applySession())return;renderNav();if(LAST_SAVE){document.getElementById('page').innerHTML='';} const el=document.getElementById('page');if(CURRENT==='dashboard')el.innerHTML=pageDashboard();else if(CURRENT==='orders')el.innerHTML=pageOrders();else if(CURRENT==='products')el.innerHTML=pageProducts();else if(CURRENT==='documents')el.innerHTML=pageDocuments();else if(CURRENT==='bom')el.innerHTML=pageBOM();else if(CURRENT==='stock')el.innerHTML=pageStock();else if(CURRENT==='customers')el.innerHTML=pageCustomers();else if(CURRENT==='suppliers')el.innerHTML=pageSuppliers();else if(CURRENT==='production')el.innerHTML=pageProduction();else if(CURRENT==='accounting')el.innerHTML=pageAccounting();else if(CURRENT==='users')el.innerHTML=pageUsers();else if(CURRENT==='settings')el.innerHTML=pageSettings();if(SEARCH_FOCUS&&FILTER.q){const sb=document.getElementById('searchBox');if(sb){sb.focus();try{sb.setSelectionRange(sb.value.length,sb.value.length);}catch(e){}}}
 if(LAST_SAVE){el.innerHTML=`<div id="saveBanner">✅ ${LAST_SAVE} <button class="btn small ghost" style="float:right" onclick="LAST_SAVE='';render()">ปิด</button></div>`+el.innerHTML;}
@@ -385,15 +392,16 @@ async function deleteProduct(code){
 let BOM_EDIT=-1; // -1 = เพิ่มใหม่, >=0 = กำลังแก้แถวที่ BOM_EDIT ของ DEMO.BOM
 let CURRENT_DOC='';
 function buildOrderDoc(o){return `ใบสั่งขาย\nเลขที่: ${o.no}\nวันที่: ${o.date}\nลูกค้า: ${o.customer}\n------------------------------\nสินค้า: ${o.product}\nจำนวน: ${o.qty} ${o.unit||''}\nยอดรวม: ${money(o.total)}\nช่องทาง: ${o.channel||'-'}\nสถานะ: ${o.status}\n${o.deliverDate?('จัดส่งวันที่: '+o.deliverDate+'\n'):''}${o.deliverNote?('หมายเหตุจัดส่ง: '+o.deliverNote+'\n'):''}------------------------------\nOK1 ERP — ระบบจัดการร้านผลิตอาหาร`;}
+function buildDeliveryDoc(o){return `ใบส่งของ / ใบเสร็จรับเงิน\nเลขที่ออเดอร์: ${o.no}\nวันที่ขาย: ${o.date}\nลูกค้า: ${o.customer}\n------------------------------\nสินค้า: ${o.product}\nจำนวน: ${o.qty} ${o.unit||''}\nยอดรวม: ${money(o.total)}\nช่องทาง: ${o.channel||'-'}\nสถานะ: ${o.status}\n${o.deliverDate?('จัดส่งวันที่: '+o.deliverDate+'\n'):''}${o.deliverNote?('หมายเหตุจัดส่ง: '+o.deliverNote+'\n'):''}------------------------------\nได้รับสินค้าถูกต้องครบถ้วนแล้ว\nลงชื่อผู้รับ: ____________________\n------------------------------\nOK1 ERP — ระบบจัดการร้านผลิตอาหาร`;}
 function buildProductionDoc(pr){const bom=dataFor('BOM').filter(b=>b.product===pr.product);const mats=bom.length?bom.map(b=>`- ${b.material}: ${(Number(b.per)*Number(pr.qty||0)).toFixed(2)} ${b.unit} (${Number(b.per).toFixed(2)} ${b.unit} × ${pr.qty})`).join('\n'):(pr.material||'-');return `ใบสั่งผลิต\nวันที่: ${pr.date}\nสินค้า: ${pr.product}\nจำนวน: ${pr.qty} ${pr.unit||''}\nคนผลิต: ${pr.worker||'-'} | กะ: ${pr.shift||'-'}\nสถานะ: ${pr.status}\n------------------------------\nวัตถุดิบที่ต้องใช้ (ตามสูตร BOM):\n${mats}\n------------------------------\nOK1 ERP — ระบบจัดการร้านผลิตอาหาร`;}
-function showDoc(kind,i){const rows=dataFor(kind==='order'?'Orders':'Production');const item=rows[i];if(!item)return;CURRENT_DOC=kind==='order'?buildOrderDoc(item):buildProductionDoc(item);document.getElementById('docTitle').textContent=kind==='order'?('ใบสั่งขาย — '+(item.no||'')):('ใบสั่งผลิต — '+(item.product||''));document.getElementById('docBody').textContent=CURRENT_DOC;document.getElementById('docNote').textContent='👁️ นี่คือตัวอย่างเอกสารก่อนโหลด — ตรวจให้ถูกต้องก่อนกดดาวน์โหลด PNG หรือคัดลอก';document.getElementById('docModal').classList.add('open');}
+function showDoc(kind,i){const rows=dataFor(kind==='delivery'?'Orders':(kind==='order'?'Orders':'Production'));const item=rows[i];if(!item)return;CURRENT_DOC=kind==='delivery'?buildDeliveryDoc(item):(kind==='order'?buildOrderDoc(item):buildProductionDoc(item));document.getElementById('docTitle').textContent=kind==='delivery'?('ใบส่งของ — '+(item.no||'')):(kind==='order'?('ใบสั่งขาย — '+(item.no||'')):('ใบสั่งผลิต — '+(item.product||'')));document.getElementById('docBody').textContent=CURRENT_DOC;document.getElementById('docNote').textContent='👁️ นี่คือตัวอย่างเอกสารก่อนโหลด — ตรวจให้ถูกต้องก่อนกดดาวน์โหลด PNG หรือคัดลอก';document.getElementById('docModal').classList.add('open');}
 function closeDoc(){document.getElementById('docModal').classList.remove('open');}
 function copyDoc(){if(!CURRENT_DOC)return;navigator.clipboard.writeText(CURRENT_DOC).then(()=>toast('คัดลอกเอกสารแล้ว'),()=>toast('คัดลอกไม่สำเร็จ — ลองเลือกข้อความแล้วคัดลอกเอง')); }
 function downloadDocPNG(){if(!CURRENT_DOC)return;const lines=CURRENT_DOC.split('\n');const W=760,lineH=30,pad=36;const H=pad*2+lines.length*lineH+20;const cv=document.createElement('canvas');cv.width=W;cv.height=H;const ctx=cv.getContext('2d');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W,H);ctx.fillStyle='#22123e';ctx.font='700 24px Tahoma';ctx.fillText('OK1 ERP',pad,pad);ctx.font='15px Tahoma';ctx.fillStyle='#333';lines.forEach((ln,i)=>ctx.fillText(ln,pad,pad+36+i*lineH));const a=document.createElement('a');a.href=cv.toDataURL('image/png');a.download='OK1-document.png';a.click();toast('ดาวน์โหลด PNG แล้ว');}
 function pageDocuments(){
  const orders=dataFor('Orders');const prods=dataFor('Production');
  return `<h1>📄 เอกสาร</h1><p class="muted">ดูตัวอย่างเอกสารก่อนทุกครั้ง — ถูกต้องแล้วค่อยกดดาวน์โหลด PNG หรือคัดลอก</p>
- <div class="card"><h3>เอกสารขาย — ใบสั่งขาย (${orders.length})</h3>${table(['วันที่','เลขที่','ลูกค้า','สินค้า','ยอด','สถานะ','จัดการ'],orders.map((o,i)=>[o.date,o.no,o.customer,o.product,money(o.total),badge(o.status),`<button class="btn small gold" onclick="showDoc('order',${i})">👁️ ดูตัวอย่าง</button>`]))}</div>
+ <div class="card"><h3>เอกสารขาย — ใบสั่งขาย (${orders.length})</h3>${table(['วันที่','เลขที่','ลูกค้า','สินค้า','ยอด','สถานะ','จัดการ'],orders.map((o,i)=>[o.date,o.no,o.customer,o.product,money(o.total),badge(o.status),`<button class="btn small gold" onclick="showDoc('order',${i})">👁️ ดูตัวอย่าง</button>${['ส่งแล้ว','สำเร็จ'].indexOf(o.status)>=0?` <button class="btn small" onclick="showDoc('delivery',${i})">🚚 ใบส่งของ</button>`:''}`]))}</div>
  <div class="card"><h3>เอกสารผลิต — ใบสั่งผลิต (${prods.length})</h3>${table(['วันที่','สินค้า','จำนวน','คนผลิต','กะ','สถานะ','จัดการ'],prods.map((pr,i)=>[pr.date,pr.product,pr.qty+' '+(pr.unit||''),pr.worker||'',pr.shift||'',badge(pr.status),`<button class="btn small gold" onclick="showDoc('production',${i})">👁️ ดูตัวอย่าง</button>`]))}</div>`;
 }
 function pageBOM(){
@@ -515,7 +523,7 @@ function pageStock(){
  const rows=filterRows(dataFor('Stock'),['name','code','status']);
  const canManage=(ROLE==='owner'||ROLE==='admin');
  const addBtn=canManage?`<button class="btn gold" onclick="openStkPopup('add')">➕ เพิ่มวัตถุดิบ</button>`:`<p class="muted">🔒 เพิ่ม / แก้ไข / ลบวัตถุดิบได้เฉพาะเจ้าของกับแอดมิน — บัญชีนี้คือบทบาท <b>${ROLE}</b> ดูได้อย่างเดียว</p>`;
- return `<h1>📦 สต็อกวัตถุดิบ</h1><p class="muted">น้ำหนักรวม • วันหมดอายุ • แจ้งเตือนวัตถุดิบใกล้หมดอัตโนมัติ</p>${searchBar(['ปกติ','วัตถุดิบใกล้หมด'])}<div class="card">${addBtn}<p class="muted" style="margin-top:8px">กด ✏️ แก้ไข ที่แถวไหน จะเปิด Popup แสดงรายละเอียดวัตถุดิบตัวนั้นให้แก้ — สถานะ “ใกล้หมด” คำนวณอัตโนมัติจากคงเหลือเทียบกับขั้นต่ำ</p></div><div class="card"><h3>รายการวัตถุดิบ (${rows.length})</h3>${table(['รหัส','วัตถุดิบ','คงเหลือ','ขั้นต่ำ','วันหมดอายุ','สถานะ',canManage?'จัดการ':''],rows.map((s,i)=>[s.code,s.name,s.qty+' '+s.unit,s.min+' '+s.unit,s.exp||'-',badge(s.status),canManage?`<button class="btn small gold" onclick="openStkPopup('edit','${s.code}')">✏️ แก้ไข</button> <button class="btn small danger" onclick="deleteStk('${s.code}')">🗑️ ลบ</button> <button class="btn small" onclick="useStock(${i})">วัตถุดิบที่ต้องใช้</button>`:`<button class="btn small" onclick="useStock(${i})">วัตถุดิบที่ต้องใช้</button>`]))}</div>`;
+ return `<h1>📦 สต็อกวัตถุดิบ</h1><p class="muted">น้ำหนักรวม • วันหมดอายุ • แจ้งเตือนวัตถุดิบใกล้หมดอัตโนมัติ</p>${searchBar(['ปกติ','วัตถุดิบใกล้หมด'])}<div class="card">${addBtn}<p class="muted" style="margin-top:8px">กด ✏️ แก้ไข ที่แถวไหน จะเปิด Popup แสดงรายละเอียดวัตถุดิบตัวนั้นให้แก้ — สถานะ “ใกล้หมด” คำนวณอัตโนมัติจากคงเหลือเทียบกับขั้นต่ำ</p></div><div class="card"><h3>รายการวัตถุดิบ (${rows.length})</h3>${table(['รหัส','วัตถุดิบ','คงเหลือ','ขั้นต่ำ','วันหมดอายุ','สถานะ',canManage?'จัดการ':''],rows.map((s,i)=>[s.code,s.name,s.qty+' '+s.unit,s.min+' '+s.unit,s.exp||'-',badge(s.status),canManage?`<button class="btn small gold" onclick="openStkPopup('edit','${s.code}')">✏️ แก้ไข</button> <button class="btn small danger" onclick="deleteStk('${s.code}')">🗑️ ลบ</button> <button class="btn small gold" onclick="openRecvPopup('${s.code}')">📥 รับเข้า</button> <button class="btn small" onclick="useStock(${i})">วัตถุดิบที่ต้องใช้</button>`:`<button class="btn small" onclick="useStock(${i})">วัตถุดิบที่ต้องใช้</button>`]))}</div>`;
 }
 let STK_EDIT_CODE='';
 function stkNote(){
@@ -585,6 +593,38 @@ async function saveStkPopup(){
   const ok=dataFor('Stock').some(s=>String(s.code)===code&&String(s.name)===name);
   if(!ok){err.textContent='❌ ชีตตอบว่าสำเร็จแต่โหลดกลับมาไม่เจอวัตถุดิบนี้ — ลองรีเฟรชหน้า 1 ครั้ง';return;}
   toast(!STK_EDIT_CODE?('เพิ่มวัตถุดิบแล้ว: '+code+' — '+name):('บันทึกการแก้ไขแล้ว: '+code+' — '+name));closeStkPopup();render();
+}
+let RECV_CODE='';
+function recvNote(){
+  const s=dataFor('Stock').find(x=>String(x.code)===String(RECV_CODE));if(!s)return;
+  const add=Number(document.getElementById('popRecvQty').value||0);const sup=document.getElementById('popRecvSup').value||'';
+  document.getElementById('popRecvNote').innerHTML='คงเหลือเดิม: '+s.qty+' '+s.unit+' → หลังรับเข้า: '+(Number(s.qty||0)+add)+' '+s.unit+'<br>สถานะหลังรับเข้า: '+(stkStatus(Number(s.qty||0)+add,s.min)==='วัตถุดิบใกล้หมด'?'⚠️ ยังใกล้หมดอยู่ — รับเพิ่มอีก':'✅ ปกติ')+(sup&&sup!=='ไม่ระบุ'?'':'');
+}
+function openRecvPopup(code){
+  const s=dataFor('Stock').find(x=>String(x.code)===String(code));if(!s)return alert('ไม่เจอวัตถุดิบนี้');
+  RECV_CODE=code;document.getElementById('recvPopErr').textContent='';
+  document.getElementById('recvPopTitle').textContent='📥 รับวัตถุดิบเข้า: '+s.code+' — '+s.name;
+  document.getElementById('recvPopHint').textContent='คงเหลือตอนนี้: '+s.qty+' '+s.unit+' • ขั้นต่ำ: '+s.min+' '+s.unit+' • รับเข้าแล้วสต็อกจะเพิ่มทันที';
+  const sups=dataFor('Suppliers').map(x=>x.name).filter(Boolean);
+  document.getElementById('popRecvSup').innerHTML=['<option>ไม่ระบุ</option>'].concat(sups.map(n=>'<option>'+n+'</option>')).join('');
+  document.getElementById('popRecvQty').value=0;
+  document.getElementById('popRecvQty').oninput=recvNote;document.getElementById('popRecvQty').onchange=recvNote;document.getElementById('popRecvSup').onchange=recvNote;
+  recvNote();
+  document.getElementById('recvModal').classList.add('open');
+  setTimeout(()=>document.getElementById('popRecvQty').focus(),50);
+}
+function closeRecvPopup(){document.getElementById('recvModal').classList.remove('open');RECV_CODE='';}
+async function saveRecvPopup(){
+  const s=dataFor('Stock').find(x=>String(x.code)===String(RECV_CODE));if(!s)return alert('ไม่เจอวัตถุดิบนี้');
+  const add=Number(document.getElementById('popRecvQty').value||0);const sup=document.getElementById('popRecvSup').value||'ไม่ระบุ';
+  const err=document.getElementById('recvPopErr');err.textContent='';
+  if(!add||add<=0){err.textContent='⚠️ ใส่จำนวนที่รับเข้ามากกว่า 0';return;}
+  if(!confirm('รับวัตถุดิบเข้าใช่ไหม?\n'+s.code+' — '+s.name+' จำนวน '+add+' '+s.unit+'\nจาก: '+sup+'\nคงเหลือจะเปลี่ยน '+s.qty+' → '+(Number(s.qty||0)+add)+' '+s.unit))return;
+  const newQty=Number(s.qty||0)+add;const row={qty:newQty,status:stkStatus(newQty,s.min)};
+  if(!API){s.qty=newQty;s.status=row.status;toast('รับเข้าแล้ว: '+s.name+' +'+add+' '+s.unit+(sup!=='ไม่ระบุ'?' (จาก '+sup+')':''));closeRecvPopup();render();return;}
+  const res=await bomApi('updateRow',{sheet:'Stock',key:{code:s.code},row:row});
+  if(!res.ok){err.textContent='❌ รับเข้าไม่สำเร็จ: '+(res.error||'');return;}
+  await loadAll();toast('รับเข้าแล้ว: '+s.name+' +'+add+' '+s.unit+(sup!=='ไม่ระบุ'?' (จาก '+sup+')':''));closeRecvPopup();render();
 }
 async function deleteStk(code){
   const s=dataFor('Stock').find(x=>String(x.code)===String(code));if(!s)return alert('ไม่เจอวัตถุดิบนี้');
@@ -742,8 +782,43 @@ async function deleteSupplier(name){
 function pageProduction(){
  const rows=filterRows(dataFor('Production'),['product','worker','status']);
  return `<h1>🏭 ผลิต</h1><p class="muted">วัตถุดิบที่ต้องใช้ → ตัดสต็อกวัตถุดิบอัตโนมัติ (เมื่อเชื่อม Sheet)</p>${searchBar(['รอผลิต','สำเร็จ'])}
- <div class="card"><h3>➕ สั่งผลิตใหม่ + เบิกวัตถุดิบ</h3><div class="row r3"><div><label>สินค้าที่จะผลิต <span class="req">*</span></label><select id="prProduct">${dataFor('Products').map(pr=>`<option>${pr.name}</option>`).join('')}</select><span class="field-err" id="prProductErr"></span><small class="muted">เลือกจากทะเบียนสินค้า</small></div><div><label>จำนวน <span class="req">*</span></label><input id="prQty" type="number" value="50" min="1" oninput="this.value=this.value.replace(/[^0-9]/g,'')"><span class="field-err" id="prQtyErr"></span></div><div><label>กะ</label><select id="prShift"><option>กะเช้า</option><option>กะบ่าย</option></select></div></div><br><button class="btn" onclick="addProduction()">สั่งผลิต + เบิกวัตถุดิบ</button> <span id="prMsg"></span></div>
+ <div class="card"><h3>➕ สั่งผลิตใหม่ + เบิกวัตถุดิบ</h3><div class="row r3"><div><label>สินค้าที่จะผลิต <span class="req">*</span></label><select id="prProduct" onchange="prodPreview()">${dataFor('Products').map(pr=>`<option>${pr.name}</option>`).join('')}</select><span class="field-err" id="prProductErr"></span><small class="muted">เลือกจากทะเบียนสินค้า</small></div><div><label>จำนวน <span class="req">*</span></label><input id="prQty" type="number" value="50" min="1" oninput="this.value=this.value.replace(/[^0-9]/g,'');prodPreview()"><span class="field-err" id="prQtyErr"></span></div><div><label>กะ</label><select id="prShift"><option>กะเช้า</option><option>กะบ่าย</option></select></div></div><br><div id="prBOMPreview" class="muted" style="margin-top:10px"></div><button class="btn" onclick="addProduction()">สั่งผลิต + เบิกวัตถุดิบ</button> <span id="prMsg"></span></div>
  <div class="card"><h3>คิวผลิต (${rows.length})</h3>${table(['วันที่','สินค้า','จำนวน','คนผลิต','กะ','วัตถุดิบที่ต้องใช้','สถานะ'],rows.map(p=>[p.date,p.product,p.qty+' '+(p.unit||''),p.worker||'',p.shift||'',p.material||'',badge(p.status)]))}</div>`;
+}
+function monthLocked(month){const a=dataFor('Accounting').find(x=>String(x.month)===String(month));return !!(a&&isLocked(a.locked));}
+function bomNeeds(productName,qty){
+  const pr=dataFor('Products').find(x=>x.name===productName);
+  const rows=dataFor('BOM').filter(b=>b.product===productName||(pr&&b.code===pr.code));
+  return rows.map(b=>({material:b.material,per:Number(b.per||0),unit:b.unit||'',need:Number(b.per||0)*Number(qty||0)}));
+}
+function checkNeeds(needs){
+  return needs.map(n=>{const s=dataFor('Stock').find(x=>String(x.name)===String(n.material));const have=s?Number(s.qty||0):0;return {...n,have:have,stock:s||null,ok:have>=n.need};});
+}
+async function applyStockDeduction(check){
+  for(const c of check){
+    if(!c.stock)continue;
+    const newQty=Math.max(0,c.have-c.need);
+    if(!API){c.stock.qty=newQty;c.stock.status=stkStatus(newQty,c.stock.min);}
+    else{await bomApi('updateRow',{sheet:'Stock',key:{code:c.stock.code},row:{qty:newQty,status:stkStatus(newQty,c.stock.min)}});}
+  }
+}
+async function syncAccountingIncome(month,silent){
+  if(monthLocked(month)){if(!silent)alert('เดือน '+month+' ล็อคอยู่ — ดึงยอดรายรับอัตโนมัติไม่ได้');return false;}
+  const income=dataFor('Orders').filter(o=>String(o.date||'').slice(0,7)===String(month)&&['ส่งแล้ว','สำเร็จ'].indexOf(o.status)>=0).reduce((s,o)=>s+Number(o.total||0),0);
+  const ex=dataFor('Accounting').find(a=>String(a.month)===String(month));
+  const row={month:month,income:income,expense:ex?Number(ex.expense||0):0,locked:false,note:(ex&&ex.note)||'ยอดรายรับดึงจากออเดอร์ที่ส่งแล้วอัตโนมัติ'};
+  if(!API){if(ex)Object.assign(ex,row);else DEMO.Accounting.push(row);if(!silent)toast('ดึงยอดรายรับเดือน '+month+' แล้ว: '+money(income));render();return true;}
+  const res=ex?await bomApi('updateRow',{sheet:'Accounting',key:{month:month},row:row}):await bomApi('saveRow',{sheet:'Accounting',row:row});
+  if(!res.ok){if(!silent)alert('❌ ดึงยอดไม่สำเร็จ: '+(res.error||''));return false;}
+  await loadAll();if(!silent)toast('ดึงยอดรายรับเดือน '+month+' แล้ว: '+money(income));return true;
+}
+async function syncAllAccounting(){
+  const months=[...new Set(dataFor('Orders').map(o=>String(o.date||'').slice(0,7)).filter(m=>m))].sort();
+  if(!months.length){alert('ยังไม่มีออเดอร์ให้ดึงยอด');return;}
+  let done=0,lockedN=0;
+  for(const m of months){if(monthLocked(m)){lockedN++;continue;}await syncAccountingIncome(m,true);done++;}
+  await loadAll();
+  toast('ดึงยอดรายรับแล้ว '+done+' เดือน'+(lockedN?' (ข้ามเดือนที่ล็อค '+lockedN+' เดือน)':'')+' — ดูยอดที่หน้าบัญชี');
 }
 function isLocked(v){return v===true||String(v).toLowerCase()==='true';}
 function pageAccounting(){
@@ -757,6 +832,7 @@ function pageAccounting(){
  <div class="card">${addBtn}<p class="muted" style="margin-top:8px">กด ✏️ แก้ไข ที่แถวไหน จะเปิด Popup แสดงรายละเอียดยอดของเดือนนั้นให้แก้ — เดือนที่ล็อคแล้วต้องปลดล็อคก่อนถึงจะแก้ตัวเลขได้</p></div>
  <div class="card"><h3>สรุปตามเดือน</h3>${table(['เดือน','รายรับ','รายจ่าย','กำไร','สถานะ','หมายเหตุ',canManage?'จัดการ':''],rows.map(a=>[a.month,money(a.income),money(a.expense),money(Number(a.income)-Number(a.expense)),isLocked(a.locked)?badge('ล็อคแล้ว'):badge('รอคอนเฟิร์ม'),a.note||'',canManage?`<button class="btn small gold" onclick="openAccPopup('edit','${a.month}')">✏️ แก้ไข</button> <label class="switch" title="เลื่อนเพื่อล็อค / ปลดล็อค"><input type="checkbox" ${isLocked(a.locked)?'checked':''} onchange="toggleLock('${a.month}',this.checked,this)"><span class="track"></span><span class="sw-label">${isLocked(a.locked)?'🔒 ล็อค':'🔓 เปิด'}</span></label> <button class="btn small danger" onclick="deleteAcc('${a.month}')">🗑️ ลบ</button>`:'']))}</div>
  ${lockCard}
+ <div class="card"><h3>🔄 ยอดรายรับจากออเดอร์ที่ส่งแล้ว</h3><p class="muted">รายรับในตารางด้านบนควรตรงกับออเดอร์สถานะ “ส่งแล้ว / สำเร็จ” ของเดือนนั้น — ถ้าไม่ตรง (เช่น แก้ยอดมือ) กดปุ่มนี้เพื่อดึงยอดจากออเดอร์มาคำนวณใหม่ (รายจ่ายที่กรอกไว้ไม่หาย / เดือนที่ล็อคแล้วจะไม่ถูกแตะ)</p><button class="btn gold" onclick="syncAllAccounting()">🔄 ดึงยอดรายรับทุกเดือนจากออเดอร์</button></div>
  <div class="card"><h3>📤 ส่งออกให้สำนักงานบัญชี</h3><button class="btn gold" onclick="exportCSV()">⬇️ ดาวน์โหลด CSV เดือนนี้</button> <span id="exMsg"></span></div>`;
 }
 let ACC_EDIT_MONTH='';
@@ -969,6 +1045,9 @@ function openOrdPopup(mode,no){
 }
 function closeOrdPopup(){document.getElementById('ordModal').classList.remove('open');ORD_EDIT_NO='';}
 async function saveOrdPopup(){
+  const _oldOrd=ORD_EDIT_NO?dataFor('Orders').find(o=>String(o.no)===String(ORD_EDIT_NO)):null;
+  const _ordMonth=_oldOrd?String(_oldOrd.date||'').slice(0,7):new Date().toISOString().slice(0,7);
+  if(monthLocked(_ordMonth)){document.getElementById('ordPopErr').textContent='🔒 เดือน '+_ordMonth+' ล็อคยอดแล้ว — แก้ไข / เพิ่มออเดอร์ของเดือนนี้ไม่ได้';return;}
   const cust=document.getElementById('popOrdCust').value||'';
   const prod=document.getElementById('popOrdProd').value||'';
   const qty=Number(document.getElementById('popOrdQty').value||0);
@@ -983,7 +1062,9 @@ async function saveOrdPopup(){
   if(!API){
     if(!ORD_EDIT_NO){row.date=new Date().toISOString().slice(0,10);row.no='ORD-'+Math.floor(Math.random()*900+100);DEMO.Orders.unshift(row);toast('บันทึกออเดอร์แล้ว: '+row.no);}
     else{const k=DEMO.Orders.findIndex(o=>String(o.no)===String(ORD_EDIT_NO));if(k>=0)DEMO.Orders[k]={...DEMO.Orders[k],...row};toast('บันทึกการแก้ไขแล้ว: '+ORD_EDIT_NO);}
-    closeOrdPopup();render();return;
+    closeOrdPopup();
+    if(['ส่งแล้ว','สำเร็จ'].indexOf(st)>=0){await syncAccountingIncome(_ordMonth,true);toast('ออเดอร์ส่งแล้ว — รายรับเดือน '+_ordMonth+' อัปเดตที่หน้าบัญชีแล้ว');}
+    render();return;
   }
   let res;
   if(!ORD_EDIT_NO){row.date=new Date().toISOString().slice(0,10);row.no='ORD-'+Math.floor(Math.random()*900+100);res=await bomApi('saveRow',{sheet:'Orders',row:row});}
@@ -993,32 +1074,73 @@ async function saveOrdPopup(){
   const no=ORD_EDIT_NO||row.no;
   const ok=dataFor('Orders').some(o=>String(o.no)===String(no)&&o.status===st);
   if(!ok){err.textContent='❌ ชีตตอบว่าสำเร็จแต่โหลดกลับมาไม่เจอออเดอร์นี้ — ลองรีเฟรชหน้า 1 ครั้ง';return;}
-  toast(!ORD_EDIT_NO?('บันทึกออเดอร์แล้ว: '+row.no):('บันทึกการแก้ไขแล้ว: '+ORD_EDIT_NO));closeOrdPopup();render();
+  toast(!ORD_EDIT_NO?('บันทึกออเดอร์แล้ว: '+row.no):('บันทึกการแก้ไขแล้ว: '+ORD_EDIT_NO));closeOrdPopup();
+  if(['ส่งแล้ว','สำเร็จ'].indexOf(st)>=0){await syncAccountingIncome(_ordMonth,true);toast('ออเดอร์ส่งแล้ว — รายรับเดือน '+_ordMonth+' อัปเดตที่หน้าบัญชีแล้ว');}
+  render();
 }
 async function advanceStatus(no){
   const o=dataFor('Orders').find(x=>String(x.no)===String(no));if(!o)return alert('ไม่เจอออเดอร์นี้');
+  if(monthLocked(String(o.date||'').slice(0,7))){alert('🔒 เดือน '+String(o.date||'').slice(0,7)+' ล็อคยอดแล้ว — เลื่อนสถานะออเดอร์ของเดือนนี้ไม่ได้');return;}
   const nx=ORD_SEQ[ORD_SEQ.indexOf(o.status)+1];
   if(!nx){toast('ออเดอร์นี้สำเร็จแล้ว');return;}
   if(!confirm('เลื่อนสถานะออเดอร์ '+no+'\nจาก “'+o.status+'” → “'+nx+'” ใช่ไหม?'))return;
-  if(!API){o.status=nx;toast('เลื่อนสถานะเป็น '+nx);render();return;}
+  if(!API){o.status=nx;if(['ส่งแล้ว','สำเร็จ'].indexOf(nx)>=0){await syncAccountingIncome(String(o.date||'').slice(0,7),true);toast('เลื่อนสถานะเป็น '+nx+' — รายรับเข้าบัญชีแล้ว');}else toast('เลื่อนสถานะเป็น '+nx);render();return;}
   const res=await bomApi('updateRow',{sheet:'Orders',key:{no:no},row:{status:nx}});
   if(!res.ok){alert('❌ เลื่อนสถานะไม่สำเร็จ: '+(res.error||''));return;}
-  await loadAll();toast('เลื่อนสถานะเป็น '+nx);
+  await loadAll();
+  if(['ส่งแล้ว','สำเร็จ'].indexOf(nx)>=0){await syncAccountingIncome(String(o.date||'').slice(0,7),true);toast('เลื่อนสถานะเป็น '+nx+' — รายรับเข้าบัญชีแล้ว');}
+  else toast('เลื่อนสถานะเป็น '+nx);
 }
 async function deleteOrder(no){
   const o=dataFor('Orders').find(x=>String(x.no)===String(no));if(!o)return alert('ไม่เจอออเดอร์นี้');
+  if(monthLocked(String(o.date||'').slice(0,7))){alert('🔒 เดือน '+String(o.date||'').slice(0,7)+' ล็อคยอดแล้ว — ลบออเดอร์ของเดือนนี้ไม่ได้');return;}
   if(!confirm('ลบออเดอร์นี้ใช่ไหม?\n'+o.no+' • '+o.customer+' • '+o.product+' '+o.qty+' '+(o.unit||'')+' • ยอด '+money(o.total)+' • '+o.channel+' • '+o.status))return;
-  if(!API){const k=DEMO.Orders.findIndex(x=>String(x.no)===String(no));if(k>=0)DEMO.Orders.splice(k,1);toast('ลบออเดอร์แล้วจริง: '+no);render();return;}
+  if(!API){const k=DEMO.Orders.findIndex(x=>String(x.no)===String(no));if(k>=0)DEMO.Orders.splice(k,1);if(['ส่งแล้ว','สำเร็จ'].indexOf(o.status)>=0)await syncAccountingIncome(String(o.date||'').slice(0,7),true);toast('ลบออเดอร์แล้วจริง: '+no);render();return;}
   toast('กำลังลบออกจากชีต Orders...');
   const res=await bomApi('deleteRow',{sheet:'Orders',key:{no:no}});
   if(!res.ok){alert('❌ ลบไม่สำเร็จ: '+(res.error||'เซิร์ฟเวอร์ไม่ตอบ')+'\n\nถ้าข้อความบอกว่าไม่รู้จักคำสั่ง ให้ Deploy Code.gs V24 ใหม่ (New deployment) แล้ววาง URL ใหม่ที่เมนูตั้งค่าเชื่อม Sheet');return;}
   await loadAll();
+  if(['ส่งแล้ว','สำเร็จ'].indexOf(o.status)>=0)await syncAccountingIncome(String(o.date||'').slice(0,7),true);
   const still=dataFor('Orders').some(x=>String(x.no)===String(no));
   if(still){alert('❌ ชีตบอกว่าลบสำเร็จ แต่โหลดกลับมายังเจอออเดอร์นี้ — URL ที่เชื่อมอยู่อาจชี้ไป Deployment เก่า ให้ Deploy ใหม่แล้ววาง URL ใหม่');return;}
   toast('ลบออเดอร์แล้วจริง: '+no);
 }
 function addRow(kind){confirmSave('บันทึกแล้ว (โหมดทดลอง) — เชื่อม Sheet แล้วจะบันทึกลง Sheet จริง');render();}
-function addProduction(){const p=document.getElementById('prProduct').value;const q=document.getElementById('prQty').value;const qe=document.getElementById('prQtyErr');if(!q||Number(q)<=0){qe.textContent='⚠️ ใส่จำนวนมากกว่า 0';return;}qe.textContent='';document.getElementById('prMsg').textContent=' สั่งผลิต '+p+' '+q+' หน่วยแล้ว (ทดลอง) — เชื่อม Sheet แล้วจะตัดสต็อกวัตถุดิบอัตโนมัติ';toast('สั่งผลิตแล้ว');}
+function prodPreview(){
+  const p=document.getElementById('prProduct').value;const q=Number(document.getElementById('prQty').value||0);
+  const el=document.getElementById('prBOMPreview');if(!el)return;
+  if(!p||!q){el.innerHTML='';return;}
+  const needs=bomNeeds(p,q);const check=checkNeeds(needs);
+  const pr=dataFor('Products').find(x=>x.name===p);
+  el.innerHTML='<b>วัตถุดิบที่จะตัดตามสูตร BOM</b><br>'+(check.length?check.map(c=>((c.ok?'✅ ':'⚠️ สต็อกไม่พอ — ')+c.material+': ต้องใช้ '+c.need+' '+c.unit+' (มี '+c.have+' '+c.unit+')')).join('<br>'):'ยังไม่มีสูตร BOM ของสินค้านี้ — จะผลิตโดยไม่ตัดสต็อก')+'<br>ผลิตเสร็จ สต็อกสินค้า “'+p+'” จะเพิ่มจาก '+(pr?Number(pr.stock||0):0)+' → '+((pr?Number(pr.stock||0):0)+q)+' '+(pr?pr.unit:'');
+}
+async function addProduction(){
+  const p=document.getElementById('prProduct').value;const q=Number(document.getElementById('prQty').value||0);
+  const msg=document.getElementById('prMsg');
+  if(!p){msg.textContent='⚠️ เลือกสินค้าก่อน';return;}
+  if(!q||q<=0){document.getElementById('prQtyErr').textContent='⚠️ ใส่จำนวนมากกว่า 0';return;}
+  document.getElementById('prQtyErr').textContent='';
+  const today=new Date().toISOString().slice(0,10);
+  if(monthLocked(today.slice(0,7))){msg.textContent='🔒 เดือนนี้ล็อคยอดแล้ว — สั่งผลิตไม่ได้';alert('เดือน '+today.slice(0,7)+' ล็อคยอดแล้ว — สั่งผลิต / ตัดสต็อกของเดือนนี้ไม่ได้');return;}
+  const pr=dataFor('Products').find(x=>x.name===p);
+  const needs=bomNeeds(p,q);const check=checkNeeds(needs);
+  const lack=check.filter(c=>!c.ok);
+  if(lack.length){const txt=lack.map(c=>c.material+': ต้องใช้ '+c.need+' '+c.unit+' แต่มี '+c.have+' '+c.unit).join('\n');msg.textContent='⚠️ สต็อกไม่พอ — '+lack.map(c=>c.material).join(', ');alert('สต็อกวัตถุดิบไม่พอ สั่งผลิตไม่ได้\n'+txt+'\n\nไปรับวัตถุดิบเข้าที่เมนูสต็อกวัตถุดิบก่อน');return;}
+  const matTxt=needs.length?needs.map(n=>n.material+' '+n.need+' '+n.unit).join(', '):'ไม่มีสูตร BOM — ไม่ตัดสต็อก';
+  if(!confirm('สั่งผลิตใช่ไหม?\nสินค้า '+p+' จำนวน '+q+' '+(pr?pr.unit:'')+'\nตัดสต็อก: '+matTxt+'\nสต็อกสินค้าจะเพิ่มเป็น '+((pr?Number(pr.stock||0):0)+q)+' '+(pr?pr.unit:'')))return;
+  const worker=(typeof CURRENT_USER!=='undefined'&&CURRENT_USER&&CURRENT_USER.name)?CURRENT_USER.name:ROLE;
+  const row={date:today,product:p,qty:q,unit:pr?pr.unit:'กระปุก',worker:worker,shift:document.getElementById('prShift').value,material:matTxt,status:'รอผลิต'};
+  if(!API){
+    DEMO.Production.push(row);await applyStockDeduction(check);
+    if(pr)pr.stock=Number(pr.stock||0)+q;
+    msg.textContent=' สั่งผลิต '+p+' '+q+' หน่วยแล้ว — ตัดสต็อกตามสูตรแล้ว';toast('สั่งผลิตแล้ว + ตัดสต็อกแล้ว');render();return;
+  }
+  const res=await bomApi('saveRow',{sheet:'Production',row:row});
+  if(!res.ok){msg.textContent='❌ บันทึกผลิตไม่สำเร็จ: '+(res.error||'');return;}
+  await applyStockDeduction(check);
+  if(pr)await bomApi('updateRow',{sheet:'Products',key:{code:pr.code},row:{stock:Number(pr.stock||0)+q}});
+  await loadAll();msg.textContent=' สั่งผลิต '+p+' '+q+' หน่วยแล้ว — ตัดสต็อกตามสูตรแล้ว';toast('สั่งผลิตแล้ว + ตัดสต็อกแล้ว');
+}
 function useStock(i){toast('วัตถุดิบที่ต้องใช้แล้ว (ทดลอง)');}
 function exportCSV(){const rows=dataFor('Orders');let csv='วันที่,เลขที่,ลูกค้า,สินค้า,จำนวน,ยอด,สถานะ\n'+rows.map(o=>[o.date,o.no,o.customer,o.product,o.qty,o.total,o.status].join(',')).join('\n');const b=new Blob(['\ufeff'+csv],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='OK1-Orders-2026-11.csv';a.click();document.getElementById('exMsg').textContent=' ดาวน์โหลดแล้ว';}
 applySession();render();
