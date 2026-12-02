@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="th"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>OK1 ERP — ระบบจัดการธุรกิจ • Glassy Sidebar V42 — ลบข้อความสินค้าตายตัว</title>
+<title>OK1 ERP — ระบบจัดการธุรกิจ • Glassy Sidebar V44 — แพ็กเกจสิทธิ์ตั้งชื่อเอง</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:'Segoe UI',Tahoma,sans-serif;background:linear-gradient(135deg,#e9e1ff 0%,#f4f1ff 35%,#ffe9f0 70%,#e6f7ff 100%);background-attachment:fixed;color:#22123e}
 a{color:#5b2ea6}header{background:#22123e;color:#fff;padding:14px 18px;display:flex;justify-content:space-between;gap:12px;align-items:center;position:sticky;top:0;z-index:10;flex-wrap:wrap}
@@ -119,10 +119,10 @@ body.navopen #navOverlay{display:block}
 <main>
 <div id="page"></div>
 </main></div>
-</div><div id="userModal" onclick="if(event.target===this)closeUserPopup()"><div class="doc-paper"><div class="flex" style="justify-content:space-between"><h3 style="margin:0" id="userPopTitle">ผู้ใช้</h3><button class="btn small ghost" onclick="closeUserPopup()">✕ ปิด</button></div>
+</div><div id="pkgModal" style="display:none" onclick="if(event.target===this)closePkgPopup()"><div class="doc-paper"><div class="flex" style="justify-content:space-between"><h3 style="margin:0" id="pkgPopTitle">แพ็กเกจ</h3><button class="btn small ghost" onclick="closePkgPopup()">✕ ปิด</button></div><p class="muted" id="pkgPopHint" style="margin:8px 0">ติ๊กเมนูที่แพ็กเกจนี้จะเห็น — เสริมเมนูเพิ่มได้ไม่จำกัด ติ๊กครบแล้วกดบันทึก</p><div><label>ชื่อแพ็กเกจ (เช่น คนผลิต+ดูบัญชี) <span class="req">*</span></label><input id="pkgName" placeholder="เช่น คนผลิต+ดูบัญชี"></div><div style="margin-top:10px"><label>คำอธิบาย</label><input id="pkgNote" placeholder="เช่น ดูผลิต + ดูบัญชีได้อย่างเดียว"></div><div class="card" style="margin-top:12px"><b>เมนูที่แพ็กเกจนี้เห็น</b><div id="pkgMenus" style="margin-top:8px"></div></div><div class="flex" style="margin-top:14px"><button class="btn" onclick="savePkgPopup()">💾 บันทึก</button><button class="btn ghost" onclick="closePkgPopup()">ยกเลิก</button></div><div class="muted" id="pkgPopErr" style="margin-top:8px;color:#a00;font-weight:700"></div></div></div><div id="userModal"  onclick="if(event.target===this)closeUserPopup()"><div class="doc-paper"><div class="flex" style="justify-content:space-between"><h3 style="margin:0" id="userPopTitle">ผู้ใช้</h3><button class="btn small ghost" onclick="closeUserPopup()">✕ ปิด</button></div>
 <p class="muted" id="userPopHint" style="margin:8px 0"></p>
 <div class="row r2"><div><label>ชื่อผู้ใช้ (ล็อกอิน) <span class="req">*</span></label><input id="popUser" placeholder="เช่น somchai"></div><div><label>ชื่อที่แสดง <span class="req">*</span></label><input id="popUName" placeholder="เช่น สมชาย"></div></div>
-<div class="row r2"><div><label>บทบาท <span class="req">*</span></label><select id="popURole"><option value="admin">แอดมิน</option><option value="staff">คนผลิต</option><option value="accounting">สำนักงานบัญชี</option><option value="owner">เจ้าของ</option></select></div><div><label>รหัสผ่าน <span class="req">*</span></label><input id="popUPass" type="password" placeholder="เช่น 5555"></div></div>
+<div class="row r2"><div><label>บทบาท <span class="req">*</span></label><select id="popURole"></select></div><div><label>รหัสผ่าน <span class="req">*</span></label><input id="popUPass" type="password" placeholder="เช่น 5555"></div></div>
 <div class="card" style="margin-top:12px"><b>รายละเอียดสิทธิ์ของบทบาทนี้</b><div class="muted" id="popRoleNote" style="margin-top:6px"></div></div>
 <div class="flex" style="margin-top:14px"><button class="btn" id="userPopSaveBtn" onclick="saveUserPopup()">💾 บันทึก</button><button class="btn ghost" onclick="closeUserPopup()">ยกเลิก</button></div>
 <div class="muted" id="userPopErr" style="margin-top:8px;color:#a00;font-weight:700"></div></div></div><div id="supModal" onclick="if(event.target===this)closeSupPopup()"><div class="doc-paper"><div class="flex" style="justify-content:space-between"><h3 style="margin:0" id="supPopTitle">ซัพพลายเออร์</h3><button class="btn small ghost" onclick="closeSupPopup()">✕ ปิด</button></div>
@@ -182,6 +182,13 @@ body.navopen #navOverlay{display:block}
 <script>
 // ============ DEMO DATA — ตรงกับไฟล์เดิม ============
 const DEMO = {
+ Factory:[{id:'main',title:'OK1 ERP',company:'',taxId:'',address:'',phone:''}],
+ Packages:[
+  {name:'owner',menus:'dashboard,documents,orders,customers,products,bom,stock,production,suppliers,accounting,users,factory,database,settings,packages',note:'เห็นทุกเมนู / ล็อคยอดเดือนได้'},
+  {name:'admin',menus:'dashboard,documents,orders,customers,products,bom,stock,production,suppliers,accounting,factory,settings',note:'จัดการออเดอร์ สต็อก ผลิต (ไม่แตะผู้ใช้/ฐานข้อมูล)'},
+  {name:'staff',menus:'dashboard,documents,production,stock,bom',note:'ดูผลิต + เบิกวัตถุดิบ'},
+  {name:'accounting',menus:'dashboard,documents,orders,customers,accounting',note:'ดูบัญชีอย่างเดียว'},
+ ],
  Dashboard:{income:128500,expense:76400,orders:42,lowStock:3},
  Orders:[
   {date:'2026-11-25',no:'ORD-001',customer:'อารีย์',product:'น้ำพริกเผาโฮมเมด',qty:50,unit:'กระปุก',total:7500,channel:'เงินสด',status:'รอคอนเฟิร์ม'},
@@ -239,6 +246,16 @@ const LOGIN_USERS=[
 const FACTORY_DEFAULT={title:'OK1 ERP',company:'',taxId:'',address:'',phone:''};
 let FACTORY={...FACTORY_DEFAULT};
 try{FACTORY={...FACTORY_DEFAULT,...JSON.parse(localStorage.getItem('ok1_factory')||'{}')}}catch(e){}
+function myPackage(){return dataFor('Packages').find(pk=>String(pk.name)===String(ROLE))||null;}
+function canSeeMenu(k){if(ROLE==='owner')return true;const pk=myPackage();if(!pk)return true;return String(pk.menus||'').split(',').map(s=>s.trim()).includes(k);}
+function packageMenusText(name){const pk=dataFor('Packages').find(x=>String(x.name)===String(name));if(!pk)return '';return NAV.filter(n=>String(pk.menus||'').split(',').map(s=>s.trim()).includes(n.k)).map(n=>n.i+' '+n.t).join(' • ')||'(ยังไม่ได้เลือกเมนู)';}
+let FACTORY_MIGRATED=false;
+async function applyFactoryFromData(){
+  const rows=dataFor('Factory');
+  if(rows&&rows.length){const r=rows[0];FACTORY={title:r.title||'OK1 ERP',company:r.company||'',taxId:r.taxId||'',address:r.address||'',phone:r.phone||''};localStorage.setItem('ok1_factory',JSON.stringify(FACTORY));}
+  else if(API&&!FACTORY_MIGRATED){try{const c=JSON.parse(localStorage.getItem('ok1_factory')||'{}');if(c&&c.company){await bomApi('saveRow',{sheet:'Factory',row:{id:'main',title:c.title||'OK1 ERP',company:c.company||'',taxId:c.taxId||'',address:c.address||'',phone:c.phone||''}});}}catch(e){}FACTORY_MIGRATED=true;}
+  applyFactoryTitle();
+}
 function factoryHeader(){
   const lines=[FACTORY.company||FACTORY.title];
   if(FACTORY.address)lines.push('ที่อยู่: '+FACTORY.address);
@@ -249,7 +266,7 @@ function factoryHeader(){
   return lines.join('\n')+'\n------------------------------\n';
 }
 function factoryFooter(){return (FACTORY.company||FACTORY.title);}
-function applyFactoryTitle(){document.title=FACTORY.title+' — ระบบจัดการธุรกิจ • Glassy Sidebar V42 — ลบข้อความสินค้าตายตัว';
+function applyFactoryTitle(){document.title=FACTORY.title+' — ระบบจัดการธุรกิจ • Glassy Sidebar V44 — แพ็กเกจสิทธิ์ตั้งชื่อเอง';
   const tb=document.getElementById('topBarTitle');if(tb)tb.textContent=FACTORY.title;
   const lg=document.getElementById('loginTitle');if(lg)lg.textContent=FACTORY.title;}
 applyFactoryTitle();
@@ -274,7 +291,7 @@ function setRole(v){ROLE=v;toast('เปลี่ยนบทบาทเป็�
 function saveApi(){const v=document.getElementById('apiUrl').value.trim();if(!v)return alert('วาง URL Apps Script ก่อน');localStorage.setItem('ok1_api',v);API=v;document.getElementById('conn').textContent='● เชื่อม Google Sheet แล้ว';toast('บันทึก URL แล้ว กำลังโหลดข้อมูลจริง...');loadAll();}
 async function loadAll(){
   if(!API) return;
-  try{const r=await fetch(API+'?action=getAll');const j=await r.json();if(j.ok&&j.data){LIVE=j.data;document.getElementById('conn').textContent='● เชื่อม Google Sheet แล้ว';render();}}catch(e){toast('เชื่อม Sheet ไม่สำเร็จ: '+e.message);}
+  try{const r=await fetch(API+'?action=getAll');const j=await r.json();if(j.ok&&j.data){LIVE=j.data;document.getElementById('conn').textContent='● เชื่อม Google Sheet แล้ว';await applyFactoryFromData();render();}}catch(e){toast('เชื่อม Sheet ไม่สำเร็จ: '+e.message);}
 }
 function dataFor(key){ if(LIVE&&LIVE[key]&&LIVE[key].length) return LIVE[key]; return DEMO[key]||[]; }
 function badge(s){
@@ -299,11 +316,12 @@ const NAV=[
  {k:'accounting',t:'บัญชี / ล็อคยอดเดือน',i:'🧮',g:'บัญชี'},
  {k:'users',t:'ผู้ใช้ / บทบาท',i:'👤',g:'ตั้งค่า'},
  {k:'factory',t:'ตั้งค่าโรงงาน',i:'🏢',g:'ตั้งค่า'},  {k:'database',t:'ฐานข้อมูลใหม่',i:'🗄️',g:'ตั้งค่า'},  {k:'settings',t:'ตั้งค่าเชื่อม Sheet',i:'⚙️',g:'ตั้งค่า'},
+ {k:'packages',t:'แพ็กเกจสิทธิ์',i:'📦',g:'ตั้งค่า'},
 ];
 function logout(){if(!confirm('ออกจากระบบใช่ไหม?'))return;sessionStorage.removeItem('ok1_session');CURRENT_USER=null;LAST_SAVE='';LAST_ADDED='';document.getElementById('loginUser').value='';document.getElementById('loginPass').value='';document.body.classList.remove('navopen');applySession();}
-function renderNav(){let g='';document.getElementById('nav').innerHTML=`<div class="glassbrand">🏢 ${FACTORY.title}</div><button class="glassclose" onclick="document.body.classList.remove('navopen')">✕</button><button class="logout" onclick="logout()">🚪 ออกจากระบบ</button><div class="glassver">✨ Glassy Sidebar • V42 — ลบข้อความสินค้าตายตัวออกจากแถบบน / หน้าล็อกอิน / เอกสาร</div>`+NAV.map(n=>{let h='';if(n.g!==g){g=n.g;h=`<h4>${g.toUpperCase()}</h4>`;}return h+`<button class="${CURRENT===n.k?'active':''}" onclick="go('${n.k}')">${n.i} ${n.t}</button>`;}).join('');}
-function go(k){CURRENT=k;document.body.classList.remove('navopen');render();}
-function render(){if(!applySession())return;renderNav();if(LAST_SAVE){document.getElementById('page').innerHTML='';} const el=document.getElementById('page');if(CURRENT==='dashboard')el.innerHTML=pageDashboard();else if(CURRENT==='orders')el.innerHTML=pageOrders();else if(CURRENT==='products')el.innerHTML=pageProducts();else if(CURRENT==='documents')el.innerHTML=pageDocuments();else if(CURRENT==='bom')el.innerHTML=pageBOM();else if(CURRENT==='stock')el.innerHTML=pageStock();else if(CURRENT==='customers')el.innerHTML=pageCustomers();else if(CURRENT==='suppliers')el.innerHTML=pageSuppliers();else if(CURRENT==='production')el.innerHTML=pageProduction();else if(CURRENT==='accounting')el.innerHTML=pageAccounting();else if(CURRENT==='users')el.innerHTML=pageUsers();else if(CURRENT==='factory')el.innerHTML=pageFactory();else if(CURRENT==='database')el.innerHTML=pageDatabase();else if(CURRENT==='settings')el.innerHTML=pageSettings();if(CURRENT==='database'){document.querySelectorAll('input[name="dbMode"]').forEach(r=>{r.onchange=dbModeChange;});dbModeChange();}
+function renderNav(){let g='';document.getElementById('nav').innerHTML=`<div class="glassbrand">🏢 ${FACTORY.title}</div><button class="glassclose" onclick="document.body.classList.remove('navopen')">✕</button><button class="logout" onclick="logout()">🚪 ออกจากระบบ</button><div class="glassver">✨ Glassy Sidebar • V44 — แพ็กเกจสิทธิ์ตั้งชื่อเอง + เปลี่ยนชื่อแล้วย้ายผู้ใช้ตาม</div>`+NAV.filter(n=>canSeeMenu(n.k)).map(n=>{let h='';if(n.g!==g){g=n.g;h=`<h4>${g.toUpperCase()}</h4>`;}return h+`<button class="${CURRENT===n.k?'active':''}" onclick="go('${n.k}')">${n.i} ${n.t}</button>`;}).join('');}
+function go(k){if(!canSeeMenu(k)){toast('⛔ แพ็กเกจของคุณไม่มีเมนูนี้');return;}CURRENT=k;document.body.classList.remove('navopen');render();}
+function render(){if(!applySession())return;if(!canSeeMenu(CURRENT))CURRENT='dashboard';renderNav();if(LAST_SAVE){document.getElementById('page').innerHTML='';} const el=document.getElementById('page');if(CURRENT==='dashboard')el.innerHTML=pageDashboard();else if(CURRENT==='orders')el.innerHTML=pageOrders();else if(CURRENT==='products')el.innerHTML=pageProducts();else if(CURRENT==='documents')el.innerHTML=pageDocuments();else if(CURRENT==='bom')el.innerHTML=pageBOM();else if(CURRENT==='stock')el.innerHTML=pageStock();else if(CURRENT==='customers')el.innerHTML=pageCustomers();else if(CURRENT==='suppliers')el.innerHTML=pageSuppliers();else if(CURRENT==='production')el.innerHTML=pageProduction();else if(CURRENT==='accounting')el.innerHTML=pageAccounting();else if(CURRENT==='users')el.innerHTML=pageUsers();else if(CURRENT==='factory')el.innerHTML=pageFactory();else if(CURRENT==='database')el.innerHTML=pageDatabase();else if(CURRENT==='packages')el.innerHTML=pagePackages();else if(CURRENT==='settings')el.innerHTML=pageSettings();if(CURRENT==='database'){document.querySelectorAll('input[name="dbMode"]').forEach(r=>{r.onchange=dbModeChange;});dbModeChange();}
   if(SEARCH_FOCUS&&FILTER.q){const sb=document.getElementById('searchBox');if(sb){sb.focus();try{sb.setSelectionRange(sb.value.length,sb.value.length);}catch(e){}}}
 if(LAST_SAVE){el.innerHTML=`<div id="saveBanner">✅ ${LAST_SAVE} <button class="btn small ghost" style="float:right" onclick="LAST_SAVE='';render()">ปิด</button></div>`+el.innerHTML;}
  const modeBanner=API
@@ -940,7 +958,7 @@ async function deleteAcc(month){
   toast('ลบยอดเดือนแล้วจริง: '+month);
 }
 let USER_EDIT=-1;let USER_ORIG='';
-function roleNote(role){return {owner:'ดูได้ทุกอย่าง / ล็อคยอดเดือนได้',admin:'จัดการออเดอร์ สต็อก ผลิต',staff:'ดูผลิต + เบิกวัตถุดิบ',accounting:'ดูบัญชีอย่างเดียว'}[role]||'';}
+function roleNote(role){const pk=dataFor('Packages').find(x=>String(x.name)===String(role));if(!pk)return 'ยังไม่มีแพ็กเกจนี้ — ไปสร้างที่เมนู 📦 แพ็กเกจสิทธิ์';return (pk.note||'')+'<br>เมนูที่เห็น: '+(packageMenusText(role)||'(ยังไม่ได้เลือกเมนู)');}
 function usersList(){
   if(API&&LIVE&&LIVE.Users&&LIVE.Users.length)return LIVE.Users.map(u=>({user:u.user||'',name:u.name||'',role:u.role||'staff',pass:u.pass||''}));
   return LOGIN_USERS.map(u=>({user:u.user,name:u.name,role:u.role,pass:u.pass}));
@@ -956,6 +974,7 @@ function pageUsers(){
 function openUserPopup(mode,i){
   const err=document.getElementById('userPopErr');err.textContent='';
   const roleSel=document.getElementById('popURole');
+  roleSel.innerHTML=dataFor('Packages').map(pk=>`<option value="${pk.name}">${pk.name==='owner'?'เจ้าของ':pk.name==='admin'?'แอดมิน':pk.name==='staff'?'คนผลิต':pk.name==='accounting'?'สำนักงานบัญชี':pk.name} (${pk.name})</option>`).join('');
   roleSel.onchange=function(){document.getElementById('popRoleNote').textContent=roleNote(roleSel.value);};
   if(mode==='edit'){
     const u=usersList()[i];if(!u)return;
@@ -1031,7 +1050,7 @@ function pageFactory(){
   ${canManage?`<button class="btn gold" onclick="saveFactory()">💾 บันทึกตั้งค่าโรงงาน</button> <button class="btn ghost" onclick="if(confirm('ล้างตั้งค่าโรงงานกลับเป็นค่าเริ่มต้นใช่ไหม?')){localStorage.removeItem('ok1_factory');FACTORY={...FACTORY_DEFAULT};applyFactoryTitle();toast('ล้างตั้งค่าโรงงานแล้ว');render();}">↩️ ล้างเป็นค่าเริ่มต้น</button> <span id="facMsg"></span>`:''}
   <div class="card" style="margin-top:14px"><h3>👁️ ตัวอย่างหัวเอกสารที่จะออก</h3><pre style="white-space:pre-wrap;font-family:inherit;margin:0">${preview}</pre><p class="muted" style="margin-top:8px">บันทึกแล้ว เปิดเมนูเอกสาร → กดดูตัวอย่างใบไหนก็ได้ หัวเอกสารจะเปลี่ยนตามนี้ทันที</p></div>`;
 }
-function saveFactory(){
+async function saveFactory(){
   const title=document.getElementById('facTitle').value.trim();
   const company=document.getElementById('facCompany').value.trim();
   const taxId=document.getElementById('facTaxId').value.replace(/\D/g,'');
@@ -1043,12 +1062,13 @@ function saveFactory(){
   if(taxId&&!/^\d{13}$/.test(taxId)){msg.textContent='⚠️ เลขประจำตัวผู้เสียภาษีต้องเป็นตัวเลข 13 หลัก';return;}
   FACTORY={title:title,company:company,taxId:taxId,address:address,phone:phone};
   localStorage.setItem('ok1_factory',JSON.stringify(FACTORY));
-  applyFactoryTitle();toast('บันทึกตั้งค่าโรงงานแล้ว — เอกสารทุกใบจะใช้หัวใหม่นี้');render();
+  if(API){const has=dataFor('Factory')&&dataFor('Factory').length;const res=await bomApi(has?'updateRow':'saveRow',{sheet:'Factory',key:{id:'main'},row:{id:'main',title:title,company:company,taxId:taxId,address:address,phone:phone}});if(!res.ok){toast('⚠️ บันทึกในเบราว์เซอร์แล้ว แต่บันทึกขึ้น Sheet ไม่สำเร็จ: '+(res.error||''));}else{await loadAll();}}
+  applyFactoryTitle();toast('บันทึกตั้งค่าโรงงานแล้ว — ทุกเครื่องเห็นชื่อนี้ เอกสารทุกใบจะใช้หัวใหม่นี้');render();
 }
 function pageDatabase(){
   const isOwner=(ROLE==='owner');
   const sheets=['Orders','Products','Stock','Customers','Suppliers','Production','Accounting','BOM','Documents','Dashboard','Logs'];
-  const counts=sheets.map(s=>s+': '+dataFor(s).length+' แถว').join(' • ');
+  const counts=(sheets.concat(['Factory','Packages'])).map(s=>s+': '+dataFor(s).length+' แถว').join(' • ');
   const dbName=API?'เชื่อม Google Sheet แล้ว (URL ที่บันทึกไว้)':'โหมดทดลอง (Demo) — ข้อมูลอยู่ในเบราว์เซอร์นี้เท่านั้น';
   return `<h1>🗄️ ฐานข้อมูลใหม่</h1><p class="muted">ใช้ตอนจะเอาระบบนี้ไปใช้กับ<b>อีกธุรกิจหนึ่ง</b> — ล้างข้อมูลธุรกิจเดิมออกให้หมด แล้วเริ่มนับหนึ่งใหม่ (ลูกค้า / สินค้า / สต็อก / ออเดอร์ / ผลิต / บัญชี กลับเป็น 0)</p>
   ${isOwner?'':`<p class="muted">🔒 ตั้งฐานข้อมูลใหม่ได้เฉพาะ<b>เจ้าของ</b>เท่านั้น — บัญชีนี้คือบทบาท <b>${ROLE}</b></p>`}
@@ -1083,9 +1103,55 @@ function businessSetupChecklist(){
   const list=steps.map(s=>`<div class="flex" style="justify-content:space-between;gap:8px;margin:6px 0"><span>${s.done?'✅ ':'⬜ '}${s.label}</span><button class="btn small ${s.done?'ghost':'gold'}" onclick="go('${s.go}')">${s.done?'ดู':'ไปตั้งค่า →'}</button></div>`).join('');
   return `<p><b>ทำครบแล้ว ${doneN} / ${steps.length} ขั้นตอน</b></p>${bar}${list}`+(doneN===steps.length?`<p style="color:#1a7a2e;font-weight:800">🎉 ตั้งค่าครบแล้ว — พร้อมรับออเดอร์ / สั่งผลิต / ส่งของได้เลย</p>`:`<p class="muted">ยังไม่ครบ ${steps.length-doneN} ขั้นตอน — ทำตามลำดับด้านบนก่อนเริ่มขายจริง</p>`);
 }
+function pagePackages(){
+  const isOwner=(ROLE==='owner');
+  const rows=dataFor('Packages');
+  const list=rows.map(pk=>`<div class="card"><div class="flex" style="justify-content:space-between;gap:8px"><div><b>📦 ${pk.name}</b> <span class="muted">— ${pk.note||''}</span><p style="margin:6px 0">${packageMenusText(pk.name)||'(ยังไม่ได้เลือกเมนู)'}</p><p class="muted" style="margin:0">ผู้ใช้แพ็กเกจนี้: ${usersList().filter(u=>String(u.role)===String(pk.name)).map(u=>u.name).join(', ')||'— ยังไม่มีผู้ใช้'}</p></div>${isOwner?`<div><button class="btn small" onclick="openPkgPopup('edit','${pk.name}')">✏️ แก้ไขเมนู</button> <button class="btn small danger" onclick="deletePkg('${pk.name}')">🗑️ ลบ</button></div>`:''}</div></div>`).join('');
+  return `<h1>📦 แพ็กเกจสิทธิ์</h1><p class="muted">แพ็กเกจ = ชุดเมนูที่ผู้ใช้แพ็กเกจนั้นมองเห็น — <b>กำหนดผู้ใช้ = เลือกแพ็กเกจอย่างเดียว</b> ไม่ต้องติ๊กเมนูทีละคนแล้ว อยากเสริมเมนูให้ใคร แค่ติ๊กเพิ่มในแพ็กเกจของเขา เมนูนั้นจะโผล่ให้ผู้ใช้ทุกคนในแพ็กเกจนั้นทันที</p>
+  ${isOwner?'':'<p class="muted">🔒 แก้ไขแพ็กเกจได้เฉพาะเจ้าของเท่านั้น</p>'}
+  ${isOwner?`<button class="btn gold" onclick="openPkgPopup('add')">➕ เพิ่มแพ็กเกจใหม่</button>`:''}
+  <div style="margin-top:12px">${list||'<p class="muted">ยังไม่มีแพ็กเกจ</p>'}</div>
+  <div class="card"><h3>วิธีใช้</h3><p class="muted">1) สร้างแพ็กเกจ เช่น “คนผลิต+ดูบัญชี” แล้วติ๊กเมนูที่ต้องการ (เสริมเมนูเพิ่มได้ไม่จำกัด)<br>2) ไปเมนู 👤 ผู้ใช้ / บทบาท → เลือกผู้ใช้ → เปลี่ยนบทบาทเป็นแพ็กเกจใหม่นั้น<br>3) ผู้ใช้นั้นล็อกอินใหม่ จะเห็นเมนูตามแพ็กเกจทันที — เมนูที่ไม่ได้ติ๊กจะไม่โผล่ใน Sidebar เลย</p></div>`;
+}
+let PKG_EDIT='';
+function openPkgPopup(mode,name){
+  const m=document.getElementById('pkgModal');if(!m)return;
+  PKG_EDIT=(mode==='edit'?name:'');
+  const pk=mode==='edit'?dataFor('Packages').find(x=>String(x.name)===String(name)):null;
+  const cur=pk?String(pk.menus||'').split(',').map(s=>s.trim()):[];
+  document.getElementById('pkgPopTitle').textContent=mode==='edit'?'✏️ แก้ไขแพ็กเกจ: '+name:'➕ เพิ่มแพ็กเกจใหม่';
+  document.getElementById('pkgName').value=pk?pk.name:'';document.getElementById('pkgName').disabled=false;
+  document.getElementById('pkgPopHint').textContent=mode==='edit'?'เปลี่ยนชื่อแพ็กเกจได้ — ผู้ใช้ที่อยู่ในแพ็กเกจนี้จะถูกย้ายไปชื่อใหม่ตามไปด้วยอัตโนมัติ':'ตั้งชื่อแพ็กเกจเองได้เลย เช่น เซลล์ภาคเหนือ / คนคุมคลัง / ผู้ช่วยเจ้าของ — ชื่อนี้จะไปโผล่ในช่องบทบาทตอนเพิ่ม/แก้ไขผู้ใช้';
+  document.getElementById('pkgNote').value=pk?pk.note||'':'';
+  document.getElementById('pkgMenus').innerHTML=NAV.map(n=>`<label style="display:block;margin:4px 0"><input type="checkbox" value="${n.k}" ${cur.includes(n.k)?'checked':''}> ${n.i} ${n.t} <span class="muted">(${n.k})</span></label>`).join('');
+  document.getElementById('pkgPopErr').textContent='';m.style.display='flex';
+}
+function closePkgPopup(){const m=document.getElementById('pkgModal');if(m)m.style.display='none';}
+async function savePkgPopup(){
+  const err=document.getElementById('pkgPopErr');err.textContent='';
+  const name=document.getElementById('pkgName').value.trim();
+  const note=document.getElementById('pkgNote').value.trim();
+  const menus=[...document.querySelectorAll('#pkgMenus input:checked')].map(c=>c.value).join(',');
+  if(!name){err.textContent='⚠️ ใส่ชื่อแพ็กเกจก่อน';return;}
+  if(dataFor('Packages').some(pk=>String(pk.name)===String(name)&&String(pk.name)!==String(PKG_EDIT))){err.textContent='⚠️ มีแพ็กเกจชื่อนี้แล้ว';return;}
+  if(!API){const arr=DEMO.Packages;if(PKG_EDIT){const pk=arr.find(x=>String(x.name)===String(PKG_EDIT));if(pk){pk.menus=menus;pk.note=note;pk.name=name;}if(name!==PKG_EDIT){LOGIN_USERS.forEach(u=>{if(String(u.role)===String(PKG_EDIT))u.role=name;});}}else{arr.push({name:name,menus:menus,note:note});}closePkgPopup();toast('บันทึกแพ็กเกจแล้ว (โหมดทดลอง)');render();return;}
+  const res=await bomApi(PKG_EDIT?'updateRow':'saveRow',{sheet:'Packages',key:{name:PKG_EDIT||name},row:{name:name,menus:menus,note:note}});
+  if(!res.ok){err.textContent='❌ บันทึกไม่สำเร็จ: '+(res.error||'');return;}
+  if(PKG_EDIT&&name!==PKG_EDIT){const movers=usersList().filter(u=>String(u.role)===String(PKG_EDIT));for(const u of movers){await bomApi('updateRow',{sheet:'Users',key:{user:u.user},row:{user:u.user,pass:u.pass,role:name,name:u.name}});}toast('เปลี่ยนชื่อแพ็กเกจแล้ว — ย้ายผู้ใช้ '+movers.length+' คนไปแพ็กเกจใหม่แล้ว');}
+  closePkgPopup();toast('บันทึกแพ็กเกจแล้ว');await loadAll();
+}
+async function deletePkg(name){
+  const inUse=usersList().filter(u=>String(u.role)===String(name));
+  if(inUse.length){alert('⛔ ลบแพ็กเกจนี้ไม่ได้ — ยังมีผู้ใช้อยู่: '+inUse.map(u=>u.name).join(', ')+'\nให้ย้ายผู้ใช้เหล่านั้นไปแพ็กเกจอื่นก่อน');return;}
+  if(!confirm('ลบแพ็กเกจ "'+name+'" ใช่ไหม?'))return;
+  if(!API){DEMO.Packages=DEMO.Packages.filter(pk=>String(pk.name)!==String(name));toast('ลบแพ็กเกจแล้ว (โหมดทดลอง)');render();return;}
+  const res=await bomApi('deleteRow',{sheet:'Packages',key:{name:name}});
+  if(!res.ok){alert('❌ ลบไม่สำเร็จ: '+(res.error||''));return;}
+  toast('ลบแพ็กเกจแล้ว');await loadAll();
+}
 function backupDatabase(){
   const data={};
-  ['Orders','Products','Stock','Customers','Suppliers','Production','Accounting','BOM','Documents','Dashboard','Logs','Users'].forEach(s=>{data[s]=dataFor(s);});
+  ['Orders','Products','Stock','Customers','Suppliers','Production','Accounting','BOM','Documents','Dashboard','Logs','Factory','Packages','Users'].forEach(s=>{data[s]=dataFor(s);});
   data._factory=FACTORY;data._backupAt=new Date().toISOString();
   const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);
@@ -1112,7 +1178,7 @@ async function startNewDatabase(){
   }
   if(!API){
     sheets.forEach(s=>{if(DEMO[s])DEMO[s]=[];});if(DEMO.Dashboard)DEMO.Dashboard=[];
-    if(clearFactory){localStorage.removeItem('ok1_factory');FACTORY={...FACTORY_DEFAULT};applyFactoryTitle();}
+    if(clearFactory){if(DEMO.Factory)DEMO.Factory=[{id:'main',title:'OK1 ERP',company:'',taxId:'',address:'',phone:''}];localStorage.removeItem('ok1_factory');FACTORY={...FACTORY_DEFAULT};applyFactoryTitle();}
     toast('เริ่มฐานข้อมูลใหม่แล้ว (โหมดทดลอง) — ข้อมูลธุรกิจเดิมล้างหมดแล้ว');render();return;
   }
   for(const s of sheets){
@@ -1123,7 +1189,11 @@ async function startNewDatabase(){
       alert('❌ ล้าง '+s+' ไม่สำเร็จ: '+(res.error||''));msg.textContent='';return;
     }
   }
-  if(clearFactory){localStorage.removeItem('ok1_factory');FACTORY={...FACTORY_DEFAULT};applyFactoryTitle();}
+  if(clearFactory){
+    await bomApi('clearSheet',{sheet:'Factory'});
+    await bomApi('saveRow',{sheet:'Factory',row:{id:'main',title:'OK1 ERP',company:'',taxId:'',address:'',phone:''}});
+    localStorage.removeItem('ok1_factory');FACTORY={...FACTORY_DEFAULT};applyFactoryTitle();
+  }
   await loadAll();
   const left=sheets.reduce((n,s)=>n+dataFor(s).length,0);
   if(left>0){alert('⚠️ ล้างแล้วแต่ยังเหลือข้อมูล '+left+' แถว — ลองกดปุ่มนี้อีกครั้ง หรือเช็คว่า URL ที่เชื่อมอยู่เป็น Deployment ล่าสุดของ Code.gs V25');msg.textContent='';return;}
