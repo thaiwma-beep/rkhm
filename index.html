@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="th"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>OK1 ERP — ระบบจัดการร้านผลิตอาหาร • Glassy Sidebar V36 — ล็อคยอดเดือนเป็นสวิตช์ ปิด/เปิด</title>
+<title>OK1 ERP — ระบบจัดการร้านผลิตอาหาร • Glassy Sidebar V37 — สต็อกวัตถุดิบ เพิ่ม/แก้ไข/ลบ แบบ Popup</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:'Segoe UI',Tahoma,sans-serif;background:linear-gradient(135deg,#e9e1ff 0%,#f4f1ff 35%,#ffe9f0 70%,#e6f7ff 100%);background-attachment:fixed;color:#22123e}
 a{color:#5b2ea6}header{background:#22123e;color:#fff;padding:14px 18px;display:flex;justify-content:space-between;gap:12px;align-items:center;position:sticky;top:0;z-index:10;flex-wrap:wrap}
@@ -65,6 +65,8 @@ label .req{color:#c00}
 #prodModal.open{display:flex}
 #ordModal{display:none;position:fixed;inset:0;z-index:120;background:rgba(34,18,62,.45);align-items:center;justify-content:center;padding:16px}
 #ordModal.open{display:flex}
+#stkModal{display:none;position:fixed;inset:0;z-index:120;background:rgba(34,18,62,.45);align-items:center;justify-content:center;padding:16px}
+#stkModal.open{display:flex}
 #accModal{display:none;
 .switch{position:relative;display:inline-flex;align-items:center;gap:8px;cursor:pointer;user-select:none;white-space:nowrap}
 .switch input{position:absolute;opacity:0;pointer-events:none}
@@ -148,7 +150,14 @@ body.navopen #navOverlay{display:block}
 <div class="row r2" style="margin-top:10px"><div><label>วันจัดส่ง</label><input id="popOrdDelDate" type="date"></div><div><label>หมายเหตุจัดส่ง</label><input id="popOrdDelNote" placeholder="เช่น ส่งก่อนเที่ยง"></div></div>
 <div class="card" style="margin-top:12px"><b>รายละเอียด</b><div class="muted" id="popOrdNote" style="margin-top:6px"></div></div>
 <div class="flex" style="margin-top:14px"><button class="btn" id="ordPopSaveBtn" onclick="saveOrdPopup()">💾 บันทึก</button><button class="btn ghost" onclick="closeOrdPopup()">ยกเลิก</button></div>
-<div class="muted" id="ordPopErr" style="margin-top:8px;color:#a00;font-weight:700"></div></div></div><div id="accModal" onclick="if(event.target===this)closeAccPopup()"><div class="doc-paper"><div class="flex" style="justify-content:space-between"><h3 style="margin:0" id="accPopTitle">ยอดเดือน</h3><button class="btn small ghost" onclick="closeAccPopup()">✕ ปิด</button></div>
+<div class="muted" id="ordPopErr" style="margin-top:8px;color:#a00;font-weight:700"></div></div></div><div id="stkModal" onclick="if(event.target===this)closeStkPopup()"><div class="doc-paper"><div class="flex" style="justify-content:space-between"><h3 style="margin:0" id="stkPopTitle">วัตถุดิบ</h3><button class="btn small ghost" onclick="closeStkPopup()">✕ ปิด</button></div>
+<p class="muted" id="stkPopHint" style="margin:8px 0"></p>
+<div class="row r2"><div><label>รหัสวัตถุดิบ <span class="req">*</span></label><input id="popStkCode" placeholder="เช่น RM-005"></div><div><label>ชื่อวัตถุดิบ <span class="req">*</span></label><input id="popStkName" placeholder="เช่น พริกแห้ง จินดา"></div></div>
+<div class="row r3"><div><label>คงเหลือ <span class="req">*</span></label><input id="popStkQty" type="number" min="0" value="0"></div><div><label>หน่วย</label><select id="popStkUnit"><option>กก.</option><option>ใบ</option><option>ลิตร</option><option>ถุง</option><option>กล่อง</option><option>ชิ้น</option><option>มัด</option><option>ขวด</option></select></div><div><label>ขั้นต่ำ (แจ้งเตือนเมื่อต่ำกว่านี้)</label><input id="popStkMin" type="number" min="0" value="0"></div></div>
+<div><label>วันหมดอายุ (เว้นว่างได้ ถ้าไม่มีวันหมดอายุ)</label><input id="popStkExp" type="date"></div>
+<div class="card" style="margin-top:12px"><b>รายละเอียด</b><div class="muted" id="popStkNote" style="margin-top:6px"></div></div>
+<div class="flex" style="margin-top:14px"><button class="btn" id="stkPopSaveBtn" onclick="saveStkPopup()">💾 บันทึก</button><button class="btn ghost" onclick="closeStkPopup()">ยกเลิก</button></div>
+<div class="muted" id="stkPopErr" style="margin-top:8px;color:#a00;font-weight:700"></div></div></div><div id="accModal"  onclick="if(event.target===this)closeAccPopup()"><div class="doc-paper"><div class="flex" style="justify-content:space-between"><h3 style="margin:0" id="accPopTitle">ยอดเดือน</h3><button class="btn small ghost" onclick="closeAccPopup()">✕ ปิด</button></div>
 <p class="muted" id="accPopHint" style="margin:8px 0"></p>
 <div class="row r2"><div><label>เดือน <span class="req">*</span></label><input id="popAccMonth" type="month"></div><div><label>ล็อคยอดเดือนนี้</label><br><label class="switch" style="margin-top:6px"><input type="checkbox" id="popAccLocked"><span class="track"></span><span class="sw-label" id="popAccLockedLabel">ปิด — ยังแก้ได้</span></label></div></div>
 <div class="row r2"><div><label>รายรับ (บาท) <span class="req">*</span></label><input id="popAccIncome" type="number" min="0" value="0"></div><div><label>รายจ่าย (บาท) <span class="req">*</span></label><input id="popAccExpense" type="number" min="0" value="0"></div></div>
@@ -267,7 +276,7 @@ const NAV=[
  {k:'settings',t:'ตั้งค่าเชื่อม Sheet',i:'⚙️',g:'ตั้งค่า'},
 ];
 function logout(){if(!confirm('ออกจากระบบใช่ไหม?'))return;sessionStorage.removeItem('ok1_session');CURRENT_USER=null;LAST_SAVE='';LAST_ADDED='';document.getElementById('loginUser').value='';document.getElementById('loginPass').value='';document.body.classList.remove('navopen');applySession();}
-function renderNav(){let g='';document.getElementById('nav').innerHTML=`<button class="glassclose" onclick="document.body.classList.remove('navopen')">✕</button><button class="logout" onclick="logout()">🚪 ออกจากระบบ</button><div class="glassver">✨ Glassy Sidebar • V36 — ล็อคยอดเดือนเป็นสวิตช์ ปิด/เปิด</div>`+NAV.map(n=>{let h='';if(n.g!==g){g=n.g;h=`<h4>${g.toUpperCase()}</h4>`;}return h+`<button class="${CURRENT===n.k?'active':''}" onclick="go('${n.k}')">${n.i} ${n.t}</button>`;}).join('');}
+function renderNav(){let g='';document.getElementById('nav').innerHTML=`<button class="glassclose" onclick="document.body.classList.remove('navopen')">✕</button><button class="logout" onclick="logout()">🚪 ออกจากระบบ</button><div class="glassver">✨ Glassy Sidebar • V37 — สต็อกวัตถุดิบ เพิ่ม/แก้ไข/ลบ แบบ Popup</div>`+NAV.map(n=>{let h='';if(n.g!==g){g=n.g;h=`<h4>${g.toUpperCase()}</h4>`;}return h+`<button class="${CURRENT===n.k?'active':''}" onclick="go('${n.k}')">${n.i} ${n.t}</button>`;}).join('');}
 function go(k){CURRENT=k;document.body.classList.remove('navopen');render();}
 function render(){if(!applySession())return;renderNav();if(LAST_SAVE){document.getElementById('page').innerHTML='';} const el=document.getElementById('page');if(CURRENT==='dashboard')el.innerHTML=pageDashboard();else if(CURRENT==='orders')el.innerHTML=pageOrders();else if(CURRENT==='products')el.innerHTML=pageProducts();else if(CURRENT==='documents')el.innerHTML=pageDocuments();else if(CURRENT==='bom')el.innerHTML=pageBOM();else if(CURRENT==='stock')el.innerHTML=pageStock();else if(CURRENT==='customers')el.innerHTML=pageCustomers();else if(CURRENT==='suppliers')el.innerHTML=pageSuppliers();else if(CURRENT==='production')el.innerHTML=pageProduction();else if(CURRENT==='accounting')el.innerHTML=pageAccounting();else if(CURRENT==='users')el.innerHTML=pageUsers();else if(CURRENT==='settings')el.innerHTML=pageSettings();if(SEARCH_FOCUS&&FILTER.q){const sb=document.getElementById('searchBox');if(sb){sb.focus();try{sb.setSelectionRange(sb.value.length,sb.value.length);}catch(e){}}}
 if(LAST_SAVE){el.innerHTML=`<div id="saveBanner">✅ ${LAST_SAVE} <button class="btn small ghost" style="float:right" onclick="LAST_SAVE='';render()">ปิด</button></div>`+el.innerHTML;}
@@ -501,9 +510,94 @@ async function deleteBOM(code,mat){
   toast('ลบแล้วจริง: '+b.material+' ออกจากสูตร '+b.product+' (ลบออกจากชีต BOM แล้ว)');
 }
 function addBOM(){return openBOMPopup('add',dataFor('Products')[0]?dataFor('Products')[0].code:'P-001');}
+function stkStatus(qty,min){return Number(qty)<=Number(min)?'วัตถุดิบใกล้หมด':'ปกติ';}
 function pageStock(){
  const rows=filterRows(dataFor('Stock'),['name','code','status']);
- return `<h1>📦 สต็อกวัตถุดิบ</h1><p class="muted">น้ำหนักรวม • วันหมดอายุ • แจ้งเตือนวัตถุดิบใกล้หมดอัตโนมัติ</p>${searchBar(['ปกติ','วัตถุดิบใกล้หมด'])}<div class="card"><h3>รายการวัตถุดิบ (${rows.length})</h3>${table(['รหัส','วัตถุดิบ','คงเหลือ','ขั้นต่ำ','วันหมดอายุ','สถานะ','จัดการ'],rows.map((s,i)=>[s.code,s.name,s.qty+' '+s.unit,s.min+' '+s.unit,s.exp||'-',badge(s.status),`<button class="btn small gold" onclick="useStock(${i})">วัตถุดิบที่ต้องใช้</button>`]))}</div>`;
+ const canManage=(ROLE==='owner'||ROLE==='admin');
+ const addBtn=canManage?`<button class="btn gold" onclick="openStkPopup('add')">➕ เพิ่มวัตถุดิบ</button>`:`<p class="muted">🔒 เพิ่ม / แก้ไข / ลบวัตถุดิบได้เฉพาะเจ้าของกับแอดมิน — บัญชีนี้คือบทบาท <b>${ROLE}</b> ดูได้อย่างเดียว</p>`;
+ return `<h1>📦 สต็อกวัตถุดิบ</h1><p class="muted">น้ำหนักรวม • วันหมดอายุ • แจ้งเตือนวัตถุดิบใกล้หมดอัตโนมัติ</p>${searchBar(['ปกติ','วัตถุดิบใกล้หมด'])}<div class="card">${addBtn}<p class="muted" style="margin-top:8px">กด ✏️ แก้ไข ที่แถวไหน จะเปิด Popup แสดงรายละเอียดวัตถุดิบตัวนั้นให้แก้ — สถานะ “ใกล้หมด” คำนวณอัตโนมัติจากคงเหลือเทียบกับขั้นต่ำ</p></div><div class="card"><h3>รายการวัตถุดิบ (${rows.length})</h3>${table(['รหัส','วัตถุดิบ','คงเหลือ','ขั้นต่ำ','วันหมดอายุ','สถานะ',canManage?'จัดการ':''],rows.map((s,i)=>[s.code,s.name,s.qty+' '+s.unit,s.min+' '+s.unit,s.exp||'-',badge(s.status),canManage?`<button class="btn small gold" onclick="openStkPopup('edit','${s.code}')">✏️ แก้ไข</button> <button class="btn small danger" onclick="deleteStk('${s.code}')">🗑️ ลบ</button> <button class="btn small" onclick="useStock(${i})">วัตถุดิบที่ต้องใช้</button>`:`<button class="btn small" onclick="useStock(${i})">วัตถุดิบที่ต้องใช้</button>`]))}</div>`;
+}
+let STK_EDIT_CODE='';
+function stkNote(){
+  const qty=Number(document.getElementById('popStkQty').value||0);const min=Number(document.getElementById('popStkMin').value||0);const unit=document.getElementById('popStkUnit').value||'';
+  const exp=document.getElementById('popStkExp').value;
+  const st=stkStatus(qty,min);
+  let expTxt='ไม่มีวันหมดอายุ';
+  if(exp){const days=Math.ceil((new Date(exp)-new Date(new Date().toDateString()))/86400000);expTxt=days<0?'⚠️ หมดอายุแล้ว '+Math.abs(days)+' วัน':days===0?'⚠️ หมดอายุวันนี้':'เหลือเวลาอีก '+days+' วัน';}
+  return 'คงเหลือ: '+qty+' '+unit+' • ขั้นต่ำ: '+min+' '+unit+'<br>สถานะ: '+(st==='วัตถุดิบใกล้หมด'?'⚠️ วัตถุดิบใกล้หมด — คงเหลือต่ำกว่าหรือเท่ากับขั้นต่ำ'+(qty<min?' ขาดอีก '+(min-qty)+' '+unit:''):'✅ ปกติ — คงเหลือสูงกว่าขั้นต่ำ')+'<br>วันหมดอายุ: '+(exp||'—')+' ('+expTxt+')';
+}
+function openStkPopup(mode,code){
+  const err=document.getElementById('stkPopErr');err.textContent='';
+  ['popStkQty','popStkMin','popStkUnit','popStkExp'].forEach(id=>{document.getElementById(id).onchange=stkNote;document.getElementById(id).oninput=stkNote;});
+  const saveBtn=document.getElementById('stkPopSaveBtn');
+  if(mode==='edit'){
+    const s=dataFor('Stock').find(x=>String(x.code)===String(code));if(!s)return alert('ไม่เจอวัตถุดิบนี้');
+    STK_EDIT_CODE=s.code;
+    document.getElementById('popStkCode').value=s.code;document.getElementById('popStkCode').disabled=true;
+    document.getElementById('popStkName').value=s.name||'';document.getElementById('popStkQty').value=s.qty??0;
+    document.getElementById('popStkUnit').value=s.unit||'กก.';document.getElementById('popStkMin').value=s.min??0;
+    document.getElementById('popStkExp').value=(s.exp&&s.exp!=='-')?s.exp:'';
+    document.getElementById('stkPopTitle').textContent='✏️ แก้ไขวัตถุดิบ: '+s.code+' — '+s.name;
+    document.getElementById('stkPopHint').textContent='กำลังแก้ไขวัตถุดิบ: '+s.code+' • รหัสล็อคไว้ แก้ไม่ได้ กันสต็อกหลงตัว';
+    saveBtn.textContent='💾 บันทึกการแก้ไข';
+  }else{
+    STK_EDIT_CODE='';
+    const nums=dataFor('Stock').map(s=>{const m=String(s.code||'').match(/RM-(\d+)/);return m?Number(m[1]):0;});
+    const next='RM-'+String((nums.length?Math.max(...nums):0)+1).padStart(3,'0');
+    document.getElementById('popStkCode').value=next;document.getElementById('popStkCode').disabled=false;
+    document.getElementById('popStkName').value='';document.getElementById('popStkQty').value=0;
+    document.getElementById('popStkUnit').value='กก.';document.getElementById('popStkMin').value=0;
+    document.getElementById('popStkExp').value='';
+    document.getElementById('stkPopTitle').textContent='➕ เพิ่มวัตถุดิบใหม่';
+    document.getElementById('stkPopHint').textContent='กรอกวัตถุดิบใหม่ — รหัสวิ่งให้อัตโนมัติ ('+next+') แก้ได้ถ้าต้องการ';
+    saveBtn.textContent='💾 บันทึกวัตถุดิบ';
+  }
+  stkNote();
+  document.getElementById('stkModal').classList.add('open');
+  setTimeout(()=>document.getElementById('popStkName').focus(),50);
+}
+function closeStkPopup(){document.getElementById('stkModal').classList.remove('open');STK_EDIT_CODE='';}
+async function saveStkPopup(){
+  const code=document.getElementById('popStkCode').value.trim();
+  const name=document.getElementById('popStkName').value.trim();
+  const qty=Number(document.getElementById('popStkQty').value);
+  const unit=document.getElementById('popStkUnit').value||'';
+  const min=Number(document.getElementById('popStkMin').value);
+  const exp=document.getElementById('popStkExp').value||'-';
+  const err=document.getElementById('stkPopErr');err.textContent='';
+  if(!code){err.textContent='⚠️ กรอกรหัสวัตถุดิบก่อน';return;}
+  if(!name){err.textContent='⚠️ กรอกชื่อวัตถุดิบก่อน';return;}
+  if(!(qty>=0)){err.textContent='⚠️ กรอกคงเหลือเป็นตัวเลข 0 ขึ้นไป';return;}
+  if(!(min>=0)){err.textContent='⚠️ กรอกขั้นต่ำเป็นตัวเลข 0 ขึ้นไป';return;}
+  const rows=dataFor('Stock');
+  if(!STK_EDIT_CODE&&rows.some(s=>String(s.code)===code)){err.textContent='⚠️ มีรหัส “'+code+'” อยู่แล้ว — กดแก้ไขที่แถวนั้นแทน หรือเปลี่ยนรหัสใหม่';return;}
+  const row={code:code,name:name,qty:qty,unit:unit,min:min,status:stkStatus(qty,min),exp:exp};
+  if(!API){
+    if(!STK_EDIT_CODE){DEMO.Stock.push(row);toast('เพิ่มวัตถุดิบแล้ว: '+code+' — '+name);}
+    else{const k=DEMO.Stock.findIndex(s=>String(s.code)===String(STK_EDIT_CODE));if(k>=0)DEMO.Stock[k]=row;toast('บันทึกการแก้ไขแล้ว: '+code+' — '+name);}
+    closeStkPopup();render();return;
+  }
+  let res;
+  if(!STK_EDIT_CODE){res=await bomApi('saveRow',{sheet:'Stock',row:row});}
+  else{res=await bomApi('updateRow',{sheet:'Stock',key:{code:STK_EDIT_CODE},row:row});}
+  if(!res.ok){err.textContent='❌ บันทึกไม่สำเร็จ: '+(res.error||'');return;}
+  await loadAll();
+  const ok=dataFor('Stock').some(s=>String(s.code)===code&&String(s.name)===name);
+  if(!ok){err.textContent='❌ ชีตตอบว่าสำเร็จแต่โหลดกลับมาไม่เจอวัตถุดิบนี้ — ลองรีเฟรชหน้า 1 ครั้ง';return;}
+  toast(!STK_EDIT_CODE?('เพิ่มวัตถุดิบแล้ว: '+code+' — '+name):('บันทึกการแก้ไขแล้ว: '+code+' — '+name));closeStkPopup();render();
+}
+async function deleteStk(code){
+  const s=dataFor('Stock').find(x=>String(x.code)===String(code));if(!s)return alert('ไม่เจอวัตถุดิบนี้');
+  const bomN=dataFor('BOM').filter(b=>String(b.material)===String(s.name)).length;
+  if(!confirm('ลบวัตถุดิบนี้ใช่ไหม?\n'+s.code+' — '+s.name+' (คงเหลือ '+s.qty+' '+s.unit+')'+(bomN?'\n⚠️ มีสูตร BOM ผูกกับวัตถุดิบนี้อยู่ '+bomN+' สูตร — ลบแล้วสูตรจะหาวัตถุดิบนี้ไม่เจอ':'')+'\n------------------------------\nลบแล้วจะหายจากรายการสต็อก'))return;
+  if(!API){const k=DEMO.Stock.findIndex(x=>String(x.code)===String(code));if(k>=0)DEMO.Stock.splice(k,1);toast('ลบวัตถุดิบแล้วจริง: '+code+' — '+s.name);render();return;}
+  toast('กำลังลบออกจากชีต Stock...');
+  const res=await bomApi('deleteRow',{sheet:'Stock',key:{code:code}});
+  if(!res.ok){alert('❌ ลบไม่สำเร็จ: '+(res.error||'เซิร์ฟเวอร์ไม่ตอบ')+'\n\nถ้าข้อความบอกว่าไม่รู้จักคำสั่ง ให้ Deploy Code.gs V24 ใหม่ (New deployment) แล้ววาง URL ใหม่ที่เมนูตั้งค่าเชื่อม Sheet');return;}
+  await loadAll();
+  const still=dataFor('Stock').some(x=>String(x.code)===String(code));
+  if(still){alert('❌ ชีตบอกว่าลบสำเร็จ แต่โหลดกลับมายังเจอวัตถุดิบนี้ — URL ที่เชื่อมอยู่อาจชี้ไป Deployment เก่า ให้ Deploy ใหม่แล้ววาง URL ใหม่');return;}
+  toast('ลบวัตถุดิบแล้วจริง: '+code+' — '+s.name);
 }
 let CUST_EDIT_NAME='';
 function custNote(type,status){const tn=type==='เครดิต'?'ลูกค้าเครดิต — เปิดขายแบบเครดิตได้ตามเงื่อนไขที่ตกลงกัน':'ลูกค้าปลีก — ซื้อจ่ายปกติ';const sn=status==='ใช้งาน'?'สถานะใช้งาน — เลือกเจ้านี้ตอนเปิดออเดอร์ได้':'สถานะพักการสั่งซื้อ — ยังไม่รับออเดอร์จากเจ้านี้ชั่วคราว (ออเดอร์เก่ายังอยู่ ไม่หาย)';return tn+'<br>'+sn;}
