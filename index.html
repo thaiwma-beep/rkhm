@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="th"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>OK1 ERP — ระบบจัดการธุรกิจ • Glassy Sidebar V45 — ดึงข้อมูลจาก Sheet จริง</title>
+<title>OK1 ERP — ระบบจัดการธุรกิจ • Glassy Sidebar V46 — Popup กลางจอ</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:'Segoe UI',Tahoma,sans-serif;background:linear-gradient(135deg,#e9e1ff 0%,#f4f1ff 35%,#ffe9f0 70%,#e6f7ff 100%);background-attachment:fixed;color:#22123e}
 a{color:#5b2ea6}header{background:#22123e;color:#fff;padding:14px 18px;display:flex;justify-content:space-between;gap:12px;align-items:center;position:sticky;top:0;z-index:10;flex-wrap:wrap}
@@ -86,6 +86,8 @@ position:fixed;inset:0;z-index:120;background:rgba(34,18,62,.45);align-items:cen
 #bomModal.open{display:flex}
 #docModal{display:none;position:fixed;inset:0;z-index:120;background:rgba(34,18,62,.45);align-items:center;justify-content:center;padding:16px}
 #docModal.open{display:flex}
+#pkgModal{display:none;position:fixed;inset:0;z-index:120;background:rgba(34,18,62,.45);align-items:center;justify-content:center;padding:16px}
+#pkgModal.open{display:flex}
 .doc-paper{width:100%;max-width:640px;max-height:88vh;overflow:auto;background:#fff;border-radius:18px;padding:22px 24px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
 .doc-paper pre{white-space:pre-wrap;font-family:inherit;font-size:14px;line-height:1.8;margin:12px 0}
 .mode-demo{background:#fff3cd;border:1px solid #e6b800;border-radius:12px;padding:10px 14px;margin-bottom:12px;font-weight:700;color:#8a6d00}
@@ -119,7 +121,7 @@ body.navopen #navOverlay{display:block}
 <main>
 <div id="page"></div>
 </main></div>
-</div><div id="pkgModal" style="display:none" onclick="if(event.target===this)closePkgPopup()"><div class="doc-paper"><div class="flex" style="justify-content:space-between"><h3 style="margin:0" id="pkgPopTitle">แพ็กเกจ</h3><button class="btn small ghost" onclick="closePkgPopup()">✕ ปิด</button></div><p class="muted" id="pkgPopHint" style="margin:8px 0">ติ๊กเมนูที่แพ็กเกจนี้จะเห็น — เสริมเมนูเพิ่มได้ไม่จำกัด ติ๊กครบแล้วกดบันทึก</p><div><label>ชื่อแพ็กเกจ (เช่น คนผลิต+ดูบัญชี) <span class="req">*</span></label><input id="pkgName" placeholder="เช่น คนผลิต+ดูบัญชี"></div><div style="margin-top:10px"><label>คำอธิบาย</label><input id="pkgNote" placeholder="เช่น ดูผลิต + ดูบัญชีได้อย่างเดียว"></div><div class="card" style="margin-top:12px"><b>เมนูที่แพ็กเกจนี้เห็น</b><div id="pkgMenus" style="margin-top:8px"></div></div><div class="flex" style="margin-top:14px"><button class="btn" onclick="savePkgPopup()">💾 บันทึก</button><button class="btn ghost" onclick="closePkgPopup()">ยกเลิก</button></div><div class="muted" id="pkgPopErr" style="margin-top:8px;color:#a00;font-weight:700"></div></div></div><div id="userModal"  onclick="if(event.target===this)closeUserPopup()"><div class="doc-paper"><div class="flex" style="justify-content:space-between"><h3 style="margin:0" id="userPopTitle">ผู้ใช้</h3><button class="btn small ghost" onclick="closeUserPopup()">✕ ปิด</button></div>
+</div><div id="pkgModal" onclick="if(event.target===this)closePkgPopup()"><div class="doc-paper"><div class="flex" style="justify-content:space-between"><h3 style="margin:0" id="pkgPopTitle">แพ็กเกจ</h3><button class="btn small ghost" onclick="closePkgPopup()">✕ ปิด</button></div><p class="muted" id="pkgPopHint" style="margin:8px 0">ติ๊กเมนูที่แพ็กเกจนี้จะเห็น — เสริมเมนูเพิ่มได้ไม่จำกัด ติ๊กครบแล้วกดบันทึก</p><div><label>ชื่อแพ็กเกจ (เช่น คนผลิต+ดูบัญชี) <span class="req">*</span></label><input id="pkgName" placeholder="เช่น คนผลิต+ดูบัญชี"></div><div style="margin-top:10px"><label>คำอธิบาย</label><input id="pkgNote" placeholder="เช่น ดูผลิต + ดูบัญชีได้อย่างเดียว"></div><div class="card" style="margin-top:12px"><b>เมนูที่แพ็กเกจนี้เห็น</b><div id="pkgMenus" style="margin-top:8px"></div></div><div class="flex" style="margin-top:14px"><button class="btn" onclick="savePkgPopup()">💾 บันทึก</button><button class="btn ghost" onclick="closePkgPopup()">ยกเลิก</button></div><div class="muted" id="pkgPopErr" style="margin-top:8px;color:#a00;font-weight:700"></div></div></div><div id="userModal"  onclick="if(event.target===this)closeUserPopup()"><div class="doc-paper"><div class="flex" style="justify-content:space-between"><h3 style="margin:0" id="userPopTitle">ผู้ใช้</h3><button class="btn small ghost" onclick="closeUserPopup()">✕ ปิด</button></div>
 <p class="muted" id="userPopHint" style="margin:8px 0"></p>
 <div class="row r2"><div><label>ชื่อผู้ใช้ (ล็อกอิน) <span class="req">*</span></label><input id="popUser" placeholder="เช่น somchai"></div><div><label>ชื่อที่แสดง <span class="req">*</span></label><input id="popUName" placeholder="เช่น สมชาย"></div></div>
 <div class="row r2"><div><label>บทบาท <span class="req">*</span></label><select id="popURole"></select></div><div><label>รหัสผ่าน <span class="req">*</span></label><input id="popUPass" type="password" placeholder="เช่น 5555"></div></div>
@@ -266,7 +268,7 @@ function factoryHeader(){
   return lines.join('\n')+'\n------------------------------\n';
 }
 function factoryFooter(){return (FACTORY.company||FACTORY.title);}
-function applyFactoryTitle(){document.title=FACTORY.title+' — ระบบจัดการธุรกิจ • Glassy Sidebar V45 — ดึงข้อมูลจาก Sheet จริง';
+function applyFactoryTitle(){document.title=FACTORY.title+' — ระบบจัดการธุรกิจ • Glassy Sidebar V46 — Popup กลางจอ';
   const tb=document.getElementById('topBarTitle');if(tb)tb.textContent=FACTORY.title;
   const lg=document.getElementById('loginTitle');if(lg)lg.textContent=FACTORY.title;}
 applyFactoryTitle();
@@ -319,7 +321,7 @@ const NAV=[
  {k:'packages',t:'แพ็กเกจสิทธิ์',i:'📦',g:'ตั้งค่า'},
 ];
 function logout(){if(!confirm('ออกจากระบบใช่ไหม?'))return;sessionStorage.removeItem('ok1_session');CURRENT_USER=null;LAST_SAVE='';LAST_ADDED='';document.getElementById('loginUser').value='';document.getElementById('loginPass').value='';document.body.classList.remove('navopen');applySession();}
-function renderNav(){let g='';document.getElementById('nav').innerHTML=`<div class="glassbrand">🏢 ${FACTORY.title}</div><button class="glassclose" onclick="document.body.classList.remove('navopen')">✕</button><button class="logout" onclick="logout()">🚪 ออกจากระบบ</button><div class="glassver">✨ Glassy Sidebar • V45 — แก้บั๊ก: แท็บ Sheet ว่างไม่ย้อนกลับไปเอาข้อมูลตัวอย่าง + ป้ายสถานะเชื่อม Sheet ตรงความจริง</div>`+NAV.filter(n=>canSeeMenu(n.k)).map(n=>{let h='';if(n.g!==g){g=n.g;h=`<h4>${g.toUpperCase()}</h4>`;}return h+`<button class="${CURRENT===n.k?'active':''}" onclick="go('${n.k}')">${n.i} ${n.t}</button>`;}).join('');}
+function renderNav(){let g='';document.getElementById('nav').innerHTML=`<div class="glassbrand">🏢 ${FACTORY.title}</div><button class="glassclose" onclick="document.body.classList.remove('navopen')">✕</button><button class="logout" onclick="logout()">🚪 ออกจากระบบ</button><div class="glassver">✨ Glassy Sidebar • V46 — แก้ Popup แพ็กเกจหลุดไปล่างซ้าย → ล็อคกลางจอเหมือน Popup อื่น</div>`+NAV.filter(n=>canSeeMenu(n.k)).map(n=>{let h='';if(n.g!==g){g=n.g;h=`<h4>${g.toUpperCase()}</h4>`;}return h+`<button class="${CURRENT===n.k?'active':''}" onclick="go('${n.k}')">${n.i} ${n.t}</button>`;}).join('');}
 function go(k){if(!canSeeMenu(k)){toast('⛔ แพ็กเกจของคุณไม่มีเมนูนี้');return;}CURRENT=k;document.body.classList.remove('navopen');render();}
 function render(){if(!applySession())return;if(!canSeeMenu(CURRENT))CURRENT='dashboard';renderNav();if(LAST_SAVE){document.getElementById('page').innerHTML='';} const el=document.getElementById('page');if(CURRENT==='dashboard')el.innerHTML=pageDashboard();else if(CURRENT==='orders')el.innerHTML=pageOrders();else if(CURRENT==='products')el.innerHTML=pageProducts();else if(CURRENT==='documents')el.innerHTML=pageDocuments();else if(CURRENT==='bom')el.innerHTML=pageBOM();else if(CURRENT==='stock')el.innerHTML=pageStock();else if(CURRENT==='customers')el.innerHTML=pageCustomers();else if(CURRENT==='suppliers')el.innerHTML=pageSuppliers();else if(CURRENT==='production')el.innerHTML=pageProduction();else if(CURRENT==='accounting')el.innerHTML=pageAccounting();else if(CURRENT==='users')el.innerHTML=pageUsers();else if(CURRENT==='factory')el.innerHTML=pageFactory();else if(CURRENT==='database')el.innerHTML=pageDatabase();else if(CURRENT==='packages')el.innerHTML=pagePackages();else if(CURRENT==='settings')el.innerHTML=pageSettings();if(CURRENT==='database'){document.querySelectorAll('input[name="dbMode"]').forEach(r=>{r.onchange=dbModeChange;});dbModeChange();}
   if(SEARCH_FOCUS&&FILTER.q){const sb=document.getElementById('searchBox');if(sb){sb.focus();try{sb.setSelectionRange(sb.value.length,sb.value.length);}catch(e){}}}
@@ -1126,9 +1128,9 @@ function openPkgPopup(mode,name){
   document.getElementById('pkgPopHint').textContent=mode==='edit'?'เปลี่ยนชื่อแพ็กเกจได้ — ผู้ใช้ที่อยู่ในแพ็กเกจนี้จะถูกย้ายไปชื่อใหม่ตามไปด้วยอัตโนมัติ':'ตั้งชื่อแพ็กเกจเองได้เลย เช่น เซลล์ภาคเหนือ / คนคุมคลัง / ผู้ช่วยเจ้าของ — ชื่อนี้จะไปโผล่ในช่องบทบาทตอนเพิ่ม/แก้ไขผู้ใช้';
   document.getElementById('pkgNote').value=pk?pk.note||'':'';
   document.getElementById('pkgMenus').innerHTML=NAV.map(n=>`<label style="display:block;margin:4px 0"><input type="checkbox" value="${n.k}" ${cur.includes(n.k)?'checked':''}> ${n.i} ${n.t} <span class="muted">(${n.k})</span></label>`).join('');
-  document.getElementById('pkgPopErr').textContent='';m.style.display='flex';
+  document.getElementById('pkgPopErr').textContent='';m.classList.add('open');
 }
-function closePkgPopup(){const m=document.getElementById('pkgModal');if(m)m.style.display='none';}
+function closePkgPopup(){const m=document.getElementById('pkgModal');if(m)m.classList.remove('open');}
 async function savePkgPopup(){
   const err=document.getElementById('pkgPopErr');err.textContent='';
   const name=document.getElementById('pkgName').value.trim();
