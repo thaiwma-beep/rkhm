@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="th"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>OK1 ERP — ระบบจัดการร้านผลิตอาหาร • Glassy Sidebar V40 — ฐานข้อมูลใหม่</title>
+<title>OK1 ERP — ระบบจัดการธุรกิจ • Glassy Sidebar V42 — ลบข้อความสินค้าตายตัว</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:'Segoe UI',Tahoma,sans-serif;background:linear-gradient(135deg,#e9e1ff 0%,#f4f1ff 35%,#ffe9f0 70%,#e6f7ff 100%);background-attachment:fixed;color:#22123e}
 a{color:#5b2ea6}header{background:#22123e;color:#fff;padding:14px 18px;display:flex;justify-content:space-between;gap:12px;align-items:center;position:sticky;top:0;z-index:10;flex-wrap:wrap}
@@ -104,7 +104,7 @@ body.navopen #navOverlay{display:block}
 #hamburger{display:inline-flex !important}
 </style></head><body>
 <div id="loginScreen"><div class="login-card">
-<h1>OK1 <span style="color:#5b2ea6">ERP</span></h1><div class="sub">ระบบจัดการร้านผลิตอาหาร<br>น้ำพริกเผา • หมูหยอง • ไส้กรอก</div>
+<h1>OK1 <span style="color:#5b2ea6">ERP</span></h1><div class="sub">ระบบจัดการธุรกิจ</div>
 <div><label>ชื่อผู้ใช้</label><input id="loginUser" placeholder="เช่น owner" autocomplete="username"></div>
 <div><label>รหัสผ่าน</label><input id="loginPass" type="password" placeholder="รหัสผ่าน 4 หลัก" autocomplete="current-password" onkeydown="if(event.key==='Enter')tryLogin()"></div>
 <div class="login-err" id="loginErr"></div>
@@ -112,7 +112,7 @@ body.navopen #navOverlay{display:block}
 <div class="login-hint"><b>ผู้ใช้ตั้งต้น (โหมดทดลอง):</b><br>เจ้าของ — ชื่อ <b>owner</b> รหัส <b>1111</b><br>แอดมิน — ชื่อ <b>admin</b> รหัส <b>2222</b><br>คนผลิต — ชื่อ <b>staff</b> รหัส <b>3333</b><br>สำนักงานบัญชี — ชื่อ <b>accounting</b> รหัส <b>4444</b><br>เชื่อม Sheet แล้วจะใช้รหัสจากชีต Users แทน</div>
 </div></div>
 <div id="appWrap" style="display:none">
-<header><button id="hamburger" class="btn small" onclick="document.body.classList.toggle('navopen')">☰ เมนู</button><div><b>OK1 <span>ERP</span></b> &nbsp;ระบบร้านผลิตอาหาร — น้ำพริกเผา • หมูหยอง • ไส้กรอก</div>
+<header><button id="hamburger" class="btn small" onclick="document.body.classList.toggle('navopen')">☰ เมนู</button><div><b id="topBarTitle">OK1 ERP</b></div>
 <div class="flex"><span id="conn" class="pill">● โหมดทดลอง (Demo)</span><span class="pill" id="userBadge">👤 —</span></div></header>
 <div class="layout">
 <nav id="nav"></nav>
@@ -248,8 +248,10 @@ function factoryHeader(){
   if(contact.length)lines.push(contact.join('  |  '));
   return lines.join('\n')+'\n------------------------------\n';
 }
-function factoryFooter(){return (FACTORY.company||FACTORY.title)+' — ระบบจัดการร้านผลิตอาหาร';}
-function applyFactoryTitle(){document.title=FACTORY.title+' — ระบบจัดการร้านผลิตอาหาร • Glassy Sidebar V40 — ฐานข้อมูลใหม่';}
+function factoryFooter(){return (FACTORY.company||FACTORY.title);}
+function applyFactoryTitle(){document.title=FACTORY.title+' — ระบบจัดการธุรกิจ • Glassy Sidebar V42 — ลบข้อความสินค้าตายตัว';
+  const tb=document.getElementById('topBarTitle');if(tb)tb.textContent=FACTORY.title;
+  const lg=document.getElementById('loginTitle');if(lg)lg.textContent=FACTORY.title;}
 applyFactoryTitle();
 let ROLE='owner';let CURRENT_USER=null;let LAST_SAVE='';let LAST_ADDED='';
 function applySession(){const s=JSON.parse(sessionStorage.getItem('ok1_session')||'null');if(s){CURRENT_USER=s;ROLE=s.role;document.getElementById('loginScreen').style.display='none';document.getElementById('appWrap').style.display='block';document.getElementById('userBadge').textContent='👤 '+s.name+' ('+s.user+')';return true;}document.getElementById('loginScreen').style.display='flex';document.getElementById('appWrap').style.display='none';return false;}
@@ -299,7 +301,7 @@ const NAV=[
  {k:'factory',t:'ตั้งค่าโรงงาน',i:'🏢',g:'ตั้งค่า'},  {k:'database',t:'ฐานข้อมูลใหม่',i:'🗄️',g:'ตั้งค่า'},  {k:'settings',t:'ตั้งค่าเชื่อม Sheet',i:'⚙️',g:'ตั้งค่า'},
 ];
 function logout(){if(!confirm('ออกจากระบบใช่ไหม?'))return;sessionStorage.removeItem('ok1_session');CURRENT_USER=null;LAST_SAVE='';LAST_ADDED='';document.getElementById('loginUser').value='';document.getElementById('loginPass').value='';document.body.classList.remove('navopen');applySession();}
-function renderNav(){let g='';document.getElementById('nav').innerHTML=`<div class="glassbrand">🏢 ${FACTORY.title}</div><button class="glassclose" onclick="document.body.classList.remove('navopen')">✕</button><button class="logout" onclick="logout()">🚪 ออกจากระบบ</button><div class="glassver">✨ Glassy Sidebar • V40 — ฐานข้อมูลใหม่ สำหรับเริ่มธุรกิจใหม่</div>`+NAV.map(n=>{let h='';if(n.g!==g){g=n.g;h=`<h4>${g.toUpperCase()}</h4>`;}return h+`<button class="${CURRENT===n.k?'active':''}" onclick="go('${n.k}')">${n.i} ${n.t}</button>`;}).join('');}
+function renderNav(){let g='';document.getElementById('nav').innerHTML=`<div class="glassbrand">🏢 ${FACTORY.title}</div><button class="glassclose" onclick="document.body.classList.remove('navopen')">✕</button><button class="logout" onclick="logout()">🚪 ออกจากระบบ</button><div class="glassver">✨ Glassy Sidebar • V42 — ลบข้อความสินค้าตายตัวออกจากแถบบน / หน้าล็อกอิน / เอกสาร</div>`+NAV.map(n=>{let h='';if(n.g!==g){g=n.g;h=`<h4>${g.toUpperCase()}</h4>`;}return h+`<button class="${CURRENT===n.k?'active':''}" onclick="go('${n.k}')">${n.i} ${n.t}</button>`;}).join('');}
 function go(k){CURRENT=k;document.body.classList.remove('navopen');render();}
 function render(){if(!applySession())return;renderNav();if(LAST_SAVE){document.getElementById('page').innerHTML='';} const el=document.getElementById('page');if(CURRENT==='dashboard')el.innerHTML=pageDashboard();else if(CURRENT==='orders')el.innerHTML=pageOrders();else if(CURRENT==='products')el.innerHTML=pageProducts();else if(CURRENT==='documents')el.innerHTML=pageDocuments();else if(CURRENT==='bom')el.innerHTML=pageBOM();else if(CURRENT==='stock')el.innerHTML=pageStock();else if(CURRENT==='customers')el.innerHTML=pageCustomers();else if(CURRENT==='suppliers')el.innerHTML=pageSuppliers();else if(CURRENT==='production')el.innerHTML=pageProduction();else if(CURRENT==='accounting')el.innerHTML=pageAccounting();else if(CURRENT==='users')el.innerHTML=pageUsers();else if(CURRENT==='factory')el.innerHTML=pageFactory();else if(CURRENT==='database')el.innerHTML=pageDatabase();else if(CURRENT==='settings')el.innerHTML=pageSettings();if(CURRENT==='database'){document.querySelectorAll('input[name="dbMode"]').forEach(r=>{r.onchange=dbModeChange;});dbModeChange();}
   if(SEARCH_FOCUS&&FILTER.q){const sb=document.getElementById('searchBox');if(sb){sb.focus();try{sb.setSelectionRange(sb.value.length,sb.value.length);}catch(e){}}}
@@ -1045,12 +1047,13 @@ function saveFactory(){
 }
 function pageDatabase(){
   const isOwner=(ROLE==='owner');
-  const sheets=['Orders','Products','Stock','Customers','Suppliers','Production','Accounting','BOM','Documents'];
+  const sheets=['Orders','Products','Stock','Customers','Suppliers','Production','Accounting','BOM','Documents','Dashboard','Logs'];
   const counts=sheets.map(s=>s+': '+dataFor(s).length+' แถว').join(' • ');
   const dbName=API?'เชื่อม Google Sheet แล้ว (URL ที่บันทึกไว้)':'โหมดทดลอง (Demo) — ข้อมูลอยู่ในเบราว์เซอร์นี้เท่านั้น';
   return `<h1>🗄️ ฐานข้อมูลใหม่</h1><p class="muted">ใช้ตอนจะเอาระบบนี้ไปใช้กับ<b>อีกธุรกิจหนึ่ง</b> — ล้างข้อมูลธุรกิจเดิมออกให้หมด แล้วเริ่มนับหนึ่งใหม่ (ลูกค้า / สินค้า / สต็อก / ออเดอร์ / ผลิต / บัญชี กลับเป็น 0)</p>
   ${isOwner?'':`<p class="muted">🔒 ตั้งฐานข้อมูลใหม่ได้เฉพาะ<b>เจ้าของ</b>เท่านั้น — บัญชีนี้คือบทบาท <b>${ROLE}</b></p>`}
   <div class="card"><h3>ฐานข้อมูลปัจจุบัน</h3><p>${dbName}</p><p class="muted">${counts}</p><p class="muted">ผู้ใช้: ${dataFor('Users').length} บัญชี (เก็บไว้เสมอ — ล้างแล้วจะยังล็อกอินด้วยบัญชีเดิมได้)</p></div>
+  <div class="card"><h3>📋 ขั้นตอนตั้งค่าธุรกิจใหม่ให้ครบก่อนเริ่มขาย</h3><p class="muted">ทำตามลำดับ 1 → 7 ครบแล้ว ระบบพร้อมรับออเดอร์จริงได้เลย กดที่ขั้นตอนไหนจะพาไปหน้านั้น</p>${businessSetupChecklist()}</div>
   ${isOwner?`
   <div class="card"><h3>ขั้นตอนที่ 1 — สำรองข้อมูลเดิมก่อน (แนะนำให้ทำทุกครั้ง)</h3><p class="muted">โหลดไฟล์สำรองเก็บไว้ก่อนล้าง — ถ้าล้างผิดธุรกิจ จะได้มีไฟล์เก่าไว้ดูย้อนหลัง (ไฟล์นี้เอาไว้ดู ไม่ได้เอากลับเข้าระบบอัตโนมัติ)</p><button class="btn gold" onclick="backupDatabase()">⬇️ สำรองข้อมูลเดิม (ไฟล์ JSON)</button> <span id="dbBackupMsg" class="muted"></span></div>
   <div class="card"><h3>ขั้นตอนที่ 2 — เลือกวิธีตั้งฐานข้อมูลใหม่</h3>
@@ -1060,14 +1063,29 @@ function pageDatabase(){
   <div class="card"><h3>ขั้นตอนที่ 3 — เลือกสิ่งที่จะล้าง</h3>
   <label><input type="checkbox" id="dbClearFactory" checked> <b>ล้างตั้งค่าโรงงานด้วย</b> — ชื่อโปรแกรม / ชื่อบริษัท / เลขภาษี / ที่อยู่ / เบอร์โทร กลับเป็นค่าเริ่มต้น แล้วไปตั้งใหม่ที่เมนูตั้งค่าโรงงาน</label><br><br>
   <label><input type="checkbox" checked disabled> <b>เก็บผู้ใช้ไว้เสมอ</b> — บัญชี owner / admin / staff / accounting ไม่ถูกล้าง (กันล็อกอินไม่ได้)</label>
-  <p class="muted" style="margin-top:8px">สิ่งที่จะถูกล้าง: ออเดอร์ • ลูกค้า • สินค้า • สต็อกวัตถุดิบ • สูตร BOM • ผลิต • ซัพพลายเออร์ • บัญชี • เอกสาร</p></div>
+  <p class="muted" style="margin-top:8px">สิ่งที่จะถูกล้าง: ออเดอร์ • ลูกค้า • สินค้า • สต็อกวัตถุดิบ • สูตร BOM • ผลิต • ซัพพลายเออร์ • บัญชี • เอกสาร • <b>ชีท Logs (ล้างหมด)</b> • <b>ชีท Dashboard (คงแถวตัวชี้วัดไว้ แต่ค่ากลับเป็น 0)</b></p></div>
   <div class="card" style="border:2px solid #a00"><h3 style="color:#a00">⚠️ ยืนยันการล้างข้อมูล</h3><p class="muted">การล้าง<b>เอากลับคืนไม่ได้</b> — พิมพ์คำว่า <b>เริ่มใหม่</b> ในช่องด้านล่าง แล้วกดปุ่ม (สำรองข้อมูลที่ขั้นตอนที่ 1 ก่อน ถ้ายังไม่ได้สำรอง)</p>
   <div><label>พิมพ์ “เริ่มใหม่” เพื่อยืนยัน</label><input id="dbConfirm" placeholder="เริ่มใหม่" oninput="document.getElementById('dbGoBtn').disabled=(this.value.trim()!=='เริ่มใหม่')"></div><br>
   <button class="btn danger" id="dbGoBtn" disabled onclick="startNewDatabase()">🗄️ เริ่มฐานข้อมูลใหม่</button> <span id="dbMsg"></span></div>`:''}`;
 }
+function businessSetupChecklist(){
+  const steps=[
+    {label:'1. ตั้งค่าโรงงาน — ชื่อโปรแกรม / ชื่อบริษัท / เลขภาษี / ที่อยู่ / เบอร์โทร',done:!!FACTORY.company,go:'factory'},
+    {label:'2. ผู้ใช้ / บทบาท — มีบัญชีเจ้าของ + บัญชีคนทำงานครบ',done:dataFor('Users').length>=2,go:'users'},
+    {label:'3. ลูกค้า — เพิ่มรายชื่อลูกค้าที่จะขายให้',done:dataFor('Customers').length>0,go:'customers'},
+    {label:'4. ซัพพลายเออร์ — เพิ่มเจ้าที่สั่งวัตถุดิบ',done:dataFor('Suppliers').length>0,go:'suppliers'},
+    {label:'5. สินค้า — เพิ่มสินค้าพร้อมราคา',done:dataFor('Products').length>0,go:'products'},
+    {label:'6. สูตร BOM — ใส่สูตรผลิตของแต่ละสินค้า (ผลิตถึงจะตัดสต็อกถูก)',done:dataFor('BOM').length>0,go:'bom'},
+    {label:'7. สต็อกวัตถุดิบ — รับวัตถุดิบเข้าให้มีของพอผลิต',done:dataFor('Stock').length>0,go:'stock'},
+  ];
+  const doneN=steps.filter(s=>s.done).length;
+  const bar='<div style="background:#eee;border-radius:8px;height:12px;overflow:hidden;margin:8px 0"><div style="width:'+Math.round(doneN/steps.length*100)+'%;height:100%;background:#5b2d8e"></div></div>';
+  const list=steps.map(s=>`<div class="flex" style="justify-content:space-between;gap:8px;margin:6px 0"><span>${s.done?'✅ ':'⬜ '}${s.label}</span><button class="btn small ${s.done?'ghost':'gold'}" onclick="go('${s.go}')">${s.done?'ดู':'ไปตั้งค่า →'}</button></div>`).join('');
+  return `<p><b>ทำครบแล้ว ${doneN} / ${steps.length} ขั้นตอน</b></p>${bar}${list}`+(doneN===steps.length?`<p style="color:#1a7a2e;font-weight:800">🎉 ตั้งค่าครบแล้ว — พร้อมรับออเดอร์ / สั่งผลิต / ส่งของได้เลย</p>`:`<p class="muted">ยังไม่ครบ ${steps.length-doneN} ขั้นตอน — ทำตามลำดับด้านบนก่อนเริ่มขายจริง</p>`);
+}
 function backupDatabase(){
   const data={};
-  ['Orders','Products','Stock','Customers','Suppliers','Production','Accounting','BOM','Documents','Users'].forEach(s=>{data[s]=dataFor(s);});
+  ['Orders','Products','Stock','Customers','Suppliers','Production','Accounting','BOM','Documents','Dashboard','Logs','Users'].forEach(s=>{data[s]=dataFor(s);});
   data._factory=FACTORY;data._backupAt=new Date().toISOString();
   const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);
@@ -1084,7 +1102,7 @@ async function startNewDatabase(){
   const msg=document.getElementById('dbMsg');msg.textContent='';
   if(!confirm('เริ่มฐานข้อมูลใหม่จริงใช่ไหม?\nข้อมูลธุรกิจเดิมทั้งหมดจะหายถาวร'+(clearFactory?' + ตั้งค่าโรงงานจะถูกล้างด้วย':'')+'\nผู้ใช้เดิมยังล็อกอินได้เหมือนเดิม'))return;
   msg.textContent=' กำลังตั้งฐานข้อมูลใหม่...';
-  const sheets=['Orders','Products','Stock','Customers','Suppliers','Production','Accounting','BOM','Documents'];
+  const sheets=['Orders','Products','Stock','Customers','Suppliers','Production','Accounting','BOM','Documents','Dashboard','Logs'];
   if(mode==='new'){
     const url=document.getElementById('dbNewUrl').value.trim();
     if(!url){msg.textContent='⚠️ ใส่ URL Web App ของ Sheet ใหม่ก่อน';return;}
@@ -1093,7 +1111,7 @@ async function startNewDatabase(){
     try{await loadAll();}catch(e){}
   }
   if(!API){
-    sheets.forEach(s=>{if(DEMO[s])DEMO[s]=[];});
+    sheets.forEach(s=>{if(DEMO[s])DEMO[s]=[];});if(DEMO.Dashboard)DEMO.Dashboard=[];
     if(clearFactory){localStorage.removeItem('ok1_factory');FACTORY={...FACTORY_DEFAULT};applyFactoryTitle();}
     toast('เริ่มฐานข้อมูลใหม่แล้ว (โหมดทดลอง) — ข้อมูลธุรกิจเดิมล้างหมดแล้ว');render();return;
   }
@@ -1101,7 +1119,7 @@ async function startNewDatabase(){
     msg.textContent=' กำลังล้าง '+s+'...';
     const res=await bomApi('clearSheet',{sheet:s});
     if(!res.ok){
-      if(String(res.error||'').indexOf('ไม่รู้จักคำสั่ง')>=0||String(res.error||'').indexOf('clearSheet')>=0){alert('❌ ชีตยังใช้ Code.gs ตัวเก่า — ให้อัปโหลด Code.gs V25 แล้ว Deploy → New deployment แล้ววาง URL ใหม่ที่เมนูตั้งค่าเชื่อม Sheet ก่อน');msg.textContent='';return;}
+      if(String(res.error||'').indexOf('ไม่รู้จักคำสั่ง')>=0||String(res.error||'').indexOf('clearSheet')>=0||String(res.error||'').indexOf('ไม่รู้จักแท็บ')>=0){alert('❌ ชีตยังใช้ Code.gs ตัวเก่า — ให้อัปโหลด Code.gs V26 แล้ว Deploy → New deployment แล้ววาง URL ใหม่ที่เมนูตั้งค่าเชื่อม Sheet ก่อน (V26 เพิ่มการล้างชีท Dashboard + Logs)');msg.textContent='';return;}
       alert('❌ ล้าง '+s+' ไม่สำเร็จ: '+(res.error||''));msg.textContent='';return;
     }
   }
