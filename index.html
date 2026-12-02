@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="th"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>OK1 ERP — ระบบจัดการธุรกิจ • Glassy Sidebar V44 — แพ็กเกจสิทธิ์ตั้งชื่อเอง</title>
+<title>OK1 ERP — ระบบจัดการธุรกิจ • Glassy Sidebar V45 — ดึงข้อมูลจาก Sheet จริง</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:'Segoe UI',Tahoma,sans-serif;background:linear-gradient(135deg,#e9e1ff 0%,#f4f1ff 35%,#ffe9f0 70%,#e6f7ff 100%);background-attachment:fixed;color:#22123e}
 a{color:#5b2ea6}header{background:#22123e;color:#fff;padding:14px 18px;display:flex;justify-content:space-between;gap:12px;align-items:center;position:sticky;top:0;z-index:10;flex-wrap:wrap}
@@ -266,17 +266,17 @@ function factoryHeader(){
   return lines.join('\n')+'\n------------------------------\n';
 }
 function factoryFooter(){return (FACTORY.company||FACTORY.title);}
-function applyFactoryTitle(){document.title=FACTORY.title+' — ระบบจัดการธุรกิจ • Glassy Sidebar V44 — แพ็กเกจสิทธิ์ตั้งชื่อเอง';
+function applyFactoryTitle(){document.title=FACTORY.title+' — ระบบจัดการธุรกิจ • Glassy Sidebar V45 — ดึงข้อมูลจาก Sheet จริง';
   const tb=document.getElementById('topBarTitle');if(tb)tb.textContent=FACTORY.title;
   const lg=document.getElementById('loginTitle');if(lg)lg.textContent=FACTORY.title;}
 applyFactoryTitle();
 let ROLE='owner';let CURRENT_USER=null;let LAST_SAVE='';let LAST_ADDED='';
 function applySession(){const s=JSON.parse(sessionStorage.getItem('ok1_session')||'null');if(s){CURRENT_USER=s;ROLE=s.role;document.getElementById('loginScreen').style.display='none';document.getElementById('appWrap').style.display='block';document.getElementById('userBadge').textContent='👤 '+s.name+' ('+s.user+')';return true;}document.getElementById('loginScreen').style.display='flex';document.getElementById('appWrap').style.display='none';return false;}
-function tryLogin(){const u=(document.getElementById('loginUser').value||'').trim().toLowerCase();const pw=(document.getElementById('loginPass').value||'').trim();const err=document.getElementById('loginErr');
+async function tryLogin(){const u=(document.getElementById('loginUser').value||'').trim().toLowerCase();const pw=(document.getElementById('loginPass').value||'').trim();const err=document.getElementById('loginErr');if(API&&!LIVE){err.textContent='⏳ กำลังโหลดบัญชีผู้ใช้จาก Sheet...';await loadAll();if(!LIVE){err.textContent='';toast('⚠️ โหลด Sheet ไม่สำเร็จ — กำลังใช้บัญชีตัวอย่าง (owner/1111) ให้ชั่วคราว');}}
  // ถ้าเชื่อม Sheet แล้วและมีตาราง Users ให้ใช้รหัสจากชีตเป็นหลัก
  let found=null;
  if(LIVE&&LIVE.Users&&LIVE.Users.length){const lu=LIVE.Users.find(x=>String(x.user||x.name||'').toLowerCase()===u);if(lu&&String(lu.pass||lu.password||'')===pw)found={user:u,role:lu.role||'staff',name:lu.name||u};}
- if(!found){const local=LOGIN_USERS.find(x=>x.user===u&&x.pass===pw);if(local)found={user:local.user,role:local.role,name:local.name};}
+ if(!found){const local=LOGIN_USERS.find(x=>x.user===u&&x.pass===pw);if(local){found={user:local.user,role:local.role,name:local.name};if(API&&LIVE)toast('⚠️ ไม่เจอผู้ใช้นี้ใน Sheet — เข้าสู่ระบบด้วยบัญชีตัวอย่าง');}}
  if(!found){err.textContent='❌ ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง ลองอีกครั้ง';return;}
  err.textContent='';sessionStorage.setItem('ok1_session',JSON.stringify(found));document.getElementById('loginPass').value='';applySession();render();toast('ยินดีต้อนรับ '+found.name);}
 function confirmSave(msg,id){LAST_SAVE=msg;LAST_ADDED=id||'';toast(msg);}
@@ -288,12 +288,12 @@ let LIVE=null; // ข้อมูลจริงจาก Sheet ถ้าเช�
 
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',6000);}
 function setRole(v){ROLE=v;toast('เปลี่ยนบทบาทเป็น: '+v);render();}
-function saveApi(){const v=document.getElementById('apiUrl').value.trim();if(!v)return alert('วาง URL Apps Script ก่อน');localStorage.setItem('ok1_api',v);API=v;document.getElementById('conn').textContent='● เชื่อม Google Sheet แล้ว';toast('บันทึก URL แล้ว กำลังโหลดข้อมูลจริง...');loadAll();}
+function saveApi(){const v=document.getElementById('apiUrl').value.trim();if(!v)return alert('วาง URL Apps Script ก่อน');localStorage.setItem('ok1_api',v);API=v;LIVE=null;document.getElementById('conn').textContent='⏳ กำลังเชื่อม Sheet...';toast('บันทึก URL แล้ว กำลังโหลดข้อมูลจริง...');loadAll();}
 async function loadAll(){
   if(!API) return;
-  try{const r=await fetch(API+'?action=getAll');const j=await r.json();if(j.ok&&j.data){LIVE=j.data;document.getElementById('conn').textContent='● เชื่อม Google Sheet แล้ว';await applyFactoryFromData();render();}}catch(e){toast('เชื่อม Sheet ไม่สำเร็จ: '+e.message);}
+  try{const r=await fetch(API+'?action=getAll');const j=await r.json();if(j.ok&&j.data){LIVE=j.data;document.getElementById('conn').textContent='● เชื่อม Google Sheet แล้ว';await applyFactoryFromData();render();}}catch(e){document.getElementById('conn').textContent='🔴 เชื่อม Sheet ไม่สำเร็จ — กำลังแสดงข้อมูลตัวอย่าง';toast('เชื่อม Sheet ไม่สำเร็จ: '+e.message+' — ที่เห็นอยู่คือข้อมูลตัวอย่าง ไม่ใช่ข้อมูลใน Sheet');}
 }
-function dataFor(key){ if(LIVE&&LIVE[key]&&LIVE[key].length) return LIVE[key]; return DEMO[key]||[]; }
+function dataFor(key){ if(LIVE) return LIVE[key]||[]; return DEMO[key]||[]; }
 function badge(s){
   const m={'รอคอนเฟิร์ม':'warn','รอผลิต':'warn','ส่งแล้ว':'info','สำเร็จ':'ok','สำเร็จ ':'ok','ยกเลิก':'bad','ใช้งาน':'ok','พักการสั่งซื้อ':'gray','วัตถุดิบใกล้หมด':'warn','ปกติ':'ok','ล็อคแล้ว':'ok','รอคอนเฟิร์ม ':'warn','ส่งออก':'info'};
   return `<span class="badge ${m[s]||'gray'}">${s}</span>`;
@@ -319,14 +319,16 @@ const NAV=[
  {k:'packages',t:'แพ็กเกจสิทธิ์',i:'📦',g:'ตั้งค่า'},
 ];
 function logout(){if(!confirm('ออกจากระบบใช่ไหม?'))return;sessionStorage.removeItem('ok1_session');CURRENT_USER=null;LAST_SAVE='';LAST_ADDED='';document.getElementById('loginUser').value='';document.getElementById('loginPass').value='';document.body.classList.remove('navopen');applySession();}
-function renderNav(){let g='';document.getElementById('nav').innerHTML=`<div class="glassbrand">🏢 ${FACTORY.title}</div><button class="glassclose" onclick="document.body.classList.remove('navopen')">✕</button><button class="logout" onclick="logout()">🚪 ออกจากระบบ</button><div class="glassver">✨ Glassy Sidebar • V44 — แพ็กเกจสิทธิ์ตั้งชื่อเอง + เปลี่ยนชื่อแล้วย้ายผู้ใช้ตาม</div>`+NAV.filter(n=>canSeeMenu(n.k)).map(n=>{let h='';if(n.g!==g){g=n.g;h=`<h4>${g.toUpperCase()}</h4>`;}return h+`<button class="${CURRENT===n.k?'active':''}" onclick="go('${n.k}')">${n.i} ${n.t}</button>`;}).join('');}
+function renderNav(){let g='';document.getElementById('nav').innerHTML=`<div class="glassbrand">🏢 ${FACTORY.title}</div><button class="glassclose" onclick="document.body.classList.remove('navopen')">✕</button><button class="logout" onclick="logout()">🚪 ออกจากระบบ</button><div class="glassver">✨ Glassy Sidebar • V45 — แก้บั๊ก: แท็บ Sheet ว่างไม่ย้อนกลับไปเอาข้อมูลตัวอย่าง + ป้ายสถานะเชื่อม Sheet ตรงความจริง</div>`+NAV.filter(n=>canSeeMenu(n.k)).map(n=>{let h='';if(n.g!==g){g=n.g;h=`<h4>${g.toUpperCase()}</h4>`;}return h+`<button class="${CURRENT===n.k?'active':''}" onclick="go('${n.k}')">${n.i} ${n.t}</button>`;}).join('');}
 function go(k){if(!canSeeMenu(k)){toast('⛔ แพ็กเกจของคุณไม่มีเมนูนี้');return;}CURRENT=k;document.body.classList.remove('navopen');render();}
 function render(){if(!applySession())return;if(!canSeeMenu(CURRENT))CURRENT='dashboard';renderNav();if(LAST_SAVE){document.getElementById('page').innerHTML='';} const el=document.getElementById('page');if(CURRENT==='dashboard')el.innerHTML=pageDashboard();else if(CURRENT==='orders')el.innerHTML=pageOrders();else if(CURRENT==='products')el.innerHTML=pageProducts();else if(CURRENT==='documents')el.innerHTML=pageDocuments();else if(CURRENT==='bom')el.innerHTML=pageBOM();else if(CURRENT==='stock')el.innerHTML=pageStock();else if(CURRENT==='customers')el.innerHTML=pageCustomers();else if(CURRENT==='suppliers')el.innerHTML=pageSuppliers();else if(CURRENT==='production')el.innerHTML=pageProduction();else if(CURRENT==='accounting')el.innerHTML=pageAccounting();else if(CURRENT==='users')el.innerHTML=pageUsers();else if(CURRENT==='factory')el.innerHTML=pageFactory();else if(CURRENT==='database')el.innerHTML=pageDatabase();else if(CURRENT==='packages')el.innerHTML=pagePackages();else if(CURRENT==='settings')el.innerHTML=pageSettings();if(CURRENT==='database'){document.querySelectorAll('input[name="dbMode"]').forEach(r=>{r.onchange=dbModeChange;});dbModeChange();}
   if(SEARCH_FOCUS&&FILTER.q){const sb=document.getElementById('searchBox');if(sb){sb.focus();try{sb.setSelectionRange(sb.value.length,sb.value.length);}catch(e){}}}
 if(LAST_SAVE){el.innerHTML=`<div id="saveBanner">✅ ${LAST_SAVE} <button class="btn small ghost" style="float:right" onclick="LAST_SAVE='';render()">ปิด</button></div>`+el.innerHTML;}
- const modeBanner=API
+ const modeBanner=(API&&LIVE)
  ?`<div class="mode-live">🟢 ข้อมูลจริงจาก Google Sheet — ข้อมูลที่เห็นคือข้อมูลในชีต</div>`
- :`<div class="mode-demo">🟡 โหมดทดลอง (Demo) — ข้อมูลที่เห็นเป็นข้อมูลตัวอย่าง ยังไม่ใช่ข้อมูลจริงใน Sheet • ไปที่เมนู “ตั้งค่าเชื่อม Sheet” เพื่อเชื่อมข้อมูลจริง</div>`;
+ :(API
+ ?`<div class="mode-demo">🟡 ใส่ URL Sheet แล้ว แต่โหลดข้อมูลจาก Sheet ไม่สำเร็จ — ที่เห็นอยู่คือข้อมูลตัวอย่าง • เช็ค URL / Deployment ในเมนู “ตั้งค่าเชื่อม Sheet”</div>`
+ :`<div class="mode-demo">🟡 โหมดทดลอง (Demo) — ข้อมูลที่เห็นเป็นข้อมูลตัวอย่าง ยังไม่ใช่ข้อมูลจริงใน Sheet • ไปที่เมนู “ตั้งค่าเชื่อม Sheet” เพื่อเชื่อมข้อมูลจริง</div>`);
  el.innerHTML=modeBanner+el.innerHTML;
  const navHere=NAV.find(n=>n.k===CURRENT);if(navHere){el.innerHTML=`<div class="muted" style="margin-bottom:8px">${navHere.g} &nbsp;›&nbsp; <b style="color:#22123e">${navHere.t}</b></div>`+el.innerHTML;}
  window.scrollTo(0,0);}
@@ -1348,5 +1350,5 @@ async function addProduction(){
 function useStock(i){toast('วัตถุดิบที่ต้องใช้แล้ว (ทดลอง)');}
 function exportCSV(){const rows=dataFor('Orders');let csv='วันที่,เลขที่,ลูกค้า,สินค้า,จำนวน,ยอด,สถานะ\n'+rows.map(o=>[o.date,o.no,o.customer,o.product,o.qty,o.total,o.status].join(',')).join('\n');const b=new Blob(['\ufeff'+csv],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='OK1-Orders-2026-11.csv';a.click();document.getElementById('exMsg').textContent=' ดาวน์โหลดแล้ว';}
 applySession();render();
-if(API){document.getElementById('conn').textContent='● เชื่อม Google Sheet แล้ว';loadAll();}
+if(API){document.getElementById('conn').textContent='⏳ กำลังโหลดข้อมูลจาก Sheet...';loadAll();}
 </script></body></html>
