@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="th"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>OK1 ERP — ระบบจัดการธุรกิจ • Glassy Sidebar V47 — BOM จาก Sheet + หน่วยอิสระ</title>
+<title>OK1 ERP — ระบบจัดการธุรกิจ • Glassy Sidebar V48 — แก้ทางตันเพิ่มวัตถุดิบ</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:'Segoe UI',Tahoma,sans-serif;background:linear-gradient(135deg,#e9e1ff 0%,#f4f1ff 35%,#ffe9f0 70%,#e6f7ff 100%);background-attachment:fixed;color:#22123e}
 a{color:#5b2ea6}header{background:#22123e;color:#fff;padding:14px 18px;display:flex;justify-content:space-between;gap:12px;align-items:center;position:sticky;top:0;z-index:10;flex-wrap:wrap}
@@ -177,7 +177,7 @@ body.navopen #navOverlay{display:block}
 <div class="muted" id="accPopErr" style="margin-top:8px;color:#a00;font-weight:700"></div></div></div><div id="bomModal"       onclick="if(event.target===this)closeBOMPopup()"><div class="doc-paper"><div class="flex" style="justify-content:space-between"><h3 style="margin:0" id="bomPopTitle">สูตรผลิต</h3><button class="btn small ghost" onclick="closeBOMPopup()">✕ ปิด</button></div>
 <p class="muted" id="bomPopHint" style="margin:8px 0"></p>
 <div class="row r2"><div><label>สินค้า</label><input id="popProd" disabled></div><div><label>รหัสสินค้า</label><input id="popCode" disabled></div></div>
-<div class="row r3"><div><label>วัตถุดิบ <span class="req">*</span></label><select id="popMat" onchange="onMatChange()"></select></div><div><label>ต่อ 1 หน่วย <span class="req">*</span></label><input id="popPer" type="number" step="0.01" min="0.01" value="0.10"></div><div><label>หน่วย <span class="muted">(พิมพ์หน่วยใหม่ได้เลย เช่น ตัน / กระสอบ)</span></label><input id="popUnit" list="unitList" value="กก."></div></div>
+<div class="row r3"><div><label>วัตถุดิบ <span class="req">*</span></label><select id="popMat" onchange="onMatChange()"></select><button class="btn small gold" style="margin-top:6px" onclick="openNewMaterialBox()">➕ เพิ่มวัตถุดิบใหม่</button></div><div><label>ต่อ 1 หน่วย <span class="req">*</span></label><input id="popPer" type="number" step="0.01" min="0.01" value="0.10"></div><div><label>หน่วย <span class="muted">(พิมพ์หน่วยใหม่ได้เลย เช่น ตัน / กระสอบ)</span></label><input id="popUnit" list="unitList" value="กก."></div></div>
 <div id="newMatBox" style="display:none;margin-top:12px" class="card"><b>➕ เพิ่มวัตถุดิบใหม่เข้าในสต็อก</b><p class="muted" style="margin:6px 0">วัตถุดิบใหม่จะถูกบันทึกเข้าแท็บ Stock ใน Sheet ทันที แล้วเลือกให้อัตโนมัติ</p><div class="row r2"><div><label>ชื่อวัตถุดิบใหม่ <span class="req">*</span></label><input id="newMatName" placeholder="เช่น พริกแห้ง จินดา"></div><div><label>หน่วย</label><input id="newMatUnit" list="unitList" value="กก."></div></div><div class="row r2" style="margin-top:8px"><div><label>คงเหลือตั้งต้น</label><input id="newMatQty" type="number" min="0" value="0"></div><div><label>ขั้นต่ำ (แจ้งเตือนเมื่อต่ำกว่านี้)</label><input id="newMatMin" type="number" min="0" value="0"></div></div><div class="flex" style="margin-top:10px"><button class="btn" onclick="saveNewMaterial()">💾 บันทึกวัตถุดิบใหม่</button><button class="btn ghost" onclick="cancelNewMaterial()">ยกเลิก</button></div><div class="muted" id="newMatErr" style="margin-top:6px;color:#a00;font-weight:700"></div></div>
 <div id="popStageBox" style="margin-top:12px"><div class="flex" style="justify-content:space-between"><b>วัตถุดิบที่จะเพิ่มในครั้งนี้</b><button class="btn small gold" onclick="stageBOM()">➕ เพิ่มวัตถุดิบตัวนี้เข้าในรายการ</button></div><div id="popStageList" class="muted" style="margin-top:8px">ยังไม่มี — กรอกวัตถุดิบแล้วกด “เพิ่มวัตถุดิบตัวนี้เข้าในรายการ” จะเพิ่มได้หลายตัวก่อนบันทึก</div></div>
 <div class="flex" style="margin-top:14px"><button class="btn" id="bomPopSaveBtn" onclick="saveBOMPopup()">💾 บันทึกทั้งหมด</button><button class="btn ghost" onclick="closeBOMPopup()">ยกเลิก</button></div>
@@ -269,7 +269,7 @@ function factoryHeader(){
   return lines.join('\n')+'\n------------------------------\n';
 }
 function factoryFooter(){return (FACTORY.company||FACTORY.title);}
-function applyFactoryTitle(){document.title=FACTORY.title+' — ระบบจัดการธุรกิจ • Glassy Sidebar V47 — BOM จาก Sheet + หน่วยอิสระ';
+function applyFactoryTitle(){document.title=FACTORY.title+' — ระบบจัดการธุรกิจ • Glassy Sidebar V48 — แก้ทางตันเพิ่มวัตถุดิบ';
   const tb=document.getElementById('topBarTitle');if(tb)tb.textContent=FACTORY.title;
   const lg=document.getElementById('loginTitle');if(lg)lg.textContent=FACTORY.title;}
 applyFactoryTitle();
@@ -322,7 +322,7 @@ const NAV=[
  {k:'packages',t:'แพ็กเกจสิทธิ์',i:'📦',g:'ตั้งค่า'},
 ];
 function logout(){if(!confirm('ออกจากระบบใช่ไหม?'))return;sessionStorage.removeItem('ok1_session');CURRENT_USER=null;LAST_SAVE='';LAST_ADDED='';document.getElementById('loginUser').value='';document.getElementById('loginPass').value='';document.body.classList.remove('navopen');applySession();}
-function renderNav(){let g='';document.getElementById('nav').innerHTML=`<div class="glassbrand">🏢 ${FACTORY.title}</div><button class="glassclose" onclick="document.body.classList.remove('navopen')">✕</button><button class="logout" onclick="logout()">🚪 ออกจากระบบ</button><div class="glassver">✨ Glassy Sidebar • V47 — BOM: วัตถุดิบจาก Sheet ล้วน + เพิ่มวัตถุดิบใหม่ใน Popup ได้ + หน่วยพิมพ์เองได้ทั้งระบบ</div>`+NAV.filter(n=>canSeeMenu(n.k)).map(n=>{let h='';if(n.g!==g){g=n.g;h=`<h4>${g.toUpperCase()}</h4>`;}return h+`<button class="${CURRENT===n.k?'active':''}" onclick="go('${n.k}')">${n.i} ${n.t}</button>`;}).join('');}
+function renderNav(){let g='';document.getElementById('nav').innerHTML=`<div class="glassbrand">🏢 ${FACTORY.title}</div><button class="glassclose" onclick="document.body.classList.remove('navopen')">✕</button><button class="logout" onclick="logout()">🚪 ออกจากระบบ</button><div class="glassver">✨ Glassy Sidebar • V48 — แก้ทางตัน: Stock ว่างแล้วกดเพิ่มวัตถุดิบใหม่ไม่ได้ → เปิดกล่องกรอกให้เลย + ปุ่มเพิ่มวัตถุดิบใหม่แบบกดตรงๆ</div>`+NAV.filter(n=>canSeeMenu(n.k)).map(n=>{let h='';if(n.g!==g){g=n.g;h=`<h4>${g.toUpperCase()}</h4>`;}return h+`<button class="${CURRENT===n.k?'active':''}" onclick="go('${n.k}')">${n.i} ${n.t}</button>`;}).join('');}
 function go(k){if(!canSeeMenu(k)){toast('⛔ แพ็กเกจของคุณไม่มีเมนูนี้');return;}CURRENT=k;document.body.classList.remove('navopen');render();}
 function render(){refreshUnitList();if(!applySession())return;if(!canSeeMenu(CURRENT))CURRENT='dashboard';renderNav();if(LAST_SAVE){document.getElementById('page').innerHTML='';} const el=document.getElementById('page');if(CURRENT==='dashboard')el.innerHTML=pageDashboard();else if(CURRENT==='orders')el.innerHTML=pageOrders();else if(CURRENT==='products')el.innerHTML=pageProducts();else if(CURRENT==='documents')el.innerHTML=pageDocuments();else if(CURRENT==='bom')el.innerHTML=pageBOM();else if(CURRENT==='stock')el.innerHTML=pageStock();else if(CURRENT==='customers')el.innerHTML=pageCustomers();else if(CURRENT==='suppliers')el.innerHTML=pageSuppliers();else if(CURRENT==='production')el.innerHTML=pageProduction();else if(CURRENT==='accounting')el.innerHTML=pageAccounting();else if(CURRENT==='users')el.innerHTML=pageUsers();else if(CURRENT==='factory')el.innerHTML=pageFactory();else if(CURRENT==='database')el.innerHTML=pageDatabase();else if(CURRENT==='packages')el.innerHTML=pagePackages();else if(CURRENT==='settings')el.innerHTML=pageSettings();if(CURRENT==='database'){document.querySelectorAll('input[name="dbMode"]').forEach(r=>{r.onchange=dbModeChange;});dbModeChange();}
   if(SEARCH_FOCUS&&FILTER.q){const sb=document.getElementById('searchBox');if(sb){sb.focus();try{sb.setSelectionRange(sb.value.length,sb.value.length);}catch(e){}}}
@@ -472,13 +472,13 @@ function showCalcDoc(){if(!CALC_DOC)return alert('กด “คำนวณ” �
 let BOM_MODE='add';let BOM_STAGE=[];let BOM_ORIG_MAT='';
 function allUnits(){const base=['กก.','กรัม','ลิตร','มล.','ใบ','ถุง','กล่อง','ชิ้น','มัด','ขวด','กระปุก','แพ็ค','ลัง','ก้อน','ตัน','กระสอบ','ถัง'];const fromData=[];['Products','Stock','BOM','Orders'].forEach(k=>{dataFor(k).forEach(r=>{if(r.unit)fromData.push(String(r.unit));});});return [...new Set([...fromData,...base])];}
 function refreshUnitList(){const dl=document.getElementById('unitList');if(dl)dl.innerHTML=allUnits().map(u=>`<option value="${u}">`).join('');}
-function matOptions(current){const mats=[...new Set(dataFor('Stock').map(s=>s.name).filter(Boolean))].sort();if(current&&!mats.includes(current))mats.unshift(current);return mats.map(m=>`<option value="${m}">${m}</option>`).join('')+`<option value="__NEW__">➕ เพิ่มวัตถุดิบใหม่...</option>`;}
+function matOptions(current){const mats=[...new Set(dataFor('Stock').map(s=>s.name).filter(Boolean))].sort();if(current&&!mats.includes(current))mats.unshift(current);return `<option value="">— เลือกวัตถุดิบ —</option>`+mats.map(m=>`<option value="${m}">${m}</option>`).join('')+`<option value="__NEW__">➕ เพิ่มวัตถุดิบใหม่...</option>`;}
 function openBOMPopup(mode,code,mat){
   const pr=dataFor('Products').find(x=>x.code===code)||{code:code,name:''};
   BOM_MODE=mode;BOM_STAGE=[];
   document.getElementById('popProd').value=pr.name||'';
   document.getElementById('popCode').value=code;
-  document.getElementById('popMat').innerHTML=matOptions(mode==='edit'?mat:'');document.getElementById('newMatBox').style.display='none';
+  document.getElementById('popMat').innerHTML=matOptions(mode==='edit'?mat:'');document.getElementById('newMatBox').style.display='none';if(mode!=='edit'&&dataFor('Stock').filter(s=>s.name).length===0){document.getElementById('bomPopHint').textContent='ยังไม่มีวัตถุดิบในสต็อก — เพิ่มวัตถุดิบตัวแรกด้านล่างได้เลย แล้วค่อยกด “เพิ่มวัตถุดิบตัวนี้เข้าในรายการ”';setTimeout(openNewMaterialBox,80);}
   if(mode==='edit'){
     const rows=dataFor('BOM');const i=rows.findIndex(b=>b.code===code&&b.material===mat);if(i<0)return alert('ไม่เจอสูตรนี้');
     BOM_EDIT=i;const b=rows[i];BOM_ORIG_MAT=b.material;
@@ -501,6 +501,7 @@ function openBOMPopup(mode,code,mat){
   document.getElementById('bomPopErr').textContent='';
   document.getElementById('bomModal').classList.add('open');
 }
+function openNewMaterialBox(){document.getElementById('popMat').value='__NEW__';document.getElementById('newMatBox').style.display='block';document.getElementById('bomPopErr').textContent='';setTimeout(()=>document.getElementById('newMatName').focus(),50);}
 function onMatChange(){const v=document.getElementById('popMat').value;document.getElementById('newMatBox').style.display=(v==='__NEW__')?'block':'none';if(v==='__NEW__'){setTimeout(()=>document.getElementById('newMatName').focus(),50);}}
 function cancelNewMaterial(){document.getElementById('newMatBox').style.display='none';document.getElementById('popMat').value='';}
 async function saveNewMaterial(){const name=(document.getElementById('newMatName').value||'').trim();const unit=(document.getElementById('newMatUnit').value||'กก.').trim()||'กก.';const qty=Number(document.getElementById('newMatQty').value||0);const min=Number(document.getElementById('newMatMin').value||0);const err=document.getElementById('newMatErr');if(!name){err.textContent='⚠️ ใส่ชื่อวัตถุดิบก่อน';return;}if(dataFor('Stock').some(s=>String(s.name)===name)){err.textContent='⚠️ มีวัตถุดิบชื่อนี้ในสต็อกแล้ว — เลือกจากรายการได้เลย';return;}err.textContent='';const row={code:'RM-'+String(Date.now()).slice(-4),name:name,qty:qty,unit:unit,min:min,status:qty<min?'วัตถุดิบใกล้หมด':'ปกติ',exp:'-'};if(!API){DEMO.Stock.push(row);}else{const res=await bomApi('saveRow',{sheet:'Stock',row:row});if(!res.ok){err.textContent='❌ บันทึกไม่สำเร็จ: '+(res.error||'');return;}await loadAll();}document.getElementById('popMat').innerHTML=matOptions(name);document.getElementById('popMat').value=name;document.getElementById('newMatBox').style.display='none';toast('เพิ่มวัตถุดิบใหม่แล้ว: '+name+' ('+qty+' '+unit+')');}
@@ -512,7 +513,7 @@ function renderStageBOM(){
 function stageBOM(){
   const mat=document.getElementById('popMat').value;const per=Number(document.getElementById('popPer').value||0);const unit=document.getElementById('popUnit').value;
   const err=document.getElementById('bomPopErr');
-  if(!mat||mat==='__NEW__'){err.textContent='⚠️ กด “บันทึกวัตถุดิบใหม่” ให้เสร็จก่อน แล้วค่อยเพิ่มเข้าในรายการ';return;}
+  if(mat==='__NEW__'){openNewMaterialBox();err.textContent='⚠️ กรอกชื่อวัตถุดิบใหม่ด้านล่าง แล้วกด “บันทึกวัตถุดิบใหม่” ก่อน';return;}if(!mat){err.textContent='⚠️ เลือกวัตถุดิบก่อน หรือกด “➕ เพิ่มวัตถุดิบใหม่”';return;}
   if(per<=0){err.textContent='⚠️ ใส่ “ต่อ 1 หน่วย” มากกว่า 0';return;}
   if(BOM_STAGE.some(s=>s.material===mat)){err.textContent='⚠️ วัตถุดิบนี้อยู่ในรายการแล้ว — ถ้าจะเปลี่ยนปริมาณ ให้ลบตัวเดิมออกก่อน';return;}
   err.textContent='';BOM_STAGE.push({material:mat,per,unit});renderStageBOM();
