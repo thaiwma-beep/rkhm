@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="th"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>OK1 ERP — ระบบจัดการร้านผลิตอาหาร • Glassy Sidebar V28 — แก้ปุ่มลบ + ช่องค้นหา</title>
+<title>OK1 ERP — ระบบจัดการร้านผลิตอาหาร • Glassy Sidebar V36 — ล็อคยอดเดือนเป็นสวิตช์ ปิด/เปิด</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:'Segoe UI',Tahoma,sans-serif;background:linear-gradient(135deg,#e9e1ff 0%,#f4f1ff 35%,#ffe9f0 70%,#e6f7ff 100%);background-attachment:fixed;color:#22123e}
 a{color:#5b2ea6}header{background:#22123e;color:#fff;padding:14px 18px;display:flex;justify-content:space-between;gap:12px;align-items:center;position:sticky;top:0;z-index:10;flex-wrap:wrap}
@@ -55,6 +55,28 @@ label .req{color:#c00}
  table tbody td:last-child{border-bottom:0}
  table tbody td:first-child{font-weight:800;color:#22123e}
 }
+#userModal{display:none;position:fixed;inset:0;z-index:120;background:rgba(34,18,62,.45);align-items:center;justify-content:center;padding:16px}
+#userModal.open{display:flex}
+#supModal{display:none;position:fixed;inset:0;z-index:120;background:rgba(34,18,62,.45);align-items:center;justify-content:center;padding:16px}
+#supModal.open{display:flex}
+#custModal{display:none;position:fixed;inset:0;z-index:120;background:rgba(34,18,62,.45);align-items:center;justify-content:center;padding:16px}
+#custModal.open{display:flex}
+#prodModal{display:none;position:fixed;inset:0;z-index:120;background:rgba(34,18,62,.45);align-items:center;justify-content:center;padding:16px}
+#prodModal.open{display:flex}
+#ordModal{display:none;position:fixed;inset:0;z-index:120;background:rgba(34,18,62,.45);align-items:center;justify-content:center;padding:16px}
+#ordModal.open{display:flex}
+#accModal{display:none;
+.switch{position:relative;display:inline-flex;align-items:center;gap:8px;cursor:pointer;user-select:none;white-space:nowrap}
+.switch input{position:absolute;opacity:0;pointer-events:none}
+.switch .track{width:46px;height:26px;border-radius:999px;background:#c9c2d8;transition:.18s;flex:none;position:relative;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.switch .track:after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.18s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.switch input:checked + .track{background:#5b2d8e}
+.switch input:checked + .track:after{left:23px}
+.switch input:disabled + .track{opacity:.45;cursor:not-allowed}
+.switch .sw-label{font-size:13px;font-weight:700;color:#3a2a55}
+.switch input:checked ~ .sw-label{color:#5b2d8e}
+position:fixed;inset:0;z-index:120;background:rgba(34,18,62,.45);align-items:center;justify-content:center;padding:16px}
+#accModal.open{display:flex}
 #bomModal{display:none;position:fixed;inset:0;z-index:120;background:rgba(34,18,62,.45);align-items:center;justify-content:center;padding:16px}
 #bomModal.open{display:flex}
 #docModal{display:none;position:fixed;inset:0;z-index:120;background:rgba(34,18,62,.45);align-items:center;justify-content:center;padding:16px}
@@ -92,7 +114,48 @@ body.navopen #navOverlay{display:block}
 <main>
 <div id="page"></div>
 </main></div>
-</div><div id="bomModal" onclick="if(event.target===this)closeBOMPopup()"><div class="doc-paper"><div class="flex" style="justify-content:space-between"><h3 style="margin:0" id="bomPopTitle">สูตรผลิต</h3><button class="btn small ghost" onclick="closeBOMPopup()">✕ ปิด</button></div>
+</div><div id="userModal" onclick="if(event.target===this)closeUserPopup()"><div class="doc-paper"><div class="flex" style="justify-content:space-between"><h3 style="margin:0" id="userPopTitle">ผู้ใช้</h3><button class="btn small ghost" onclick="closeUserPopup()">✕ ปิด</button></div>
+<p class="muted" id="userPopHint" style="margin:8px 0"></p>
+<div class="row r2"><div><label>ชื่อผู้ใช้ (ล็อกอิน) <span class="req">*</span></label><input id="popUser" placeholder="เช่น somchai"></div><div><label>ชื่อที่แสดง <span class="req">*</span></label><input id="popUName" placeholder="เช่น สมชาย"></div></div>
+<div class="row r2"><div><label>บทบาท <span class="req">*</span></label><select id="popURole"><option value="admin">แอดมิน</option><option value="staff">คนผลิต</option><option value="accounting">สำนักงานบัญชี</option><option value="owner">เจ้าของ</option></select></div><div><label>รหัสผ่าน <span class="req">*</span></label><input id="popUPass" type="password" placeholder="เช่น 5555"></div></div>
+<div class="card" style="margin-top:12px"><b>รายละเอียดสิทธิ์ของบทบาทนี้</b><div class="muted" id="popRoleNote" style="margin-top:6px"></div></div>
+<div class="flex" style="margin-top:14px"><button class="btn" id="userPopSaveBtn" onclick="saveUserPopup()">💾 บันทึก</button><button class="btn ghost" onclick="closeUserPopup()">ยกเลิก</button></div>
+<div class="muted" id="userPopErr" style="margin-top:8px;color:#a00;font-weight:700"></div></div></div><div id="supModal" onclick="if(event.target===this)closeSupPopup()"><div class="doc-paper"><div class="flex" style="justify-content:space-between"><h3 style="margin:0" id="supPopTitle">ซัพพลายเออร์</h3><button class="btn small ghost" onclick="closeSupPopup()">✕ ปิด</button></div>
+<p class="muted" id="supPopHint" style="margin:8px 0"></p>
+<div class="row r2"><div><label>ชื่อซัพพลายเออร์ <span class="req">*</span></label><input id="popSupName" placeholder="เช่น ซัพพลายเออร์ หมูสด"></div><div><label>เบอร์หลัก <span class="req">*</span></label><input id="popSupPhone" placeholder="เช่น 081-234-5678"></div></div>
+<div class="row r2"><div><label>เครดิต</label><select id="popSupCredit"><option>เงินสด</option><option>เครดิต 7 วัน</option><option>เครดิต 14 วัน</option><option>เครดิต 30 วัน</option></select></div><div><label>สถานะ</label><select id="popSupStatus"><option>ใช้งาน</option><option>พักการสั่งซื้อ</option></select></div></div>
+<div class="card" style="margin-top:12px"><b>รายละเอียด</b><div class="muted" id="popSupNote" style="margin-top:6px"></div></div>
+<div class="flex" style="margin-top:14px"><button class="btn" id="supPopSaveBtn" onclick="saveSupPopup()">💾 บันทึก</button><button class="btn ghost" onclick="closeSupPopup()">ยกเลิก</button></div>
+<div class="muted" id="supPopErr" style="margin-top:8px;color:#a00;font-weight:700"></div></div></div><div id="custModal" onclick="if(event.target===this)closeCustPopup()"><div class="doc-paper"><div class="flex" style="justify-content:space-between"><h3 style="margin:0" id="custPopTitle">ลูกค้า</h3><button class="btn small ghost" onclick="closeCustPopup()">✕ ปิด</button></div>
+<p class="muted" id="custPopHint" style="margin:8px 0"></p>
+<div class="row r2"><div><label>ชื่อลูกค้า <span class="req">*</span></label><input id="popCustName" placeholder="เช่น อารีย์"></div><div><label>ประเภทลูกค้า</label><select id="popCustType"><option>ปลีก</option><option>เครดิต</option></select></div></div>
+<div class="row r2"><div><label>เบอร์หลัก <span class="req">*</span></label><input id="popCustPhone" placeholder="เช่น 081-234-5678"></div><div><label>จังหวัด</label><input id="popCustProv" value="กรุงเทพมหานคร"></div></div>
+<div><label>ที่อยู่</label><textarea id="popCustAddr" rows="2" placeholder="เช่น หมู่ 1 ถนน..."></textarea></div>
+<div class="row r2" style="margin-top:10px"><div><label>สถานะ</label><select id="popCustStatus"><option>ใช้งาน</option><option>พักการสั่งซื้อ</option></select></div><div></div></div>
+<div class="card" style="margin-top:12px"><b>รายละเอียด</b><div class="muted" id="popCustNote" style="margin-top:6px"></div></div>
+<div class="flex" style="margin-top:14px"><button class="btn" id="custPopSaveBtn" onclick="saveCustPopup()">💾 บันทึก</button><button class="btn ghost" onclick="closeCustPopup()">ยกเลิก</button></div>
+<div class="muted" id="custPopErr" style="margin-top:8px;color:#a00;font-weight:700"></div></div></div><div id="prodModal" onclick="if(event.target===this)closeProdPopup()"><div class="doc-paper"><div class="flex" style="justify-content:space-between"><h3 style="margin:0" id="prodPopTitle">สินค้า</h3><button class="btn small ghost" onclick="closeProdPopup()">✕ ปิด</button></div>
+<p class="muted" id="prodPopHint" style="margin:8px 0"></p>
+<div class="row r2"><div><label>รหัสสินค้า <span class="req">*</span></label><input id="popProdCode" placeholder="เช่น P-004"></div><div><label>ชื่อสินค้า <span class="req">*</span></label><input id="popProdName" placeholder="เช่น น้ำพริกเผา"></div></div>
+<div class="row r3"><div><label>ราคา (บาท) <span class="req">*</span></label><input id="popProdPrice" type="number" min="0" value="150"></div><div><label>หน่วย</label><input id="popProdUnit" value="กระปุก"></div><div><label>สต็อกตั้งต้น / ปรับสต็อก</label><input id="popProdStock" type="number" min="0" value="0"></div></div>
+<div class="row r2" style="margin-top:10px"><div><label>สถานะ</label><select id="popProdStatus"><option>ใช้งาน</option><option>หยุดขาย</option></select></div><div></div></div>
+<div class="card" style="margin-top:12px"><b>รายละเอียด</b><div class="muted" id="popProdNote" style="margin-top:6px"></div></div>
+<div class="flex" style="margin-top:14px"><button class="btn" id="prodPopSaveBtn" onclick="saveProdPopup()">💾 บันทึก</button><button class="btn ghost" onclick="closeProdPopup()">ยกเลิก</button></div>
+<div class="muted" id="prodPopErr" style="margin-top:8px;color:#a00;font-weight:700"></div></div></div><div id="ordModal" onclick="if(event.target===this)closeOrdPopup()"><div class="doc-paper"><div class="flex" style="justify-content:space-between"><h3 style="margin:0" id="ordPopTitle">ออเดอร์</h3><button class="btn small ghost" onclick="closeOrdPopup()">✕ ปิด</button></div>
+<p class="muted" id="ordPopHint" style="margin:8px 0"></p>
+<div class="row r2"><div><label>ลูกค้า <span class="req">*</span></label><select id="popOrdCust"></select></div><div><label>สินค้า <span class="req">*</span></label><select id="popOrdProd"></select></div></div>
+<div class="row r3"><div><label>จำนวน <span class="req">*</span></label><input id="popOrdQty" type="number" min="1" value="10"></div><div><label>ช่องทาง</label><select id="popOrdChannel"><option>เงินสด</option><option>เครดิต</option></select></div><div><label>สถานะ</label><select id="popOrdStatus"><option>รอคอนเฟิร์ม</option><option>รอผลิต</option><option>ส่งแล้ว</option><option>สำเร็จ</option><option>ยกเลิก</option></select></div></div>
+<div class="row r2" style="margin-top:10px"><div><label>วันจัดส่ง</label><input id="popOrdDelDate" type="date"></div><div><label>หมายเหตุจัดส่ง</label><input id="popOrdDelNote" placeholder="เช่น ส่งก่อนเที่ยง"></div></div>
+<div class="card" style="margin-top:12px"><b>รายละเอียด</b><div class="muted" id="popOrdNote" style="margin-top:6px"></div></div>
+<div class="flex" style="margin-top:14px"><button class="btn" id="ordPopSaveBtn" onclick="saveOrdPopup()">💾 บันทึก</button><button class="btn ghost" onclick="closeOrdPopup()">ยกเลิก</button></div>
+<div class="muted" id="ordPopErr" style="margin-top:8px;color:#a00;font-weight:700"></div></div></div><div id="accModal" onclick="if(event.target===this)closeAccPopup()"><div class="doc-paper"><div class="flex" style="justify-content:space-between"><h3 style="margin:0" id="accPopTitle">ยอดเดือน</h3><button class="btn small ghost" onclick="closeAccPopup()">✕ ปิด</button></div>
+<p class="muted" id="accPopHint" style="margin:8px 0"></p>
+<div class="row r2"><div><label>เดือน <span class="req">*</span></label><input id="popAccMonth" type="month"></div><div><label>ล็อคยอดเดือนนี้</label><br><label class="switch" style="margin-top:6px"><input type="checkbox" id="popAccLocked"><span class="track"></span><span class="sw-label" id="popAccLockedLabel">ปิด — ยังแก้ได้</span></label></div></div>
+<div class="row r2"><div><label>รายรับ (บาท) <span class="req">*</span></label><input id="popAccIncome" type="number" min="0" value="0"></div><div><label>รายจ่าย (บาท) <span class="req">*</span></label><input id="popAccExpense" type="number" min="0" value="0"></div></div>
+<div><label>หมายเหตุ</label><input id="popAccNote" placeholder="เช่น รอส่งต่อสำนักงานบัญชี"></div>
+<div class="card" style="margin-top:12px"><b>รายละเอียด</b><div class="muted" id="popAccNote" style="margin-top:6px"></div></div>
+<div class="flex" style="margin-top:14px"><button class="btn" id="accPopSaveBtn" onclick="saveAccPopup()">💾 บันทึก</button><button class="btn gold" id="accPopUnlockBtn" onclick="unlockFromPopup()" style="display:none">🔓 ปลดล็อคเดือนนี้</button><button class="btn ghost" onclick="closeAccPopup()">ยกเลิก</button></div>
+<div class="muted" id="accPopErr" style="margin-top:8px;color:#a00;font-weight:700"></div></div></div><div id="bomModal"       onclick="if(event.target===this)closeBOMPopup()"><div class="doc-paper"><div class="flex" style="justify-content:space-between"><h3 style="margin:0" id="bomPopTitle">สูตรผลิต</h3><button class="btn small ghost" onclick="closeBOMPopup()">✕ ปิด</button></div>
 <p class="muted" id="bomPopHint" style="margin:8px 0"></p>
 <div class="row r2"><div><label>สินค้า</label><input id="popProd" disabled></div><div><label>รหัสสินค้า</label><input id="popCode" disabled></div></div>
 <div class="row r3"><div><label>วัตถุดิบ <span class="req">*</span></label><select id="popMat"></select></div><div><label>ต่อ 1 หน่วย <span class="req">*</span></label><input id="popPer" type="number" step="0.01" min="0.01" value="0.10"></div><div><label>หน่วย</label><select id="popUnit"><option>กก.</option><option>ใบ</option><option>ถุง</option><option>ขวด</option><option>ชิ้น</option></select></div></div>
@@ -204,7 +267,7 @@ const NAV=[
  {k:'settings',t:'ตั้งค่าเชื่อม Sheet',i:'⚙️',g:'ตั้งค่า'},
 ];
 function logout(){if(!confirm('ออกจากระบบใช่ไหม?'))return;sessionStorage.removeItem('ok1_session');CURRENT_USER=null;LAST_SAVE='';LAST_ADDED='';document.getElementById('loginUser').value='';document.getElementById('loginPass').value='';document.body.classList.remove('navopen');applySession();}
-function renderNav(){let g='';document.getElementById('nav').innerHTML=`<button class="glassclose" onclick="document.body.classList.remove('navopen')">✕</button><button class="logout" onclick="logout()">🚪 ออกจากระบบ</button><div class="glassver">✨ Glassy Sidebar • V28 — แก้ปุ่มลบ + ช่องค้นหา</div>`+NAV.map(n=>{let h='';if(n.g!==g){g=n.g;h=`<h4>${g.toUpperCase()}</h4>`;}return h+`<button class="${CURRENT===n.k?'active':''}" onclick="go('${n.k}')">${n.i} ${n.t}</button>`;}).join('');}
+function renderNav(){let g='';document.getElementById('nav').innerHTML=`<button class="glassclose" onclick="document.body.classList.remove('navopen')">✕</button><button class="logout" onclick="logout()">🚪 ออกจากระบบ</button><div class="glassver">✨ Glassy Sidebar • V36 — ล็อคยอดเดือนเป็นสวิตช์ ปิด/เปิด</div>`+NAV.map(n=>{let h='';if(n.g!==g){g=n.g;h=`<h4>${g.toUpperCase()}</h4>`;}return h+`<button class="${CURRENT===n.k?'active':''}" onclick="go('${n.k}')">${n.i} ${n.t}</button>`;}).join('');}
 function go(k){CURRENT=k;document.body.classList.remove('navopen');render();}
 function render(){if(!applySession())return;renderNav();if(LAST_SAVE){document.getElementById('page').innerHTML='';} const el=document.getElementById('page');if(CURRENT==='dashboard')el.innerHTML=pageDashboard();else if(CURRENT==='orders')el.innerHTML=pageOrders();else if(CURRENT==='products')el.innerHTML=pageProducts();else if(CURRENT==='documents')el.innerHTML=pageDocuments();else if(CURRENT==='bom')el.innerHTML=pageBOM();else if(CURRENT==='stock')el.innerHTML=pageStock();else if(CURRENT==='customers')el.innerHTML=pageCustomers();else if(CURRENT==='suppliers')el.innerHTML=pageSuppliers();else if(CURRENT==='production')el.innerHTML=pageProduction();else if(CURRENT==='accounting')el.innerHTML=pageAccounting();else if(CURRENT==='users')el.innerHTML=pageUsers();else if(CURRENT==='settings')el.innerHTML=pageSettings();if(SEARCH_FOCUS&&FILTER.q){const sb=document.getElementById('searchBox');if(sb){sb.focus();try{sb.setSelectionRange(sb.value.length,sb.value.length);}catch(e){}}}
 if(LAST_SAVE){el.innerHTML=`<div id="saveBanner">✅ ${LAST_SAVE} <button class="btn small ghost" style="float:right" onclick="LAST_SAVE='';render()">ปิด</button></div>`+el.innerHTML;}
@@ -230,14 +293,85 @@ function pageDashboard(){
 }
 function pageOrders(){
  const rows=filterRows(dataFor('Orders'),['customer','product','no','status']);
+ const canManage=(ROLE==='owner'||ROLE==='admin');
+ const addBtn=canManage?`<button class="btn gold" onclick="openOrdPopup('add')">➕ เพิ่มออเดอร์ใหม่</button>`:`<p class="muted">🔒 เพิ่ม / แก้ไข / ลบออเดอร์ได้เฉพาะเจ้าของกับแอดมิน — บัญชีนี้คือบทบาท <b>${ROLE}</b> ดูรายการ + เลื่อนสถานะได้อย่างเดียว</p>`;
  return `<h1>🧾 ออเดอร์ / ขาย</h1><p class="muted">ช่องทาง: เงินสด / เครดิต • สถานะ: รอคอนเฟิร์ม → รอผลิต → ส่งแล้ว → สำเร็จ</p>${searchBar(['รอคอนเฟิร์ม','รอผลิต','ส่งแล้ว','สำเร็จ','ยกเลิก'])}
- <div class="card"><h3>➕ เพิ่มออเดอร์ใหม่</h3><div class="row r4"><div><label>ลูกค้า <span class="req">*</span></label><select id="oCustomer">${dataFor('Customers').map(c=>`<option>${c.name}</option>`).join('')||'<option>— ยังไม่มีลูกค้า —</option>'}</select><span class="field-err" id="oCustomerErr"></span><small class="muted">เลือกจากทะเบียนลูกค้า — ถ้ายังไม่มีชื่อ ไปเพิ่มที่เมนูลูกค้าก่อน</small></div><div><label>สินค้า <span class="req">*</span></label><select id="oProduct">${dataFor('Products').map(pr=>`<option>${pr.name}</option>`).join('')}</select><span class="field-err" id="oProductErr"></span><small class="muted">เลือกจากทะเบียนสินค้า — ราคาดึงตามทะเบียน</small></div><div><label>จำนวน <span class="req">*</span></label><input id="oQty" type="number" value="10" min="1" oninput="this.value=this.value.replace(/[^0-9]/g,'')"><span class="field-err" id="oQtyErr"></span></div><div><label>ช่องทาง</label><select id="oChannel"><option>เงินสด</option><option>เครดิต</option></select></div></div><br><button class="btn" onclick="addOrder()">บันทึกออเดอร์</button> <span id="oMsg"></span></div>
- <div class="card"><h3>รายการทั้งหมด (${rows.length})</h3>${table(['วันที่','เลขที่','ลูกค้า','สินค้า','จำนวน','ยอด','ช่องทาง','สถานะ','จัดการ'],rows.map((o,i)=>[o.date,o.no,o.customer,o.product,o.qty+' '+(o.unit||''),money(o.total),o.channel||'',badge(o.status),`<button class="btn small" onclick="changeStatus('Orders',${i})">เลื่อนสถานะ →</button>`]))}</div>`;
+ <div class="card">${addBtn}<p class="muted" style="margin-top:8px">กด ✏️ แก้ไข ที่แถวไหน จะเปิด Popup แสดงรายละเอียดของออเดอร์นั้นให้แก้ — เปลี่ยนช่องทาง / สถานะ / จำนวน / วันจัดส่งได้ในที่เดียว</p></div>
+ <div class="card"><h3>รายการทั้งหมด (${rows.length})</h3>${table(['วันที่','เลขที่','ลูกค้า','สินค้า','จำนวน','ยอด','ช่องทาง','สถานะ','จัดการ'],rows.map(o=>[o.date,o.no,o.customer,o.product,o.qty+' '+(o.unit||''),money(o.total),o.channel||'',badge(o.status),`<button class="btn small gold" onclick="openOrdPopup('edit','${String(o.no).replace(/'/g,"\\'")}')">✏️ แก้ไข</button> <button class="btn small" onclick="advanceStatus('${String(o.no).replace(/'/g,"\\'")}')">เลื่อนสถานะ →</button>${canManage?` <button class="btn small danger" onclick="deleteOrder('${String(o.no).replace(/'/g,"\\'")}')">🗑️ ลบ</button>`:''}`]))}</div>`;
 }
+let PROD_EDIT_CODE='';
+function prodNote(){const price=Number(document.getElementById('popProdPrice').value||0);const stock=Number(document.getElementById('popProdStock').value||0);const unit=document.getElementById('popProdUnit').value||'';const name=document.getElementById('popProdName').value||'';const bomN=dataFor('BOM').filter(b=>b.product===name).length;return 'มูลค่าสต็อกตอนนี้: '+money(price*stock)+' ('+money(price)+' × '+stock+' '+unit+')'+(PROD_EDIT_CODE&&bomN?'<br>⚠️ สินค้านี้มีสูตร BOM อยู่ '+bomN+' แถว — ถ้าเปลี่ยนชื่อสินค้า สูตรจะไม่ตามไปด้วย ต้องไปแก้ชื่อในเมนู BOM ด้วย':(PROD_EDIT_CODE?'':'<br>เพิ่มสินค้าแล้ว จะเลือกสินค้านี้ตอนเปิดออเดอร์ / สั่งผลิตได้ทันที'));}
 function pageProducts(){
  const rows=filterRows(dataFor('Products'),['name','code']);
- return `<h1>🥫 สินค้า</h1>${searchBar(['ใช้งาน'])}<div class="card"><h3>รายการสินค้า (${rows.length})</h3>${table(['รหัส','สินค้า','หน่วย','ราคา','สต็อก','สถานะ'],rows.map(p=>[p.code,p.name,p.unit,money(p.price),p.stock+' '+p.unit,badge(p.status)]))}</div>
- <div class="card"><h3>➕ เพิ่มสินค้า</h3><div class="row r3"><div><label>ชื่อสินค้า <span class="req">*</span></label><input id="pName" placeholder="เช่น น้ำพริกเผา"></div><div><label>ราคา <span class="req">*</span></label><input id="pPrice" type="number" value="150" min="1"></div><div><label>หน่วย</label><input id="pUnit" value="กระปุก"></div></div><br><button class="btn" onclick="addRow('Products')">บันทึกสินค้า</button></div>`;
+ const canManage=(ROLE==='owner'||ROLE==='admin');
+ const addBtn=canManage?`<button class="btn gold" onclick="openProdPopup('add')">➕ เพิ่มสินค้า</button>`:`<p class="muted">🔒 เพิ่ม / แก้ไข / ลบสินค้าได้เฉพาะเจ้าของกับแอดมิน — บัญชีนี้คือบทบาท <b>${ROLE}</b> ดูรายชื่อได้อย่างเดียว</p>`;
+ return `<h1>🥫 สินค้า</h1>${searchBar(['ใช้งาน'])}<div class="card">${addBtn}<p class="muted" style="margin-top:8px">กด ✏️ แก้ไข ที่แถวไหน จะเปิด Popup แสดงรายละเอียดของสินค้านั้นให้แก้</p></div><div class="card"><h3>รายการสินค้า (${rows.length})</h3>${table(['รหัส','สินค้า','หน่วย','ราคา','สต็อก','สถานะ',canManage?'จัดการ':''],rows.map(pr=>[pr.code,pr.name,pr.unit,money(pr.price),pr.stock+' '+pr.unit,badge(pr.status),canManage?`<button class="btn small gold" onclick="openProdPopup('edit','${String(pr.code).replace(/'/g,"\\'")}')">✏️ แก้ไข</button> <button class="btn small danger" onclick="deleteProduct('${String(pr.code).replace(/'/g,"\\'")}')">🗑️ ลบ</button>`:'']))}</div>`;
+}
+function openProdPopup(mode,code){
+  const err=document.getElementById('prodPopErr');err.textContent='';
+  ['popProdPrice','popProdStock','popProdUnit','popProdName'].forEach(id=>{document.getElementById(id).oninput=prodNote;});
+  if(mode==='edit'){
+    const pr=dataFor('Products').find(x=>String(x.code)===String(code));if(!pr)return alert('ไม่เจอสินค้านี้');
+    PROD_EDIT_CODE=pr.code;
+    document.getElementById('popProdCode').value=pr.code;document.getElementById('popProdCode').disabled=true;
+    document.getElementById('popProdName').value=pr.name;document.getElementById('popProdPrice').value=pr.price??'';document.getElementById('popProdUnit').value=pr.unit||'กระปุก';document.getElementById('popProdStock').value=pr.stock??0;document.getElementById('popProdStatus').value=pr.status||'ใช้งาน';
+    document.getElementById('prodPopTitle').textContent='✏️ แก้ไขสินค้า: '+pr.name;
+    document.getElementById('prodPopHint').textContent='กำลังแก้ไข: '+pr.code+' — '+pr.name+' • รหัสสินค้าล็อคไว้ แก้ไม่ได้ กันข้อมูลหลงสินค้า';
+    document.getElementById('prodPopSaveBtn').textContent='💾 บันทึกการแก้ไข';
+  }else{
+    PROD_EDIT_CODE='';
+    document.getElementById('popProdCode').value='';document.getElementById('popProdCode').disabled=false;
+    document.getElementById('popProdName').value='';document.getElementById('popProdPrice').value=150;document.getElementById('popProdUnit').value='กระปุก';document.getElementById('popProdStock').value=0;document.getElementById('popProdStatus').value='ใช้งาน';
+    document.getElementById('prodPopTitle').textContent='➕ เพิ่มสินค้าใหม่';
+    document.getElementById('prodPopHint').textContent='เพิ่มแล้วเลือกสินค้านี้ตอนเปิดออเดอร์ / สั่งผลิตได้ทันที';
+    document.getElementById('prodPopSaveBtn').textContent='💾 บันทึกสินค้า';
+  }
+  prodNote();
+  document.getElementById('prodModal').classList.add('open');
+  setTimeout(()=>document.getElementById('popProdCode').focus(),50);
+}
+function closeProdPopup(){document.getElementById('prodModal').classList.remove('open');PROD_EDIT_CODE='';}
+async function saveProdPopup(){
+  const code=document.getElementById('popProdCode').value.trim().toUpperCase();
+  const name=document.getElementById('popProdName').value.trim();
+  const price=Number(document.getElementById('popProdPrice').value);
+  const unit=document.getElementById('popProdUnit').value.trim()||'กระปุก';
+  const stock=Number(document.getElementById('popProdStock').value);
+  const status=document.getElementById('popProdStatus').value;
+  const err=document.getElementById('prodPopErr');err.textContent='';
+  if(!code||!name){err.textContent='⚠️ กรอก รหัสสินค้า / ชื่อสินค้า ให้ครบก่อน';return;}
+  if(!(price>=0)){err.textContent='⚠️ กรอกราคาเป็นตัวเลข 0 ขึ้นไป';return;}
+  if(!(stock>=0)){err.textContent='⚠️ กรอกสต็อกเป็นตัวเลข 0 ขึ้นไป';return;}
+  const rows=dataFor('Products');
+  if(!PROD_EDIT_CODE&&rows.some(pr=>String(pr.code).toUpperCase()===code)){err.textContent='⚠️ มีสินค้ารหัส “'+code+'” อยู่แล้ว — เปลี่ยนรหัส หรือกดแก้ไขที่แถวนั้นแทน';return;}
+  const row={code:code,name:name,unit:unit,price:price,stock:stock,status:status};
+  if(!API){
+    if(!PROD_EDIT_CODE){DEMO.Products.push(row);toast('เพิ่มสินค้าแล้ว: '+name+' ('+code+')');}
+    else{const k=DEMO.Products.findIndex(pr=>String(pr.code)===String(PROD_EDIT_CODE));if(k>=0)DEMO.Products[k]=row;toast('บันทึกการแก้ไขแล้ว: '+name);}
+    closeProdPopup();render();return;
+  }
+  let res;
+  if(!PROD_EDIT_CODE){res=await bomApi('saveRow',{sheet:'Products',row:row});}
+  else{res=await bomApi('updateRow',{sheet:'Products',key:{code:PROD_EDIT_CODE},row:row});}
+  if(!res.ok){err.textContent='❌ บันทึกไม่สำเร็จ: '+(res.error||'');return;}
+  await loadAll();
+  const ok=dataFor('Products').some(pr=>String(pr.code)===code&&pr.name===name);
+  if(!ok){err.textContent='❌ ชีตตอบว่าสำเร็จแต่โหลดกลับมาไม่เจอสินค้านี้ — ลองรีเฟรชหน้า 1 ครั้ง';return;}
+  toast(!PROD_EDIT_CODE?('เพิ่มสินค้าแล้ว: '+name):('บันทึกการแก้ไขแล้ว: '+name));closeProdPopup();render();
+}
+async function deleteProduct(code){
+  const pr=dataFor('Products').find(x=>String(x.code)===String(code));if(!pr)return alert('ไม่เจอสินค้านี้');
+  const bomN=dataFor('BOM').filter(b=>b.product===pr.name).length;
+  const ordN=dataFor('Orders').filter(o=>o.product===pr.name).length;
+  if(!confirm('ลบสินค้านี้ใช่ไหม?\n'+pr.code+' — '+pr.name+' (สต็อก '+pr.stock+' '+pr.unit+')'+(bomN?'\n⚠️ มีสูตร BOM ผูกกับสินค้านี้อยู่ '+bomN+' แถว — ลบสินค้าแล้วสูตรจะค้างอยู่ ให้ไปลบสูตรในเมนู BOM ด้วย':'')+(ordN?'\nออเดอร์เก่าที่มีสินค้านี้ '+ordN+' รายการจะยังอยู่':'')+'\n\nลบแล้วจะเปิดออเดอร์ / สั่งผลิตสินค้านี้ใหม่ไม่ได้'))return;
+  if(!API){const k=DEMO.Products.findIndex(x=>String(x.code)===String(code));if(k>=0)DEMO.Products.splice(k,1);toast('ลบสินค้าแล้วจริง: '+pr.name);render();return;}
+  toast('กำลังลบออกจากชีต Products...');
+  const res=await bomApi('deleteRow',{sheet:'Products',key:{code:code}});
+  if(!res.ok){alert('❌ ลบไม่สำเร็จ: '+(res.error||'เซิร์ฟเวอร์ไม่ตอบ')+'\n\nถ้าข้อความบอกว่าไม่รู้จักคำสั่ง ให้ Deploy Code.gs V24 ใหม่ (New deployment) แล้ววาง URL ใหม่ที่เมนูตั้งค่าเชื่อม Sheet');return;}
+  await loadAll();
+  const still=dataFor('Products').some(x=>String(x.code)===String(code));
+  if(still){alert('❌ ชีตบอกว่าลบสำเร็จ แต่โหลดกลับมายังเจอสินค้านี้ — URL ที่เชื่อมอยู่อาจชี้ไป Deployment เก่า ให้ Deploy ใหม่แล้ววาง URL ใหม่');return;}
+  toast('ลบสินค้าแล้วจริง: '+pr.name);
 }
 let BOM_EDIT=-1; // -1 = เพิ่มใหม่, >=0 = กำลังแก้แถวที่ BOM_EDIT ของ DEMO.BOM
 let CURRENT_DOC='';
@@ -371,14 +505,145 @@ function pageStock(){
  const rows=filterRows(dataFor('Stock'),['name','code','status']);
  return `<h1>📦 สต็อกวัตถุดิบ</h1><p class="muted">น้ำหนักรวม • วันหมดอายุ • แจ้งเตือนวัตถุดิบใกล้หมดอัตโนมัติ</p>${searchBar(['ปกติ','วัตถุดิบใกล้หมด'])}<div class="card"><h3>รายการวัตถุดิบ (${rows.length})</h3>${table(['รหัส','วัตถุดิบ','คงเหลือ','ขั้นต่ำ','วันหมดอายุ','สถานะ','จัดการ'],rows.map((s,i)=>[s.code,s.name,s.qty+' '+s.unit,s.min+' '+s.unit,s.exp||'-',badge(s.status),`<button class="btn small gold" onclick="useStock(${i})">วัตถุดิบที่ต้องใช้</button>`]))}</div>`;
 }
+let CUST_EDIT_NAME='';
+function custNote(type,status){const tn=type==='เครดิต'?'ลูกค้าเครดิต — เปิดขายแบบเครดิตได้ตามเงื่อนไขที่ตกลงกัน':'ลูกค้าปลีก — ซื้อจ่ายปกติ';const sn=status==='ใช้งาน'?'สถานะใช้งาน — เลือกเจ้านี้ตอนเปิดออเดอร์ได้':'สถานะพักการสั่งซื้อ — ยังไม่รับออเดอร์จากเจ้านี้ชั่วคราว (ออเดอร์เก่ายังอยู่ ไม่หาย)';return tn+'<br>'+sn;}
 function pageCustomers(){
  const rows=filterRows(dataFor('Customers'),['name','province','type']);
- return `<h1>👥 ลูกค้า</h1>${searchBar(['ปลีก','เครดิต','ใช้งาน'])}<div class="card"><h3>รายชื่อลูกค้า (${rows.length})</h3>${table(['ชื่อ','ประเภท','เบอร์หลัก','จังหวัด','ที่อยู่','สถานะ'],rows.map(c=>[c.name,c.type,c.phone||'',c.province||'',c.addr||'',badge(c.status||'ใช้งาน')]))}</div>
- <div class="card"><h3>➕ เพิ่มลูกค้า</h3><div class="row r3"><div><label>ชื่อ <span class="req">*</span></label><input id="cName"></div><div><label>ประเภท</label><select id="cType"><option>ปลีก</option><option>เครดิต</option></select></div><div><label>จังหวัด</label><input id="cProv" value="กรุงเทพมหานคร"></div></div><br><button class="btn" onclick="addRow('Customers')">บันทึกลูกค้า</button></div>`;
+ const canManage=(ROLE==='owner'||ROLE==='admin');
+ const addBtn=canManage?`<button class="btn gold" onclick="openCustPopup('add')">➕ เพิ่มลูกค้า</button>`:`<p class="muted">🔒 เพิ่ม / แก้ไข / ลบลูกค้าได้เฉพาะเจ้าของกับแอดมิน — บัญชีนี้คือบทบาท <b>${ROLE}</b> ดูรายชื่อได้อย่างเดียว</p>`;
+ return `<h1>👥 ลูกค้า</h1>${searchBar(['ปลีก','เครดิต','ใช้งาน'])}<div class="card">${addBtn}<p class="muted" style="margin-top:8px">กด ✏️ แก้ไข ที่แถวไหน จะเปิด Popup แสดงรายละเอียดของคนนั้นให้แก้</p></div><div class="card"><h3>รายชื่อลูกค้า (${rows.length})</h3>${table(['ชื่อ','ประเภท','เบอร์หลัก','จังหวัด','ที่อยู่','สถานะ',canManage?'จัดการ':''],rows.map(c=>[c.name,c.type,c.phone||'',c.province||'',c.addr||'',badge(c.status||'ใช้งาน'),canManage?`<button class="btn small gold" onclick="openCustPopup('edit','${String(c.name).replace(/'/g,"\\'")}')">✏️ แก้ไข</button> <button class="btn small danger" onclick="deleteCustomer('${String(c.name).replace(/'/g,"\\'")}')">🗑️ ลบ</button>`:'']))}</div>`;
 }
+function openCustPopup(mode,name){
+  const err=document.getElementById('custPopErr');err.textContent='';
+  const tySel=document.getElementById('popCustType');const stSel=document.getElementById('popCustStatus');
+  const upd=function(){document.getElementById('popCustNote').innerHTML=custNote(tySel.value,stSel.value);};
+  tySel.onchange=upd;stSel.onchange=upd;
+  if(mode==='edit'){
+    const c=dataFor('Customers').find(x=>String(x.name)===String(name));if(!c)return alert('ไม่เจอลูกค้าคนนี้');
+    CUST_EDIT_NAME=c.name;
+    document.getElementById('popCustName').value=c.name;document.getElementById('popCustName').disabled=true;
+    tySel.value=c.type||'ปลีก';document.getElementById('popCustPhone').value=c.phone||'';document.getElementById('popCustProv').value=c.province||'กรุงเทพมหานคร';document.getElementById('popCustAddr').value=c.addr||'';stSel.value=c.status||'ใช้งาน';
+    document.getElementById('custPopTitle').textContent='✏️ แก้ไขลูกค้า: '+c.name;
+    document.getElementById('custPopHint').textContent='กำลังแก้ไข: '+c.name+' • ชื่อลูกค้าล็อคไว้ แก้ไม่ได้ กันข้อมูลหลงคน';
+    document.getElementById('custPopSaveBtn').textContent='💾 บันทึกการแก้ไข';
+  }else{
+    CUST_EDIT_NAME='';
+    document.getElementById('popCustName').value='';document.getElementById('popCustName').disabled=false;
+    tySel.value='ปลีก';document.getElementById('popCustPhone').value='';document.getElementById('popCustProv').value='กรุงเทพมหานคร';document.getElementById('popCustAddr').value='';stSel.value='ใช้งาน';
+    document.getElementById('custPopTitle').textContent='➕ เพิ่มลูกค้าใหม่';
+    document.getElementById('custPopHint').textContent='เพิ่มแล้วเลือกเจ้านี้ตอนเปิดออเดอร์ได้ทันที';
+    document.getElementById('custPopSaveBtn').textContent='💾 บันทึกลูกค้า';
+  }
+  upd();
+  document.getElementById('custModal').classList.add('open');
+  setTimeout(()=>document.getElementById('popCustName').focus(),50);
+}
+function closeCustPopup(){document.getElementById('custModal').classList.remove('open');CUST_EDIT_NAME='';}
+async function saveCustPopup(){
+  const name=document.getElementById('popCustName').value.trim();
+  const type=document.getElementById('popCustType').value;
+  const phone=document.getElementById('popCustPhone').value.trim();
+  const province=document.getElementById('popCustProv').value.trim();
+  const addr=document.getElementById('popCustAddr').value.trim();
+  const status=document.getElementById('popCustStatus').value;
+  const err=document.getElementById('custPopErr');err.textContent='';
+  if(!name||!phone){err.textContent='⚠️ กรอก ชื่อลูกค้า / เบอร์หลัก ให้ครบก่อน';return;}
+  const rows=dataFor('Customers');
+  if(!CUST_EDIT_NAME&&rows.some(c=>String(c.name).toLowerCase()===name.toLowerCase())){err.textContent='⚠️ มีลูกค้าชื่อ “'+name+'” อยู่แล้ว — เปลี่ยนชื่อ หรือกดแก้ไขที่แถวนั้นแทน';return;}
+  const row={name:name,type:type,phone:phone,province:province,addr:addr,status:status};
+  if(!API){
+    if(!CUST_EDIT_NAME){DEMO.Customers.push(row);toast('เพิ่มลูกค้าแล้ว: '+name);}
+    else{const k=DEMO.Customers.findIndex(c=>String(c.name)===String(CUST_EDIT_NAME));if(k>=0)DEMO.Customers[k]=row;toast('บันทึกการแก้ไขแล้ว: '+name);}
+    closeCustPopup();render();return;
+  }
+  let res;
+  if(!CUST_EDIT_NAME){res=await bomApi('saveRow',{sheet:'Customers',row:row});}
+  else{res=await bomApi('updateRow',{sheet:'Customers',key:{name:CUST_EDIT_NAME},row:row});}
+  if(!res.ok){err.textContent='❌ บันทึกไม่สำเร็จ: '+(res.error||'');return;}
+  await loadAll();
+  const ok=dataFor('Customers').some(c=>String(c.name)===name&&c.phone===phone);
+  if(!ok){err.textContent='❌ ชีตตอบว่าสำเร็จแต่โหลดกลับมาไม่เจอลูกค้าคนนี้ — ลองรีเฟรชหน้า 1 ครั้ง';return;}
+  toast(!CUST_EDIT_NAME?('เพิ่มลูกค้าแล้ว: '+name):('บันทึกการแก้ไขแล้ว: '+name));closeCustPopup();render();
+}
+async function deleteCustomer(name){
+  const c=dataFor('Customers').find(x=>String(x.name)===String(name));if(!c)return alert('ไม่เจอลูกค้าคนนี้');
+  if(!confirm('ลบลูกค้าคนนี้ใช่ไหม?\n'+c.name+' ('+(c.type||'')+' — '+(c.phone||'-')+')\nออเดอร์เก่าของลูกค้าคนนี้จะยังอยู่ แต่จะเลือกเจ้านี้ตอนเปิดออเดอร์ใหม่ไม่ได้'))return;
+  if(!API){const k=DEMO.Customers.findIndex(x=>String(x.name)===String(name));if(k>=0)DEMO.Customers.splice(k,1);toast('ลบลูกค้าแล้วจริง: '+name);render();return;}
+  toast('กำลังลบออกจากชีต Customers...');
+  const res=await bomApi('deleteRow',{sheet:'Customers',key:{name:name}});
+  if(!res.ok){alert('❌ ลบไม่สำเร็จ: '+(res.error||'เซิร์ฟเวอร์ไม่ตอบ')+'\n\nถ้าข้อความบอกว่าไม่รู้จักคำสั่ง ให้ Deploy Code.gs V24 ใหม่ (New deployment) แล้ววาง URL ใหม่ที่เมนูตั้งค่าเชื่อม Sheet');return;}
+  await loadAll();
+  const still=dataFor('Customers').some(x=>String(x.name)===String(name));
+  if(still){alert('❌ ชีตบอกว่าลบสำเร็จ แต่โหลดกลับมายังเจอลูกค้าคนนี้ — URL ที่เชื่อมอยู่อาจชี้ไป Deployment เก่า ให้ Deploy ใหม่แล้ววาง URL ใหม่');return;}
+  toast('ลบลูกค้าแล้วจริง: '+name);
+}
+let SUP_EDIT_NAME='';
+function supNote(status){return status==='ใช้งาน'?'สถานะใช้งาน — สั่งซื้อวัตถุดิบจากเจ้านี้ได้ตามปกติ':'สถานะพักการสั่งซื้อ — ยังไม่สั่งซื้อจากเจ้านี้ชั่วคราว (ข้อมูลเก่ายังอยู่ ไม่หาย)';}
 function pageSuppliers(){
  const rows=filterRows(dataFor('Suppliers'),['name','status']);
- return `<h1>🚚 ซัพพลายเออร์</h1>${searchBar(['ใช้งาน','พักการสั่งซื้อ'])}<div class="card"><h3>รายชื่อ (${rows.length})</h3>${table(['ชื่อ','เบอร์หลัก','เครดิต','สถานะ'],rows.map(s=>[s.name,s.phone||'',s.credit||'',badge(s.status)]))}</div>`;
+ const canManage=(ROLE==='owner'||ROLE==='admin');
+ const addBtn=canManage?`<button class="btn gold" onclick="openSupPopup('add')">➕ เพิ่มซัพพลายเออร์</button>`:`<p class="muted">🔒 เพิ่ม / แก้ไข / ลบซัพพลายเออร์ได้เฉพาะเจ้าของกับแอดมิน — บัญชีนี้คือบทบาท <b>${ROLE}</b> ดูรายชื่อได้อย่างเดียว</p>`;
+ return `<h1>🚚 ซัพพลายเออร์</h1>${searchBar(['ใช้งาน','พักการสั่งซื้อ'])}<div class="card">${addBtn}<p class="muted" style="margin-top:8px">กด ✏️ แก้ไข ที่แถวไหน จะเปิด Popup แสดงรายละเอียดของเจ้านั้นให้แก้</p></div><div class="card"><h3>รายชื่อ (${rows.length})</h3>${table(['ชื่อ','เบอร์หลัก','เครดิต','สถานะ',canManage?'จัดการ':''],rows.map(s=>[s.name,s.phone||'',s.credit||'',badge(s.status),canManage?`<button class="btn small gold" onclick="openSupPopup('edit','${String(s.name).replace(/'/g,"\\'")}')">✏️ แก้ไข</button> <button class="btn small danger" onclick="deleteSupplier('${String(s.name).replace(/'/g,"\\'")}')">🗑️ ลบ</button>`:'']))}</div>`;
+}
+function openSupPopup(mode,name){
+  const err=document.getElementById('supPopErr');err.textContent='';
+  const stSel=document.getElementById('popSupStatus');
+  stSel.onchange=function(){document.getElementById('popSupNote').textContent=supNote(stSel.value);};
+  if(mode==='edit'){
+    const s=dataFor('Suppliers').find(x=>String(x.name)===String(name));if(!s)return alert('ไม่เจอซัพพลายเออร์นี้');
+    SUP_EDIT_NAME=s.name;
+    document.getElementById('popSupName').value=s.name;document.getElementById('popSupName').disabled=true;
+    document.getElementById('popSupPhone').value=s.phone||'';document.getElementById('popSupCredit').value=s.credit||'เงินสด';stSel.value=s.status||'ใช้งาน';
+    document.getElementById('supPopTitle').textContent='✏️ แก้ไขซัพพลายเออร์: '+s.name;
+    document.getElementById('supPopHint').textContent='กำลังแก้ไข: '+s.name+' • ชื่อซัพพลายเออร์ล็อคไว้ แก้ไม่ได้ กันข้อมูลหลงเจ้า';
+    document.getElementById('supPopSaveBtn').textContent='💾 บันทึกการแก้ไข';
+  }else{
+    SUP_EDIT_NAME='';
+    document.getElementById('popSupName').value='';document.getElementById('popSupName').disabled=false;
+    document.getElementById('popSupPhone').value='';document.getElementById('popSupCredit').value='เงินสด';stSel.value='ใช้งาน';
+    document.getElementById('supPopTitle').textContent='➕ เพิ่มซัพพลายเออร์ใหม่';
+    document.getElementById('supPopHint').textContent='เพิ่มแล้วใช้งานได้ทันที — เลือกเจ้านี้ตอนสั่งซื้อวัตถุดิบได้เลย';
+    document.getElementById('supPopSaveBtn').textContent='💾 บันทึกซัพพลายเออร์';
+  }
+  document.getElementById('popSupNote').textContent=supNote(stSel.value);
+  document.getElementById('supModal').classList.add('open');
+  setTimeout(()=>document.getElementById('popSupName').focus(),50);
+}
+function closeSupPopup(){document.getElementById('supModal').classList.remove('open');SUP_EDIT_NAME='';}
+async function saveSupPopup(){
+  const name=document.getElementById('popSupName').value.trim();
+  const phone=document.getElementById('popSupPhone').value.trim();
+  const credit=document.getElementById('popSupCredit').value;const status=document.getElementById('popSupStatus').value;
+  const err=document.getElementById('supPopErr');err.textContent='';
+  if(!name||!phone){err.textContent='⚠️ กรอก ชื่อซัพพลายเออร์ / เบอร์หลัก ให้ครบก่อน';return;}
+  const rows=dataFor('Suppliers');
+  if(!SUP_EDIT_NAME&&rows.some(s=>String(s.name).toLowerCase()===name.toLowerCase())){err.textContent='⚠️ มีซัพพลายเออร์ชื่อ “'+name+'” อยู่แล้ว — เปลี่ยนชื่อ หรือกดแก้ไขที่แถวนั้นแทน';return;}
+  const row={name:name,phone:phone,credit:credit,status:status};
+  if(!API){
+    if(!SUP_EDIT_NAME){DEMO.Suppliers.push(row);toast('เพิ่มซัพพลายเออร์แล้ว: '+name);}
+    else{const k=DEMO.Suppliers.findIndex(s=>String(s.name)===String(SUP_EDIT_NAME));if(k>=0)DEMO.Suppliers[k]=row;toast('บันทึกการแก้ไขแล้ว: '+name);}
+    closeSupPopup();render();return;
+  }
+  let res;
+  if(!SUP_EDIT_NAME){res=await bomApi('saveRow',{sheet:'Suppliers',row:row});}
+  else{res=await bomApi('updateRow',{sheet:'Suppliers',key:{name:SUP_EDIT_NAME},row:row});}
+  if(!res.ok){err.textContent='❌ บันทึกไม่สำเร็จ: '+(res.error||'');return;}
+  await loadAll();
+  const ok=dataFor('Suppliers').some(s=>String(s.name)===name&&s.phone===phone);
+  if(!ok){err.textContent='❌ ชีตตอบว่าสำเร็จแต่โหลดกลับมาไม่เจอซัพพลายเออร์นี้ — ลองรีเฟรชหน้า 1 ครั้ง';return;}
+  toast(!SUP_EDIT_NAME?('เพิ่มซัพพลายเออร์แล้ว: '+name):('บันทึกการแก้ไขแล้ว: '+name));closeSupPopup();render();
+}
+async function deleteSupplier(name){
+  const s=dataFor('Suppliers').find(x=>String(x.name)===String(name));if(!s)return alert('ไม่เจอซัพพลายเออร์นี้');
+  if(!confirm('ลบซัพพลายเออร์นี้ใช่ไหม?\n'+s.name+' ('+(s.phone||'-')+' — '+(s.credit||'')+')\nประวัติการสั่งซื้อเก่าจะยังอยู่ แต่จะเลือกเจ้านี้ตอนสั่งซื้อใหม่ไม่ได้'))return;
+  if(!API){const k=DEMO.Suppliers.findIndex(x=>String(x.name)===String(name));if(k>=0)DEMO.Suppliers.splice(k,1);toast('ลบซัพพลายเออร์แล้วจริง: '+name);render();return;}
+  toast('กำลังลบออกจากชีต Suppliers...');
+  const res=await bomApi('deleteRow',{sheet:'Suppliers',key:{name:name}});
+  if(!res.ok){alert('❌ ลบไม่สำเร็จ: '+(res.error||'เซิร์ฟเวอร์ไม่ตอบ')+'\n\nถ้าข้อความบอกว่าไม่รู้จักคำสั่ง ให้ Deploy Code.gs V24 ใหม่ (New deployment) แล้ววาง URL ใหม่ที่เมนูตั้งค่าเชื่อม Sheet');return;}
+  await loadAll();
+  const still=dataFor('Suppliers').some(x=>String(x.name)===String(name));
+  if(still){alert('❌ ชีตบอกว่าลบสำเร็จ แต่โหลดกลับมายังเจอซัพพลายเออร์นี้ — URL ที่เชื่อมอยู่อาจชี้ไป Deployment เก่า ให้ Deploy ใหม่แล้ววาง URL ใหม่');return;}
+  toast('ลบซัพพลายเออร์แล้วจริง: '+name);
 }
 function pageProduction(){
  const rows=filterRows(dataFor('Production'),['product','worker','status']);
@@ -386,17 +651,179 @@ function pageProduction(){
  <div class="card"><h3>➕ สั่งผลิตใหม่ + เบิกวัตถุดิบ</h3><div class="row r3"><div><label>สินค้าที่จะผลิต <span class="req">*</span></label><select id="prProduct">${dataFor('Products').map(pr=>`<option>${pr.name}</option>`).join('')}</select><span class="field-err" id="prProductErr"></span><small class="muted">เลือกจากทะเบียนสินค้า</small></div><div><label>จำนวน <span class="req">*</span></label><input id="prQty" type="number" value="50" min="1" oninput="this.value=this.value.replace(/[^0-9]/g,'')"><span class="field-err" id="prQtyErr"></span></div><div><label>กะ</label><select id="prShift"><option>กะเช้า</option><option>กะบ่าย</option></select></div></div><br><button class="btn" onclick="addProduction()">สั่งผลิต + เบิกวัตถุดิบ</button> <span id="prMsg"></span></div>
  <div class="card"><h3>คิวผลิต (${rows.length})</h3>${table(['วันที่','สินค้า','จำนวน','คนผลิต','กะ','วัตถุดิบที่ต้องใช้','สถานะ'],rows.map(p=>[p.date,p.product,p.qty+' '+(p.unit||''),p.worker||'',p.shift||'',p.material||'',badge(p.status)]))}</div>`;
 }
+function isLocked(v){return v===true||String(v).toLowerCase()==='true';}
 function pageAccounting(){
  const rows=dataFor('Accounting');
- const locked=rows.find(r=>String(r.month)==='2026-11');
+ const canManage=(ROLE==='owner');
+ const addBtn=canManage?`<button class="btn gold" onclick="openAccPopup('add')">➕ เพิ่มยอดเดือน</button>`:`<p class="muted">🔒 เพิ่ม / แก้ไข / ลบ / ล็อคยอดเดือนได้เฉพาะเจ้าของ — บัญชีนี้คือบทบาท <b>${ROLE}</b> ดูได้อย่างเดียว</p>`;
+ const latest=rows.length?[...rows].sort((a,b)=>String(b.month).localeCompare(String(a.month)))[0]:null;
+ const lockCard=latest?`<div class="card"><h3>🔒 ล็อคยอดเดือน ${latest.month}</h3>${canManage?`<label class="switch"><input type="checkbox" ${isLocked(latest.locked)?'checked':''} onchange="toggleLock(\'${latest.month}\',this.checked,this)"><span class="track"></span><span class="sw-label">${isLocked(latest.locked)?'เปิด — ล็อคแล้ว':'ปิด — ยังไม่ล็อค'}</span></label><p class="muted" style="margin:8px 0 0">${isLocked(latest.locked)?'ล็อคแล้ว — เดือนนี้แก้ไขตัวเลขไม่ได้แล้ว เลื่อนสวิตช์กลับเพื่อปลดล็อค':'ยังไม่ล็อค — เลื่อนสวิตช์เปิดเพื่อล็อคยอดเดือนนี้ หลังล็อคจะแก้ไขตัวเลขไม่ได้'}</p>`:(isLocked(latest.locked)?'<div class="lockbox"><b>ล็อคแล้ว</b> — เดือนนี้แก้ไขตัวเลขไม่ได้แล้ว เฉพาะเจ้าของเท่านั้นที่ปลดล็อคได้</div>':'<p>ยังไม่ล็อค — เฉพาะ <b>เจ้าของ</b> เท่านั้นที่ล็อคได้</p>')}</div>`:'';
  return `<h1>🧮 บัญชี / ล็อคยอดเดือน</h1>
  ${ROLE==='accounting'?'<div class="card"><p>👁️ บทบาทสำนักงานบัญชี: ดูได้อย่างเดียว แก้ไขไม่ได้</p></div>':''}
- <div class="card"><h3>สรุปตามเดือน</h3>${table(['เดือน','รายรับ','รายจ่าย','กำไร','สถานะ','หมายเหตุ'],rows.map(a=>[a.month,money(a.income),money(a.expense),money(Number(a.income)-Number(a.expense)),a.locked?badge('ล็อคแล้ว'):badge('รอคอนเฟิร์ม'),a.note||'']))}</div>
- <div class="card"><h3>🔒 ล็อคยอดเดือน 2026-11</h3>${locked&&locked.locked?'<div class="lockbox"><b>ล็อคแล้ว</b> — เดือนนี้แก้ไขไม่ได้แล้ว เฉพาะเจ้าของเท่านั้นที่ปลดล็อคได้</div>':`<p>เฉพาะ <b>เจ้าของ</b> เท่านั้นที่ล็อคได้ หลังล็อคจะแก้ไขออเดอร์/บัญชีของเดือนนั้นไม่ได้</p><button class="btn" ${ROLE!=='owner'?'disabled':''} onclick="lockMonth()">🔒 ล็อคยอดเดือนนี้</button> ${ROLE!=='owner'?'<small>คุณเป็นบทบาท '+ROLE+' จึงล็อคไม่ได้</small>':''}`}</div>
+ <div class="card">${addBtn}<p class="muted" style="margin-top:8px">กด ✏️ แก้ไข ที่แถวไหน จะเปิด Popup แสดงรายละเอียดยอดของเดือนนั้นให้แก้ — เดือนที่ล็อคแล้วต้องปลดล็อคก่อนถึงจะแก้ตัวเลขได้</p></div>
+ <div class="card"><h3>สรุปตามเดือน</h3>${table(['เดือน','รายรับ','รายจ่าย','กำไร','สถานะ','หมายเหตุ',canManage?'จัดการ':''],rows.map(a=>[a.month,money(a.income),money(a.expense),money(Number(a.income)-Number(a.expense)),isLocked(a.locked)?badge('ล็อคแล้ว'):badge('รอคอนเฟิร์ม'),a.note||'',canManage?`<button class="btn small gold" onclick="openAccPopup('edit','${a.month}')">✏️ แก้ไข</button> <label class="switch" title="เลื่อนเพื่อล็อค / ปลดล็อค"><input type="checkbox" ${isLocked(a.locked)?'checked':''} onchange="toggleLock('${a.month}',this.checked,this)"><span class="track"></span><span class="sw-label">${isLocked(a.locked)?'🔒 ล็อค':'🔓 เปิด'}</span></label> <button class="btn small danger" onclick="deleteAcc('${a.month}')">🗑️ ลบ</button>`:'']))}</div>
+ ${lockCard}
  <div class="card"><h3>📤 ส่งออกให้สำนักงานบัญชี</h3><button class="btn gold" onclick="exportCSV()">⬇️ ดาวน์โหลด CSV เดือนนี้</button> <span id="exMsg"></span></div>`;
 }
+let ACC_EDIT_MONTH='';
+function accNote(){
+  const inc=Number(document.getElementById('popAccIncome').value||0);const exp=Number(document.getElementById('popAccExpense').value||0);
+  const sw=document.getElementById('popAccLocked');const locked=sw.checked;
+  const lb=document.getElementById('popAccLockedLabel');if(lb)lb.textContent=locked?'เปิด — ล็อคแล้ว':'ปิด — ยังแก้ได้';
+  return 'กำไร: '+money(inc-exp)+' ('+money(inc)+' − '+money(exp)+')'+(locked?'<br>🔒 สวิตช์เปิด — หลังบันทึก เดือนนี้จะแก้ไขตัวเลขไม่ได้ จนกว่าจะเลื่อนสวิตช์กลับ':'<br>สวิตช์ปิด — ยังไม่ล็อค แก้ไขตัวเลขได้');
+}
+function openAccPopup(mode,month){
+  const err=document.getElementById('accPopErr');err.textContent='';
+  ['popAccIncome','popAccExpense','popAccLocked'].forEach(id=>{document.getElementById(id).onchange=accNote;document.getElementById(id).oninput=accNote;});
+  const saveBtn=document.getElementById('accPopSaveBtn');const unBtn=document.getElementById('accPopUnlockBtn');
+  if(mode==='edit'){
+    const a=dataFor('Accounting').find(x=>String(x.month)===String(month));if(!a)return alert('ไม่เจอยอดเดือนนี้');
+    ACC_EDIT_MONTH=a.month;
+    document.getElementById('popAccMonth').value=a.month;document.getElementById('popAccMonth').disabled=true;
+    document.getElementById('popAccIncome').value=a.income??0;document.getElementById('popAccExpense').value=a.expense??0;document.getElementById('popAccNote').value=a.note||'';
+    document.getElementById('popAccLocked').checked=isLocked(a.locked);
+    const locked=isLocked(a.locked);
+    ['popAccIncome','popAccExpense','popAccNote','popAccLocked'].forEach(id=>{document.getElementById(id).disabled=locked;});
+    document.getElementById('accPopTitle').textContent='✏️ แก้ไขยอดเดือน: '+a.month;
+    document.getElementById('accPopHint').textContent=locked?'เดือนนี้ล็อคแล้ว — แก้ไขตัวเลขไม่ได้ ต้องปลดล็อคก่อน (กดปุ่มปลดล็อคด้านล่าง)':'กำลังแก้ไขยอดเดือน: '+a.month+' • เดือนล็อคไว้ แก้ไม่ได้ กันข้อมูลหลงเดือน';
+    saveBtn.style.display=locked?'none':'';unBtn.style.display=locked?'':'none';
+    saveBtn.textContent='💾 บันทึกการแก้ไข';
+  }else{
+    ACC_EDIT_MONTH='';
+    document.getElementById('popAccMonth').value=new Date().toISOString().slice(0,7);document.getElementById('popAccMonth').disabled=false;
+    document.getElementById('popAccIncome').value=0;document.getElementById('popAccExpense').value=0;document.getElementById('popAccNote').value='';document.getElementById('popAccLocked').checked=false;
+    ['popAccIncome','popAccExpense','popAccNote','popAccLocked'].forEach(id=>{document.getElementById(id).disabled=false;});
+    document.getElementById('accPopTitle').textContent='➕ เพิ่มยอดเดือนใหม่';
+    document.getElementById('accPopHint').textContent='กรอกยอดสรุปของเดือนนั้น — รายรับ / รายจ่าย / หมายเหตุ';
+    saveBtn.style.display='';unBtn.style.display='none';saveBtn.textContent='💾 บันทึกยอดเดือน';
+  }
+  accNote();
+  document.getElementById('accModal').classList.add('open');
+  setTimeout(()=>document.getElementById('popAccIncome').focus(),50);
+}
+function closeAccPopup(){document.getElementById('accModal').classList.remove('open');ACC_EDIT_MONTH='';}
+async function unlockFromPopup(){if(!ACC_EDIT_MONTH)return;closeAccPopup();await toggleLock(ACC_EDIT_MONTH,false);}
+async function saveAccPopup(){
+  const month=document.getElementById('popAccMonth').value;
+  const income=Number(document.getElementById('popAccIncome').value);
+  const expense=Number(document.getElementById('popAccExpense').value);
+  const note=document.getElementById('popAccNote').value.trim();
+  const locked=document.getElementById('popAccLocked').checked;
+  const err=document.getElementById('accPopErr');err.textContent='';
+  if(!month){err.textContent='⚠️ เลือกเดือนก่อน';return;}
+  if(!(income>=0)||!(expense>=0)){err.textContent='⚠️ กรอกรายรับ / รายจ่ายเป็นตัวเลข 0 ขึ้นไป';return;}
+  const rows=dataFor('Accounting');
+  if(!ACC_EDIT_MONTH&&rows.some(a=>String(a.month)===month)){err.textContent='⚠️ มีข้อมูลเดือน “'+month+'” อยู่แล้ว — กดแก้ไขที่แถวนั้นแทน';return;}
+  const row={month:month,income:income,expense:expense,locked:locked,note:note};
+  if(!API){
+    if(!ACC_EDIT_MONTH){DEMO.Accounting.push(row);toast('เพิ่มยอดเดือนแล้ว: '+month);}
+    else{const k=DEMO.Accounting.findIndex(a=>String(a.month)===String(ACC_EDIT_MONTH));if(k>=0)DEMO.Accounting[k]=row;toast('บันทึกการแก้ไขแล้ว: '+month);}
+    closeAccPopup();render();return;
+  }
+  let res;
+  if(!ACC_EDIT_MONTH){res=await bomApi('saveRow',{sheet:'Accounting',row:row});}
+  else{res=await bomApi('updateRow',{sheet:'Accounting',key:{month:ACC_EDIT_MONTH},row:row});}
+  if(!res.ok){err.textContent='❌ บันทึกไม่สำเร็จ: '+(res.error||'');return;}
+  await loadAll();
+  const ok=dataFor('Accounting').some(a=>String(a.month)===month&&Number(a.income)===income);
+  if(!ok){err.textContent='❌ ชีตตอบว่าสำเร็จแต่โหลดกลับมาไม่เจอยอดเดือนนี้ — ลองรีเฟรชหน้า 1 ครั้ง';return;}
+  toast(!ACC_EDIT_MONTH?('เพิ่มยอดเดือนแล้ว: '+month):('บันทึกการแก้ไขแล้ว: '+month));closeAccPopup();render();
+}
+async function toggleLock(month,lock,el){
+  const a=dataFor('Accounting').find(x=>String(x.month)===String(month));if(!a)return alert('ไม่เจอยอดเดือนนี้');
+  if(!confirm((lock?'เปิดสวิตช์ — ล็อคยอดเดือน ':'ปิดสวิตช์ — ปลดล็อคเดือน ')+month+' ใช่ไหม?'+(lock?'\nหลังล็อคจะแก้ไขตัวเลขของเดือนนี้ไม่ได้':'\nหลังปลดล็อคจะแก้ไขตัวเลขของเดือนนี้ได้อีก'))){if(el)el.checked=!lock;return;}
+  if(!API){a.locked=lock;toast(lock?('ล็อคยอดเดือน '+month+' แล้ว'):('ปลดล็อคเดือน '+month+' แล้ว'));render();return;}
+  const res=await bomApi('updateRow',{sheet:'Accounting',key:{month:month},row:{locked:lock}});
+  if(!res.ok){if(el)el.checked=!lock;alert('❌ '+(lock?'ล็อค':'ปลดล็อค')+'ไม่สำเร็จ: '+(res.error||''));return;}
+  await loadAll();toast(lock?('ล็อคยอดเดือน '+month+' แล้ว'):('ปลดล็อคเดือน '+month+' แล้ว'));
+}
+async function deleteAcc(month){
+  const a=dataFor('Accounting').find(x=>String(x.month)===String(month));if(!a)return alert('ไม่เจอยอดเดือนนี้');
+  if(isLocked(a.locked)){alert('เดือน '+month+' ล็อคอยู่ — ให้ปลดล็อคก่อนถึงจะลบได้');return;}
+  if(!confirm('ลบยอดเดือนนี้ใช่ไหม?\nเดือน '+month+' • รายรับ '+money(a.income)+' • รายจ่าย '+money(a.expense)+' • กำไร '+money(Number(a.income)-Number(a.expense))))return;
+  if(!API){const k=DEMO.Accounting.findIndex(x=>String(x.month)===String(month));if(k>=0)DEMO.Accounting.splice(k,1);toast('ลบยอดเดือนแล้วจริง: '+month);render();return;}
+  toast('กำลังลบออกจากชีต Accounting...');
+  const res=await bomApi('deleteRow',{sheet:'Accounting',key:{month:month}});
+  if(!res.ok){alert('❌ ลบไม่สำเร็จ: '+(res.error||'เซิร์ฟเวอร์ไม่ตอบ')+'\n\nถ้าข้อความบอกว่าไม่รู้จักคำสั่ง ให้ Deploy Code.gs V24 ใหม่ (New deployment) แล้ววาง URL ใหม่ที่เมนูตั้งค่าเชื่อม Sheet');return;}
+  await loadAll();
+  const still=dataFor('Accounting').some(x=>String(x.month)===String(month));
+  if(still){alert('❌ ชีตบอกว่าลบสำเร็จ แต่โหลดกลับมายังเจอยอดเดือนนี้ — URL ที่เชื่อมอยู่อาจชี้ไป Deployment เก่า ให้ Deploy ใหม่แล้ววาง URL ใหม่');return;}
+  toast('ลบยอดเดือนแล้วจริง: '+month);
+}
+let USER_EDIT=-1;let USER_ORIG='';
+function roleNote(role){return {owner:'ดูได้ทุกอย่าง / ล็อคยอดเดือนได้',admin:'จัดการออเดอร์ สต็อก ผลิต',staff:'ดูผลิต + เบิกวัตถุดิบ',accounting:'ดูบัญชีอย่างเดียว'}[role]||'';}
+function usersList(){
+  if(API&&LIVE&&LIVE.Users&&LIVE.Users.length)return LIVE.Users.map(u=>({user:u.user||'',name:u.name||'',role:u.role||'staff',pass:u.pass||''}));
+  return LOGIN_USERS.map(u=>({user:u.user,name:u.name,role:u.role,pass:u.pass}));
+}
 function pageUsers(){
- return `<h1>👤 ผู้ใช้ / บทบาท</h1><div class="card">${table(['ชื่อ','บทบาท','สิทธิ์'],DEMO.Users.map(u=>[u.name,u.role,u.note]))}</div><div class="card"><h3>ลองสลับบทบาท</h3><p class="muted">เลือกบทบาทที่มุมขวาบนของเว็บ แล้วลองเข้าเมนู บัญชี / ล็อคยอดเดือน ดู — ถ้าไม่ใช่เจ้าของ ปุ่มล็อคจะกดไม่ได้</p></div>`;
+  const rows=usersList();
+  const canManage=(ROLE==='owner');
+  const addBtn=canManage?`<button class="btn gold" onclick="openUserPopup('add')">➕ เพิ่มผู้ใช้ใหม่</button>`:`<p class="muted">🔒 เฉพาะเจ้าของเท่านั้นที่เพิ่ม / แก้ไข / ลบผู้ใช้ได้ — บัญชีนี้คือบทบาท <b>${ROLE}</b> ดูรายชื่อได้อย่างเดียว</p>`;
+  return `<h1>👤 ผู้ใช้ / บทบาท</h1><div class="card">${addBtn}<p class="muted" style="margin-top:8px">กด ✏️ แก้ไข ที่แถวไหน จะเปิด Popup แสดงรายละเอียดของคนนั้นให้แก้ — ไม่ต้องเลื่อนขึ้นไปกรอกฟอร์มด้านบนแล้ว</p></div>
+  <div class="card"><h3>รายชื่อผู้ใช้ (${rows.length})</h3>${table(['ชื่อผู้ใช้ (ล็อกอิน)','ชื่อที่แสดง','บทบาท','สิทธิ์',canManage?'จัดการ':''],rows.map((u,i)=>[u.user,u.name,u.role,roleNote(u.role),canManage?`<button class="btn small gold" onclick="openUserPopup('edit',${i})">✏️ แก้ไข</button> <button class="btn small danger" onclick="deleteUser(${i})">🗑️ ลบ</button>`:'']))}</div>
+  <div class="card"><h3>ลองสลับบทบาท</h3><p class="muted">เลือกบทบาทที่มุมขวาบนของเว็บ แล้วลองเข้าเมนู บัญชี / ล็อคยอดเดือน ดู — ถ้าไม่ใช่เจ้าของ ปุ่มล็อคจะกดไม่ได้</p></div>`;
+}
+function openUserPopup(mode,i){
+  const err=document.getElementById('userPopErr');err.textContent='';
+  const roleSel=document.getElementById('popURole');
+  roleSel.onchange=function(){document.getElementById('popRoleNote').textContent=roleNote(roleSel.value);};
+  if(mode==='edit'){
+    const u=usersList()[i];if(!u)return;
+    USER_EDIT=i;USER_ORIG=u.user;
+    document.getElementById('popUser').value=u.user;document.getElementById('popUser').disabled=true;
+    document.getElementById('popUName').value=u.name;roleSel.value=u.role;document.getElementById('popUPass').value=u.pass;
+    document.getElementById('userPopTitle').textContent='✏️ แก้ไขผู้ใช้: '+u.name;
+    document.getElementById('userPopHint').textContent='กำลังแก้ไข: '+u.name+' ('+u.user+' — '+u.role+') • ชื่อผู้ใช้ (ล็อกอิน) ล็อคไว้ แก้ไม่ได้ กันข้อมูลหลงคน';
+    document.getElementById('userPopSaveBtn').textContent='💾 บันทึกการแก้ไข';
+  }else{
+    USER_EDIT=-1;USER_ORIG='';
+    document.getElementById('popUser').value='';document.getElementById('popUser').disabled=false;
+    document.getElementById('popUName').value='';roleSel.value='admin';document.getElementById('popUPass').value='';
+    document.getElementById('userPopTitle').textContent='➕ เพิ่มผู้ใช้ใหม่';
+    document.getElementById('userPopHint').textContent='เพิ่มแล้วล็อกอินได้ทันทีด้วยชื่อผู้ใช้ + รหัสผ่านที่ตั้ง';
+    document.getElementById('userPopSaveBtn').textContent='💾 บันทึกผู้ใช้';
+  }
+  document.getElementById('popRoleNote').textContent=roleNote(roleSel.value);
+  document.getElementById('userModal').classList.add('open');
+  setTimeout(()=>document.getElementById('popUser').focus(),50);
+}
+function closeUserPopup(){document.getElementById('userModal').classList.remove('open');USER_EDIT=-1;USER_ORIG='';}
+async function saveUserPopup(){
+  const user=document.getElementById('popUser').value.trim().toLowerCase();
+  const name=document.getElementById('popUName').value.trim();
+  const role=document.getElementById('popURole').value;const pass=document.getElementById('popUPass').value;
+  const err=document.getElementById('userPopErr');err.textContent='';
+  if(!user||!name||!pass){err.textContent='⚠️ กรอก ชื่อผู้ใช้ / ชื่อที่แสดง / รหัสผ่าน ให้ครบก่อน';return;}
+  const rows=usersList();
+  if(USER_EDIT<0&&rows.some(u=>String(u.user).toLowerCase()===user)){err.textContent='⚠️ ชื่อผู้ใช้ “'+user+'” มีอยู่แล้ว — เปลี่ยนชื่อผู้ใช้ หรือกดแก้ไขที่แถวนั้นแทน';return;}
+  const row={user:user,pass:pass,role:role,name:name};
+  if(!API){
+    if(USER_EDIT<0){LOGIN_USERS.push(row);toast('เพิ่มผู้ใช้แล้ว: '+name+' — ล็อกอินได้ทันทีด้วย '+user+' / '+pass);}
+    else{const k=LOGIN_USERS.findIndex(u=>String(u.user).toLowerCase()===USER_ORIG);if(k>=0)LOGIN_USERS[k]=row;toast('บันทึกการแก้ไขแล้ว: '+name);}
+    closeUserPopup();render();return;
+  }
+  let res;
+  if(USER_EDIT<0){res=await bomApi('saveRow',{sheet:'Users',row:row});}
+  else{res=await bomApi('updateRow',{sheet:'Users',key:{user:USER_ORIG},row:row});}
+  if(!res.ok){err.textContent='❌ บันทึกไม่สำเร็จ: '+(res.error||'');return;}
+  await loadAll();
+  const ok=usersList().some(u=>String(u.user).toLowerCase()===user&&u.name===name);
+  if(!ok){err.textContent='❌ ชีตตอบว่าสำเร็จแต่โหลดกลับมาไม่เจอผู้ใช้นี้ — ลองรีเฟรชหน้า 1 ครั้ง';return;}
+  toast(USER_EDIT<0?('เพิ่มผู้ใช้แล้ว: '+name):('บันทึกการแก้ไขแล้ว: '+name));closeUserPopup();render();
+}
+async function deleteUser(i){
+  const u=usersList()[i];if(!u)return;
+  if(String(u.user).toLowerCase()==='owner'){alert('❌ ลบบัญชีเจ้าของ (owner) ไม่ได้ — กันล็อคตัวเองออกจากระบบ');return;}
+  if(!confirm('ลบผู้ใช้นี้ใช่ไหม?\n'+u.name+' ('+u.user+' — '+u.role+')\nผู้ใช้นี้จะล็อกอินเข้าระบบไม่ได้อีก'))return;
+  if(!API){const k=LOGIN_USERS.findIndex(x=>String(x.user).toLowerCase()===String(u.user).toLowerCase());if(k>=0)LOGIN_USERS.splice(k,1);toast('ลบผู้ใช้แล้วจริง: '+u.name);render();return;}
+  toast('กำลังลบออกจากชีต Users...');
+  const res=await bomApi('deleteRow',{sheet:'Users',key:{user:u.user}});
+  if(!res.ok){alert('❌ ลบไม่สำเร็จ: '+(res.error||'เซิร์ฟเวอร์ไม่ตอบ')+'\n\nถ้าข้อความบอกว่าไม่รู้จักคำสั่ง ให้ Deploy Code.gs V24 ใหม่ (New deployment) แล้ววาง URL ใหม่ที่เมนูตั้งค่าเชื่อม Sheet');return;}
+  await loadAll();
+  const still=usersList().some(x=>String(x.user).toLowerCase()===String(u.user).toLowerCase());
+  if(still){alert('❌ ชีตบอกว่าลบสำเร็จ แต่โหลดกลับมายังเจอผู้ใช้นี้ — URL ที่เชื่อมอยู่อาจชี้ไป Deployment เก่า ให้ Deploy ใหม่แล้ววาง URL ใหม่');return;}
+  toast('ลบผู้ใช้แล้วจริง: '+u.name);
 }
 function pageSettings(){
  return `<h1>⚙️ ตั้งค่าเชื่อม Sheet</h1>
@@ -406,21 +833,99 @@ function pageSettings(){
  <div class="card"><h3>โครง Sheet ที่ต้องมี (8 ชีต)</h3><p class="muted">Dashboard | Orders | Products | Stock | Customers | Suppliers | Production | Accounting — แถวแรกคือชื่อคอลัมน์ ฟังก์ชัน setupSheets() จะสร้างให้เอง</p></div>`;
 }
 // actions (demo + live)
-function addOrder(){
- const c=document.getElementById('oCustomer').value||'';const p=document.getElementById('oProduct').value;const q=Number(document.getElementById('oQty').value||0);const ch=document.getElementById('oChannel').value;
- let bad=false;
- const ce=document.getElementById('oCustomerErr'),qe=document.getElementById('oQtyErr');
- if(!c||c.indexOf('ยังไม่มีลูกค้า')===0){ce.textContent='⚠️ เลือกลูกค้าก่อน — ถ้ายังไม่มีชื่อ ไปเพิ่มที่เมนูลูกค้า';bad=true;}else ce.textContent='';
- if(!q||q<=0){qe.textContent='⚠️ ใส่จำนวนมากกว่า 0';bad=true;}else qe.textContent='';
- if(bad)return;
- if(!API){const no='ORD-'+Math.floor(Math.random()*900+100);DEMO.Orders.unshift({date:new Date().toISOString().slice(0,10),no:no,customer:c,product:p,qty:q,unit:'กระปุก',total:q*(function(){const pr=dataFor('Products').find(x=>x.name===p);return pr?Number(pr.price||0):0;})(),channel:ch,status:'รอคอนเฟิร์ม'});confirmSave('บันทึกออเดอร์แล้ว: '+no+' — ลูกค้า '+c+' • '+p+' '+q+' หน่วย (โหมดทดลอง)',no);render();return;}
- fetch(API,{method:'POST',body:JSON.stringify({action:'saveOrder',customer:c,product:p,qty:q,channel:ch})}).then(()=>{toast('บันทึกลง Sheet แล้ว');loadAll();});
+let ORD_EDIT_NO='';
+const ORD_SEQ=['รอคอนเฟิร์ม','รอผลิต','ส่งแล้ว','สำเร็จ'];
+function ordNote(){
+  const prod=document.getElementById('popOrdProd').value||'';
+  const pr=dataFor('Products').find(x=>x.name===prod);
+  const price=pr?Number(pr.price||0):0;const qty=Number(document.getElementById('popOrdQty').value||0);
+  const ch=document.getElementById('popOrdChannel').value;const st=document.getElementById('popOrdStatus').value;
+  const flow=ORD_SEQ.map(s=>s===st?'<b style="color:#5b2d8e">● '+s+'</b>':s).join(' → ')+(st==='ยกเลิก'?' • <b style="color:#a00">● ยกเลิก</b>':'');
+  return 'ราคา/หน่วย: '+money(price)+' × '+qty+' = <b>ยอดรวม '+money(price*qty)+'</b><br>ช่องทาง: '+(ch==='เครดิต'?'เครดิต — เก็บเงินตามเงื่อนไขลูกค้า':'เงินสด — รับเงินทันที')+'<br>สถานะตอนนี้: '+flow;
+}
+function fillOrdSelects(cust,prod){
+  const custs=dataFor('Customers');const prods=dataFor('Products');
+  document.getElementById('popOrdCust').innerHTML=custs.length?custs.map(c=>`<option>${c.name}</option>`).join(''):'<option>— ยังไม่มีลูกค้า —</option>';
+  document.getElementById('popOrdProd').innerHTML=prods.length?prods.map(pr=>`<option>${pr.name}</option>`).join(''):'<option>— ยังไม่มีสินค้า —</option>';
+  if(cust)document.getElementById('popOrdCust').value=cust;
+  if(prod)document.getElementById('popOrdProd').value=prod;
+}
+function openOrdPopup(mode,no){
+  const err=document.getElementById('ordPopErr');err.textContent='';
+  ['popOrdProd','popOrdQty','popOrdChannel','popOrdStatus'].forEach(id=>{document.getElementById(id).onchange=ordNote;document.getElementById(id).oninput=ordNote;});
+  if(mode==='edit'){
+    const o=dataFor('Orders').find(x=>String(x.no)===String(no));if(!o)return alert('ไม่เจอออเดอร์นี้');
+    ORD_EDIT_NO=o.no;fillOrdSelects(o.customer,o.product);
+    document.getElementById('popOrdQty').value=o.qty??'';document.getElementById('popOrdChannel').value=o.channel||'เงินสด';document.getElementById('popOrdStatus').value=o.status||'รอคอนเฟิร์ม';
+    document.getElementById('popOrdDelDate').value=o.deliverDate||'';document.getElementById('popOrdDelNote').value=o.deliverNote||'';
+    document.getElementById('ordPopTitle').textContent='✏️ แก้ไขออเดอร์: '+o.no;
+    document.getElementById('ordPopHint').textContent='กำลังแก้ไข: '+o.no+' • '+o.customer+' • '+o.product+' • เลขที่ออเดอร์ล็อคไว้ แก้ไม่ได้ กันข้อมูลหลงออเดอร์';
+    document.getElementById('ordPopSaveBtn').textContent='💾 บันทึกการแก้ไข';
+  }else{
+    ORD_EDIT_NO='';fillOrdSelects();
+    document.getElementById('popOrdQty').value=10;document.getElementById('popOrdChannel').value='เงินสด';document.getElementById('popOrdStatus').value='รอคอนเฟิร์ม';
+    document.getElementById('popOrdDelDate').value='';document.getElementById('popOrdDelNote').value='';
+    document.getElementById('ordPopTitle').textContent='➕ เพิ่มออเดอร์ใหม่';
+    document.getElementById('ordPopHint').textContent='เลือกจากทะเบียนลูกค้า / ทะเบียนสินค้า — ถ้ายังไม่มีชื่อ ไปเพิ่มที่เมนูลูกค้า / สินค้าก่อน';
+    document.getElementById('ordPopSaveBtn').textContent='💾 บันทึกออเดอร์';
+  }
+  ordNote();
+  document.getElementById('ordModal').classList.add('open');
+  setTimeout(()=>document.getElementById('popOrdCust').focus(),50);
+}
+function closeOrdPopup(){document.getElementById('ordModal').classList.remove('open');ORD_EDIT_NO='';}
+async function saveOrdPopup(){
+  const cust=document.getElementById('popOrdCust').value||'';
+  const prod=document.getElementById('popOrdProd').value||'';
+  const qty=Number(document.getElementById('popOrdQty').value||0);
+  const ch=document.getElementById('popOrdChannel').value;const st=document.getElementById('popOrdStatus').value;
+  const dd=document.getElementById('popOrdDelDate').value||'';const dn=document.getElementById('popOrdDelNote').value.trim();
+  const err=document.getElementById('ordPopErr');err.textContent='';
+  if(!cust||cust.indexOf('ยังไม่มีลูกค้า')===0){err.textContent='⚠️ เลือกลูกค้าก่อน — ถ้ายังไม่มีชื่อ ไปเพิ่มที่เมนูลูกค้า';return;}
+  if(!prod||prod.indexOf('ยังไม่มีสินค้า')===0){err.textContent='⚠️ เลือกสินค้าก่อน — ถ้ายังไม่มีชื่อ ไปเพิ่มที่เมนูสินค้า';return;}
+  if(!qty||qty<=0){err.textContent='⚠️ ใส่จำนวนมากกว่า 0';return;}
+  const pr=dataFor('Products').find(x=>x.name===prod);
+  const row={customer:cust,product:prod,qty:qty,unit:pr?pr.unit:'กระปุก',total:qty*(pr?Number(pr.price||0):0),channel:ch,status:st,deliverDate:dd,deliverNote:dn};
+  if(!API){
+    if(!ORD_EDIT_NO){row.date=new Date().toISOString().slice(0,10);row.no='ORD-'+Math.floor(Math.random()*900+100);DEMO.Orders.unshift(row);toast('บันทึกออเดอร์แล้ว: '+row.no);}
+    else{const k=DEMO.Orders.findIndex(o=>String(o.no)===String(ORD_EDIT_NO));if(k>=0)DEMO.Orders[k]={...DEMO.Orders[k],...row};toast('บันทึกการแก้ไขแล้ว: '+ORD_EDIT_NO);}
+    closeOrdPopup();render();return;
+  }
+  let res;
+  if(!ORD_EDIT_NO){row.date=new Date().toISOString().slice(0,10);row.no='ORD-'+Math.floor(Math.random()*900+100);res=await bomApi('saveRow',{sheet:'Orders',row:row});}
+  else{res=await bomApi('updateRow',{sheet:'Orders',key:{no:ORD_EDIT_NO},row:row});}
+  if(!res.ok){err.textContent='❌ บันทึกไม่สำเร็จ: '+(res.error||'');return;}
+  await loadAll();
+  const no=ORD_EDIT_NO||row.no;
+  const ok=dataFor('Orders').some(o=>String(o.no)===String(no)&&o.status===st);
+  if(!ok){err.textContent='❌ ชีตตอบว่าสำเร็จแต่โหลดกลับมาไม่เจอออเดอร์นี้ — ลองรีเฟรชหน้า 1 ครั้ง';return;}
+  toast(!ORD_EDIT_NO?('บันทึกออเดอร์แล้ว: '+row.no):('บันทึกการแก้ไขแล้ว: '+ORD_EDIT_NO));closeOrdPopup();render();
+}
+async function advanceStatus(no){
+  const o=dataFor('Orders').find(x=>String(x.no)===String(no));if(!o)return alert('ไม่เจอออเดอร์นี้');
+  const nx=ORD_SEQ[ORD_SEQ.indexOf(o.status)+1];
+  if(!nx){toast('ออเดอร์นี้สำเร็จแล้ว');return;}
+  if(!confirm('เลื่อนสถานะออเดอร์ '+no+'\nจาก “'+o.status+'” → “'+nx+'” ใช่ไหม?'))return;
+  if(!API){o.status=nx;toast('เลื่อนสถานะเป็น '+nx);render();return;}
+  const res=await bomApi('updateRow',{sheet:'Orders',key:{no:no},row:{status:nx}});
+  if(!res.ok){alert('❌ เลื่อนสถานะไม่สำเร็จ: '+(res.error||''));return;}
+  await loadAll();toast('เลื่อนสถานะเป็น '+nx);
+}
+async function deleteOrder(no){
+  const o=dataFor('Orders').find(x=>String(x.no)===String(no));if(!o)return alert('ไม่เจอออเดอร์นี้');
+  if(!confirm('ลบออเดอร์นี้ใช่ไหม?\n'+o.no+' • '+o.customer+' • '+o.product+' '+o.qty+' '+(o.unit||'')+' • ยอด '+money(o.total)+' • '+o.channel+' • '+o.status))return;
+  if(!API){const k=DEMO.Orders.findIndex(x=>String(x.no)===String(no));if(k>=0)DEMO.Orders.splice(k,1);toast('ลบออเดอร์แล้วจริง: '+no);render();return;}
+  toast('กำลังลบออกจากชีต Orders...');
+  const res=await bomApi('deleteRow',{sheet:'Orders',key:{no:no}});
+  if(!res.ok){alert('❌ ลบไม่สำเร็จ: '+(res.error||'เซิร์ฟเวอร์ไม่ตอบ')+'\n\nถ้าข้อความบอกว่าไม่รู้จักคำสั่ง ให้ Deploy Code.gs V24 ใหม่ (New deployment) แล้ววาง URL ใหม่ที่เมนูตั้งค่าเชื่อม Sheet');return;}
+  await loadAll();
+  const still=dataFor('Orders').some(x=>String(x.no)===String(no));
+  if(still){alert('❌ ชีตบอกว่าลบสำเร็จ แต่โหลดกลับมายังเจอออเดอร์นี้ — URL ที่เชื่อมอยู่อาจชี้ไป Deployment เก่า ให้ Deploy ใหม่แล้ววาง URL ใหม่');return;}
+  toast('ลบออเดอร์แล้วจริง: '+no);
 }
 function addRow(kind){confirmSave('บันทึกแล้ว (โหมดทดลอง) — เชื่อม Sheet แล้วจะบันทึกลง Sheet จริง');render();}
 function addProduction(){const p=document.getElementById('prProduct').value;const q=document.getElementById('prQty').value;const qe=document.getElementById('prQtyErr');if(!q||Number(q)<=0){qe.textContent='⚠️ ใส่จำนวนมากกว่า 0';return;}qe.textContent='';document.getElementById('prMsg').textContent=' สั่งผลิต '+p+' '+q+' หน่วยแล้ว (ทดลอง) — เชื่อม Sheet แล้วจะตัดสต็อกวัตถุดิบอัตโนมัติ';toast('สั่งผลิตแล้ว');}
 function useStock(i){toast('วัตถุดิบที่ต้องใช้แล้ว (ทดลอง)');}
-function changeStatus(kind,i){const seq=['รอคอนเฟิร์ม','รอผลิต','ส่งแล้ว','สำเร็จ'];const cur=DEMO.Orders[i].status;const nx=seq[seq.indexOf(cur)+1];if(nx){DEMO.Orders[i].status=nx;toast('เลื่อนสถานะเป็น '+nx);}else toast('ออเดอร์นี้สำเร็จแล้ว');render();}
-function lockMonth(){if(ROLE!=='owner')return alert('เฉพาะเจ้าของเท่านั้น');const r=DEMO.Accounting.find(x=>x.month==='2026-11');if(r)r.locked=true;toast('ล็อคยอดเดือน 2026-11 แล้ว');render();}
 function exportCSV(){const rows=dataFor('Orders');let csv='วันที่,เลขที่,ลูกค้า,สินค้า,จำนวน,ยอด,สถานะ\n'+rows.map(o=>[o.date,o.no,o.customer,o.product,o.qty,o.total,o.status].join(',')).join('\n');const b=new Blob(['\ufeff'+csv],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='OK1-Orders-2026-11.csv';a.click();document.getElementById('exMsg').textContent=' ดาวน์โหลดแล้ว';}
 applySession();render();
 if(API){document.getElementById('conn').textContent='● เชื่อม Google Sheet แล้ว';loadAll();}
