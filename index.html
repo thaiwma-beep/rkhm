@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="th"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>OK1 ERP — ระบบจัดการธุรกิจ • Glassy Sidebar V55 — หน่วยบอกชนิด + ผลิตตามรอบ + แปลงหน่วยตวง + ตัดกะออก</title>
+<title>OK1 ERP — ระบบจัดการธุรกิจ • Glassy Sidebar V56 — รีเซ็ตเก็บมาตรฐาน + โหลดเฉพาะแท็บที่แก้ + ตัดข้อมูลตัวอย่าง</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:'Segoe UI',Tahoma,sans-serif;background:linear-gradient(135deg,#e9e1ff 0%,#f4f1ff 35%,#ffe9f0 70%,#e6f7ff 100%);background-attachment:fixed;color:#22123e}
 a{color:#5b2ea6}header{background:#22123e;color:#fff;padding:14px 18px;display:flex;justify-content:space-between;gap:12px;align-items:center;position:sticky;top:0;z-index:10;flex-wrap:wrap}
@@ -209,79 +209,27 @@ const DEMO = {
   {name:'staff',menus:'dashboard,documents,production,packing,stock,bom',note:'ดูผลิต + เบิกวัตถุดิบ'},
   {name:'accounting',menus:'dashboard,documents,orders,customers,accounting',note:'ดูบัญชีอย่างเดียว'},
  ],
- Dashboard:{income:128500,expense:76400,orders:42,lowStock:3},
- Orders:[
-  {date:'2026-11-25',no:'ORD-001',customer:'อารีย์',product:'น้ำพริกเผาโฮมเมด',qty:50,unit:'กระปุก',total:7500,channel:'เงินสด',status:'รอคอนเฟิร์ม'},
-  {date:'2026-11-24',no:'ORD-002',customer:'ร้านค้าปลีก กรุงเทพมหานคร',product:'หมูหยองพรีเมียม',qty:100,unit:'กระปุก',total:18000,channel:'เครดิต',status:'รอผลิต'},
-  {date:'2026-11-24',no:'ORD-003',customer:'ลูกค้า ทั่วไป',product:'เครื่องปรุงไส้กรอก',qty:20,unit:'ถุง',total:6000,channel:'เงินสด',status:'ส่งแล้ว'},
-  {date:'2026-11-23',no:'ORD-004',customer:'อารีย์',product:'น้ำพริกเผาโฮมเมด',qty:30,unit:'กระปุก',total:4500,channel:'เครดิต',status:'สำเร็จ'},
-  {date:'2026-11-22',no:'ORD-005',customer:'ร้านค้าปลีก',product:'หมูหยองพรีเมียม',qty:10,unit:'กระปุก',total:1800,channel:'เงินสด',status:'ยกเลิก'},
+ Dashboard:{income:0,expense:0,orders:0,lowStock:0},
+ Orders:[], Products:[], Stock:[], Materials:[],
+ Units:[
+  {code:'U-001',name:'กก.',note:'น้ำหนัก'},
+  {code:'U-002',name:'กรัม',note:'น้ำหนัก'},
+  {code:'U-003',name:'ลิตร',note:'ปริมาตร'},
+  {code:'U-004',name:'มล.',note:'ปริมาตร'},
+  {code:'U-005',name:'กระปุก',note:'บรรจุ'},
+  {code:'U-006',name:'ขวด',note:'บรรจุ'},
+  {code:'U-007',name:'กระป๋อง',note:'บรรจุ'},
+  {code:'U-008',name:'ถุง',note:'บรรจุ'},
+  {code:'U-009',name:'กล่อง',note:'บรรจุ'},
+  {code:'U-010',name:'ใบ',note:'นับ'},
+  {code:'U-011',name:'ช้อนโต๊ะ',note:'ตวง'},
+  {code:'U-012',name:'ช้อนชา',note:'ตวง'},
+  {code:'U-013',name:'ชิ้น',note:'นับ'},
+  {code:'U-014',name:'ฟอง',note:'นับ'},
+  {code:'U-015',name:'ลูก',note:'นับ'},
  ],
- Products:[
-  {code:'P-001',name:'น้ำพริกเผาโฮมเมด',unit:'กระปุก',price:150,stock:120,status:'ใช้งาน'},
-  {code:'P-002',name:'หมูหยองพรีเมียม',unit:'กระปุก',price:180,stock:45,status:'ใช้งาน'},
-  {code:'P-003',name:'เครื่องปรุงไส้กรอก',unit:'ถุง',price:300,stock:30,status:'ใช้งาน'},
- ],
- Stock:[
-  {code:'RM-001',name:'เนื้อหมูสันนอก',qty:25,unit:'กก.',min:20,status:'ปกติ',exp:'2026-12-10'},
-  {code:'RM-002',name:'หมูบด',qty:12,unit:'กก.',min:20,status:'วัตถุดิบใกล้หมด',exp:'2026-11-28'},
-  {code:'RM-003',name:'พริกแห้ง จินดา',qty:8,unit:'กก.',min:10,status:'วัตถุดิบใกล้หมด',exp:'2027-03-01'},
-  {code:'RM-004',name:'กระปุก',qty:500,unit:'ใบ',min:100,status:'ปกติ',exp:'-'},
- ],
-  Materials:[
-   {code:'MT-001',name:'เนื้อหมูสันนอก',unit:'กก.',supplier:'ซัพพลายเออร์ หมูสด',orderQty:20,note:''},
-   {code:'MT-002',name:'หมูบด',unit:'กก.',supplier:'ซัพพลายเออร์ หมูสด',orderQty:20,note:''},
-   {code:'MT-003',name:'พริกแห้ง จินดา',unit:'กก.',supplier:'',orderQty:10,note:''},
-   {code:'MT-004',name:'กระปุก',unit:'ใบ',supplier:'',orderQty:500,note:'ภาชนะบรรจุ'},  {code:'MT-005',name:'ซอสปรุงรส',unit:'กรัม',supplier:'',orderQty:0,note:'ซื้อเป็นขวด 500 กรัม',convFrom:'ช้อนโต๊ะ',convQty:15,convUnit:'กรัม'},
-  ],
-  Units:[
-   {code:'U-001',name:'กก.',note:'น้ำหนัก'},
-   {code:'U-002',name:'กรัม',note:'น้ำหนัก'},
-   {code:'U-003',name:'ลิตร',note:'ปริมาตร'},
-   {code:'U-004',name:'มล.',note:'ปริมาตร'},
-   {code:'U-005',name:'กระปุก',note:'บรรจุ'},
-   {code:'U-006',name:'ขวด',note:'บรรจุ'},
-   {code:'U-007',name:'กระป๋อง',note:'บรรจุ'},
-   {code:'U-008',name:'ถุง',note:'บรรจุ'},
-   {code:'U-009',name:'กล่อง',note:'บรรจุ'},
-   {code:'U-010',name:'ใบ',note:'นับ'},
-   {code:'U-011',name:'ช้อนโต๊ะ',note:'ตวง'},
-   {code:'U-012',name:'ช้อนชา',note:'ตวง'},
-   {code:'U-013',name:'ชิ้น',note:'นับ'},
-   {code:'U-014',name:'ฟอง',note:'นับ'},
-   {code:'U-015',name:'ลูก',note:'นับ'},
-  ],
-  Purchases:[
-   {code:'PO-001',date:'2026-11-20',supplier:'ซัพพลายเออร์ หมูสด',material:'เนื้อหมูสันนอก',qty:25,unit:'กก.',price:180,total:4500,status:'ได้รับแล้ว',receivedDate:'2026-11-21',note:''},
-  ],
-  PackTypes:[
-   {code:'PK-001',product:'น้ำพริกเผาโฮมเมด',container:'กระปุก',size:250,sizeUnit:'กรัม',note:''},
-   {code:'PK-002',product:'หมูหยองพรีเมียม',container:'กระปุก',size:250,sizeUnit:'กรัม',note:''},
-   {code:'PK-003',product:'หมูหยองพรีเมียม',container:'กระปุก',size:350,sizeUnit:'กรัม',note:''},
-  ],
-  Packing:[],
-  Customers:[
-  {name:'อารีย์',type:'ปลีก',phone:'เบอร์หลัก 081-xxx-xxxx',province:'กรุงเทพมหานคร',addr:'หมู่ 1',status:'ใช้งาน'},
-  {name:'ร้านค้าปลีก กรุงเทพมหานคร',type:'เครดิต',phone:'02-xxx-xxxx',province:'กรุงเทพมหานคร',addr:'-',status:'ใช้งาน'},
- ],
- Suppliers:[
-  {name:'ซัพพลายเออร์ หมูสด',phone:'เบอร์หลัก 081-xxx-xxxx',credit:'เครดิต 7 วัน',status:'ใช้งาน'},
-  {name:'ซัพพลายเออร์ พริกแห้ง',phone:'-',credit:'เงินสด',status:'พักการสั่งซื้อ'},
- ],
- Production:[
-  {date:'2026-11-25',product:'น้ำพริกเผาโฮมเมด',qty:50,unit:'กระปุก',worker:'คนผลิต กะเช้า',shift:'กะเช้า',material:'วัตถุดิบที่ต้องใช้: พริกแห้ง 5 กก.',status:'รอผลิต'},
-  {date:'2026-11-24',product:'หมูหยองพรีเมียม',qty:100,unit:'กระปุก',worker:'คนผลิต กะเช้า',shift:'กะเช้า',material:'วัตถุดิบที่ต้องใช้: หมูบด 20 กก.',status:'สำเร็จ'},
- ],
- BOM:[
-  {code:'P-001',product:'น้ำพริกเผาโฮมเมด',material:'พริกแห้ง จินดา',per:0.10,unit:'กก.'},
-  {code:'P-001',product:'น้ำพริกเผาโฮมเมด',material:'กระเทียม',per:0.05,unit:'กก.'},
-  {code:'P-002',product:'หมูหยองพรีเมียม',material:'เนื้อหมูสันนอก',per:0.20,unit:'กก.'},
-  {code:'P-003',product:'เครื่องปรุงไส้กรอก',material:'กระเทียม',per:0.02,unit:'กก.'},
- ],
- Accounting:[
-  {month:'2026-11',income:128500,expense:76400,locked:false,note:'รอส่งต่อสำนักงานบัญชี'},
-  {month:'2026-10',income:112000,expense:69000,locked:true,note:'ส่งแล้ว / ล็อคแล้ว'},
- ],
+ Purchases:[], PackTypes:[], Packing:[], Customers:[], Suppliers:[],
+ Production:[], BOM:[], Accounting:[],
  Users:[
   {name:'เจ้าของ',role:'owner',note:'ดูได้ทุกอย่าง / ล็อคยอดเดือนได้'},
   {name:'แอดมิน',role:'admin',note:'จัดการออเดอร์ สต็อก ผลิต'},
@@ -318,7 +266,7 @@ function factoryHeader(){
   return lines.join('\n')+'\n------------------------------\n';
 }
 function factoryFooter(){return (FACTORY.company||FACTORY.title);}
-function applyFactoryTitle(){document.title=FACTORY.title+' — ระบบจัดการธุรกิจ • Glassy Sidebar V55 — หน่วยบอกชนิด + ผลิตตามรอบ + แปลงหน่วยตวง + ตัดกะออก';
+function applyFactoryTitle(){document.title=FACTORY.title+' — ระบบจัดการธุรกิจ • Glassy Sidebar V56 — รีเซ็ตเก็บมาตรฐาน + โหลดเฉพาะแท็บที่แก้ + ตัดข้อมูลตัวอย่าง';
   const tb=document.getElementById('topBarTitle');if(tb)tb.textContent=FACTORY.title;
   const lg=document.getElementById('loginTitle');if(lg)lg.textContent=FACTORY.title;}
 applyFactoryTitle();
@@ -341,9 +289,11 @@ let LIVE=null; // ข้อมูลจริงจาก Sheet ถ้าเช�
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',6000);}
 function setRole(v){ROLE=v;toast('เปลี่ยนบทบาทเป็น: '+v);render();}
 function saveApi(){const v=document.getElementById('apiUrl').value.trim();if(!v)return alert('วาง URL Apps Script ก่อน');localStorage.setItem('ok1_api',v);API=v;LIVE=null;document.getElementById('conn').textContent='⏳ กำลังเชื่อม Sheet...';toast('บันทึก URL แล้ว กำลังโหลดข้อมูลจริง...');loadAll();}
-async function loadAll(){
+async function loadAll(sheetName){
   if(!API) return;
-  try{const r=await fetch(API+'?action=getAll');const j=await r.json();if(j.ok&&j.data){LIVE=j.data;await ensureMaterials();document.getElementById('conn').textContent='● เชื่อม Google Sheet แล้ว';await applyFactoryFromData();render();}}catch(e){document.getElementById('conn').textContent='🔴 เชื่อม Sheet ไม่สำเร็จ — กำลังแสดงข้อมูลตัวอย่าง';toast('เชื่อม Sheet ไม่สำเร็จ: '+e.message+' — ที่เห็นอยู่คือข้อมูลตัวอย่าง ไม่ใช่ข้อมูลใน Sheet');}
+  try{
+  if(sheetName){const r=await fetch(API+'?action=getSheet&sheet='+encodeURIComponent(sheetName)+'&_t='+Date.now());const j=await r.json();if(j.ok&&j.data!==undefined){LIVE[sheetName]=j.data;if(sheetName==='Factory')await applyFactoryFromData();render();}return;}
+  const r=await fetch(API+'?action=getAll&_t='+Date.now());const j=await r.json();if(j.ok&&j.data){LIVE=j.data;await ensureMaterials();document.getElementById('conn').textContent='● เชื่อม Google Sheet แล้ว';await applyFactoryFromData();render();}}catch(e){document.getElementById('conn').textContent='🔴 เชื่อม Sheet ไม่สำเร็จ — กำลังแสดงข้อมูลตัวอย่าง';toast('เชื่อม Sheet ไม่สำเร็จ: '+e.message+' — ที่เห็นอยู่คือข้อมูลตัวอย่าง ไม่ใช่ข้อมูลใน Sheet');}
 }
 function dataFor(key){ if(LIVE) return LIVE[key]||[]; return DEMO[key]||[]; }
 function badge(s){
@@ -371,7 +321,7 @@ const NAV=[
  {k:'packages',t:'แพ็กเกจสิทธิ์',i:'📦',g:'ตั้งค่า'},
 ];
 function logout(){if(!confirm('ออกจากระบบใช่ไหม?'))return;sessionStorage.removeItem('ok1_session');CURRENT_USER=null;LAST_SAVE='';LAST_ADDED='';document.getElementById('loginUser').value='';document.getElementById('loginPass').value='';document.body.classList.remove('navopen');applySession();}
-function renderNav(){let g='';document.getElementById('nav').innerHTML=`<div class="glassbrand">🏢 ${FACTORY.title}</div><button class="glassclose" onclick="document.body.classList.remove('navopen')">✕</button><button class="logout" onclick="logout()">🚪 ออกจากระบบ</button><div class="glassver">✨ Glassy Sidebar • V55 — หน่วยบอกชนิด น้ำหนัก/ปริมาตร + ผลิตตามรอบ + แปลงหน่วยตวง + ตัดกะออก</div>`+NAV.filter(n=>canSeeMenu(n.k)).map(n=>{let h='';if(n.g!==g){g=n.g;h=`<h4>${g.toUpperCase()}</h4>`;}return h+`<button class="${CURRENT===n.k?'active':''}" onclick="go('${n.k}')">${n.i} ${n.t}</button>`;}).join('');}
+function renderNav(){let g='';document.getElementById('nav').innerHTML=`<div class="glassbrand">🏢 ${FACTORY.title}</div><button class="glassclose" onclick="document.body.classList.remove('navopen')">✕</button><button class="logout" onclick="logout()">🚪 ออกจากระบบ</button><div class="glassver">✨ Glassy Sidebar • V56 — รีเซ็ตเก็บมาตรฐาน + โหลดเฉพาะแท็บที่แก้ + ตัดข้อมูลตัวอย่าง</div>`+NAV.filter(n=>canSeeMenu(n.k)).map(n=>{let h='';if(n.g!==g){g=n.g;h=`<h4>${g.toUpperCase()}</h4>`;}return h+`<button class="${CURRENT===n.k?'active':''}" onclick="go('${n.k}')">${n.i} ${n.t}</button>`;}).join('');}
 function go(k){if(!canSeeMenu(k)){toast('⛔ แพ็กเกจของคุณไม่มีเมนูนี้');return;}CURRENT=k;document.body.classList.remove('navopen');render();}
 function render(){refreshUnitList();if(!applySession())return;if(!canSeeMenu(CURRENT))CURRENT='dashboard';renderNav();if(LAST_SAVE){document.getElementById('page').innerHTML='';} const el=document.getElementById('page');if(CURRENT==='dashboard')el.innerHTML=pageDashboard();else if(CURRENT==='orders')el.innerHTML=pageOrders();else if(CURRENT==='products')el.innerHTML=pageProducts();else if(CURRENT==='documents')el.innerHTML=pageDocuments();else if(CURRENT==='bom')el.innerHTML=pageBOM();else if(CURRENT==='stock')el.innerHTML=pageStock();else if(CURRENT==='materials')el.innerHTML=pageMaterials();else if(CURRENT==='units')el.innerHTML=pageUnits();else if(CURRENT==='customers')el.innerHTML=pageCustomers();else if(CURRENT==='suppliers')el.innerHTML=pageSuppliers();else if(CURRENT==='purchases')el.innerHTML=pagePurchases();else if(CURRENT==='production')el.innerHTML=pageProduction();else if(CURRENT==='packing')el.innerHTML=pagePacking();else if(CURRENT==='accounting')el.innerHTML=pageAccounting();else if(CURRENT==='users')el.innerHTML=pageUsers();else if(CURRENT==='factory')el.innerHTML=pageFactory();else if(CURRENT==='database')el.innerHTML=pageDatabase();else if(CURRENT==='packages')el.innerHTML=pagePackages();else if(CURRENT==='settings')el.innerHTML=pageSettings();if(CURRENT==='database'){document.querySelectorAll('input[name="dbMode"]').forEach(r=>{r.onchange=dbModeChange;});dbModeChange();}
   if(SEARCH_FOCUS&&FILTER.q){const sb=document.getElementById('searchBox');if(sb){sb.focus();try{sb.setSelectionRange(sb.value.length,sb.value.length);}catch(e){}}}
@@ -461,7 +411,7 @@ async function saveProdPopup(){
   if(!PROD_EDIT_CODE){res=await bomApi('saveRow',{sheet:'Products',row:row});}
   else{res=await bomApi('updateRow',{sheet:'Products',key:{code:PROD_EDIT_CODE},row:row});}
   if(!res.ok){err.textContent='❌ บันทึกไม่สำเร็จ: '+(res.error||'');return;}
-  await loadAll();
+  await loadAll('Products');;
   const ok=dataFor('Products').some(pr=>String(pr.code)===code&&pr.name===name);
   if(!ok){err.textContent='❌ ชีตตอบว่าสำเร็จแต่โหลดกลับมาไม่เจอสินค้านี้ — ลองรีเฟรชหน้า 1 ครั้ง';return;}
   toast(!PROD_EDIT_CODE?('เพิ่มสินค้าแล้ว: '+name):('บันทึกการแก้ไขแล้ว: '+name));closeProdPopup();render();
@@ -475,7 +425,7 @@ async function deleteProduct(code){
   toast('กำลังลบออกจากชีต Products...');
   const res=await bomApi('deleteRow',{sheet:'Products',key:{code:code}});
   if(!res.ok){alert('❌ ลบไม่สำเร็จ: '+(res.error||'เซิร์ฟเวอร์ไม่ตอบ')+'\n\nถ้าข้อความบอกว่าไม่รู้จักคำสั่ง ให้ Deploy Code.gs V24 ใหม่ (New deployment) แล้ววาง URL ใหม่ที่เมนูตั้งค่าเชื่อม Sheet');return;}
-  await loadAll();
+  await loadAll('Products');;
   const still=dataFor('Products').some(x=>String(x.code)===String(code));
   if(still){alert('❌ ชีตบอกว่าลบสำเร็จ แต่โหลดกลับมายังเจอสินค้านี้ — URL ที่เชื่อมอยู่อาจชี้ไป Deployment เก่า ให้ Deploy ใหม่แล้ววาง URL ใหม่');return;}
   toast('ลบสินค้าแล้วจริง: '+pr.name);
@@ -507,7 +457,7 @@ function pageBOM(){
       return `<div class="card"><div class="flex" style="justify-content:space-between;flex-wrap:wrap"><h3 style="margin:0">${pr.code} — ${pr.name}</h3><span class="muted">${rows.length} วัตถุดิบ • 1 รอบได้ ${yldC.qty} ${yldC.unit}${kindLabel(yldC.unit)}</span></div>${list}<button class="btn small gold" style="margin-top:10px" onclick="openBOMPopup('add','${pr.code}')">➕ เพิ่มวัตถุดิบ</button></div>`;
     }).join('');
     const calcPr0=dataFor('Products')[0]||{};const calcY0=bomYieldOf(calcPr0.code,calcPr0.name);
-return `<h1>🧪 BOM / สูตรผลิต</h1>${LAST_BOM_SAVE?`<div class="card" style="border:2px solid #1a7a2e;background:#eaf7ec"><b>${LAST_BOM_SAVE}</b> <button class="btn small ghost" onclick="LAST_BOM_SAVE='';render()">ปิด</button></div>`:''}<p class="muted">สูตรแบบรอบการผลิต — 1 สินค้า = 1 การ์ด ใส่ตามจริงที่ผลิต 1 รอบ แล้วบอกว่า 1 รอบได้สินค้าเท่าไหร่ (หน่วยเป็น กก. / ลิตร / กระปุก ก็ได้) การบรรจุผลผลิตเป็นสินค้าพร้อมขาย ทำที่เมนู “บรรจุสินค้า”<br>⚠️ ตัวเลขในสูตร = จำนวนที่ใช้ต่อ 1 รอบการผลิต <b>ไม่ใช่ของคงเหลือในคลัง</b> — ของคงเหลือดูที่หน้า “สต็อกวัตถุดิบ” (ถ้าในนั้นขึ้น 0 แปลว่ายังไม่ได้รับของเข้าคลัง ไม่ใช่สูตรหาย)</p>${searchBar(['น้ำพริกเผาโฮมเมด','หมูหยองพรีเมียม','เครื่องปรุงไส้กรอก'])}
+return `<h1>🧪 BOM / สูตรผลิต</h1>${LAST_BOM_SAVE?`<div class="card" style="border:2px solid #1a7a2e;background:#eaf7ec"><b>${LAST_BOM_SAVE}</b> <button class="btn small ghost" onclick="LAST_BOM_SAVE='';render()">ปิด</button></div>`:''}<p class="muted">สูตรแบบรอบการผลิต — 1 สินค้า = 1 การ์ด ใส่ตามจริงที่ผลิต 1 รอบ แล้วบอกว่า 1 รอบได้สินค้าเท่าไหร่ (หน่วยเป็น กก. / ลิตร / กระปุก ก็ได้) การบรรจุผลผลิตเป็นสินค้าพร้อมขาย ทำที่เมนู “บรรจุสินค้า”<br>⚠️ ตัวเลขในสูตร = จำนวนที่ใช้ต่อ 1 รอบการผลิต <b>ไม่ใช่ของคงเหลือในคลัง</b> — ของคงเหลือดูที่หน้า “สต็อกวัตถุดิบ” (ถ้าในนั้นขึ้น 0 แปลว่ายังไม่ได้รับของเข้าคลัง ไม่ใช่สูตรหาย)</p>${searchBar([])}
     <div class="card"><h3>🧮 ลองคำนวณวัตถุดิบที่ต้องใช้</h3><p class="muted" style="margin:6px 0">สูตรคิดเป็น <b>รอบการผลิต</b> — ใส่จำนวนที่จะผลิตตาม <b>หน่วยผลผลิตต่อรอบ</b> ของสูตร (เช่น สูตร 1 รอบได้ 40 กก. อยากผลิต 60 กก. ให้ใส่ 60 → ระบบคิดเป็น 1.50 รอบ แล้วคูณวัตถุดิบตามสัดส่วน) ส่วนจำนวนกระปุก/ขวดที่จะได้ ดูที่เมนู “บรรจุสินค้า”</p><div class="row r3"><div><label>สินค้าที่จะผลิต</label><select id="bomProduct" onchange="bomProductChange()">${dataFor('Products').map(x=>`<option>${x.name}</option>`).join('')}</select></div><div><label id="bomQtyLabel">จำนวนที่จะผลิต (${calcY0.unit}${kindLabel(calcY0.unit)})</label><input id="bomQty" type="number" min="0.01" step="0.01" value="${calcY0.qty}" oninput="calcBOM()"></div><div><label>&nbsp;</label><button class="btn" onclick="calcBOM()">คำนวณ</button></div></div><div id="bomResult" style="margin-top:12px"></div><div id="bomCalcBtns" style="display:none;margin-top:10px" class="flex"><button class="btn small gold" onclick="showCalcDoc()">👁️ ดูตัวอย่าง</button><button class="btn small" onclick="downloadDocPNG()">🖼️ ดาวน์โหลด PNG</button><button class="btn small" onclick="copyDoc()">📋 คัดลอกเอกสาร</button></div></div>
     ${cards||'<div class="card"><p class="muted">ไม่พบสินค้า — ลองล้างคำค้น หรือเพิ่มสินค้าที่เมนูสินค้าก่อน</p></div>'}`;
 }
@@ -551,7 +501,7 @@ function openBOMPopup(mode,code,mat){
 function openNewMaterialBox(){document.getElementById('popMat').value='__NEW__';document.getElementById('newMatBox').style.display='block';document.getElementById('bomPopErr').textContent='';setTimeout(()=>document.getElementById('newMatName').focus(),50);}
 function onMatChange(){const v=document.getElementById('popMat').value;document.getElementById('newMatBox').style.display=(v==='__NEW__')?'block':'none';if(v==='__NEW__'){setTimeout(()=>document.getElementById('newMatName').focus(),50);}}
 function cancelNewMaterial(){document.getElementById('newMatBox').style.display='none';document.getElementById('popMat').value='';}
-async function saveNewMaterial(){const name=(document.getElementById('newMatName').value||'').trim();const unit=(document.getElementById('newMatUnit').value||'กก.').trim()||'กก.';const err=document.getElementById('newMatErr');if(!name){err.textContent='⚠️ ใส่ชื่อวัตถุดิบก่อน';return;}if(dataFor('Materials').some(s=>String(s.name)===name)){err.textContent='⚠️ มีวัตถุดิบชื่อนี้ในมาตรฐานแล้ว — เลือกจากรายการได้เลย';return;}err.textContent='';const mRow={code:'MT-'+String(Date.now()).slice(-4),name:name,unit:unit,supplier:'',orderQty:0,note:''};const sRow={code:'RM-'+String(Date.now()).slice(-4),name:name,qty:0,unit:unit,min:0,status:'ปกติ',exp:'-'};if(!API){DEMO.Materials.push(mRow);DEMO.Stock.push(sRow);}else{const r1=await bomApi('saveRow',{sheet:'Materials',row:mRow});if(!r1.ok){err.textContent='❌ บันทึกมาตรฐานวัตถุดิบไม่สำเร็จ: '+(r1.error||'');return;}const r2=await bomApi('saveRow',{sheet:'Stock',row:sRow});if(!r2.ok){err.textContent='❌ บันทึกเข้า Stock ไม่สำเร็จ (แต่มาตรฐานบันทึกแล้ว): '+(r2.error||'');return;}await loadAll();}document.getElementById('popMat').innerHTML=matOptions(name);document.getElementById('popMat').value=name;document.getElementById('newMatBox').style.display='none';toast('เพิ่มวัตถุดิบใหม่แล้ว: '+name+' — เข้ามาตรฐาน + สต็อก (0 '+unit+')');}
+async function saveNewMaterial(){const name=(document.getElementById('newMatName').value||'').trim();const unit=(document.getElementById('newMatUnit').value||'กก.').trim()||'กก.';const err=document.getElementById('newMatErr');if(!name){err.textContent='⚠️ ใส่ชื่อวัตถุดิบก่อน';return;}if(dataFor('Materials').some(s=>String(s.name)===name)){err.textContent='⚠️ มีวัตถุดิบชื่อนี้ในมาตรฐานแล้ว — เลือกจากรายการได้เลย';return;}err.textContent='';const mRow={code:'MT-'+String(Date.now()).slice(-4),name:name,unit:unit,supplier:'',orderQty:0,note:''};const sRow={code:'RM-'+String(Date.now()).slice(-4),name:name,qty:0,unit:unit,min:0,status:'ปกติ',exp:'-'};if(!API){DEMO.Materials.push(mRow);DEMO.Stock.push(sRow);}else{const r1=await bomApi('saveRow',{sheet:'Materials',row:mRow});if(!r1.ok){err.textContent='❌ บันทึกมาตรฐานวัตถุดิบไม่สำเร็จ: '+(r1.error||'');return;}const r2=await bomApi('saveRow',{sheet:'Stock',row:sRow});if(!r2.ok){err.textContent='❌ บันทึกเข้า Stock ไม่สำเร็จ (แต่มาตรฐานบันทึกแล้ว): '+(r2.error||'');return;}await loadAll('Materials');await loadAll('Stock');;}document.getElementById('popMat').innerHTML=matOptions(name);document.getElementById('popMat').value=name;document.getElementById('newMatBox').style.display='none';toast('เพิ่มวัตถุดิบใหม่แล้ว: '+name+' — เข้ามาตรฐาน + สต็อก (0 '+unit+')');}
 function bomPacksOf(code,prodName){return dataFor('BOM').filter(b=>(String(b.code)===String(code)||String(b.product)===String(prodName))&&String(b.material).startsWith('__PACK__')).map(b=>{const parts=String(b.material).slice(8).split('|');return {container:parts[0]||'',size:Number(parts[1])||0,sizeUnit:parts[2]||''};}).filter(x=>x.container&&x.size>0);}
 function batchBase(qty,unit,packs){qty=Number(qty)||0;if(unit==='กก.')return {amt:qty*1000,kind:'g'};if(unit==='ลิตร')return {amt:qty*1000,kind:'ml'};if(unit==='กรัม')return {amt:qty,kind:'g'};if(unit==='มล.')return {amt:qty,kind:'ml'};const pk=(packs||[]).find(p=>p.container===unit);if(pk){if(pk.sizeUnit==='กรัม')return {amt:qty*pk.size,kind:'g'};if(pk.sizeUnit==='มล.')return {amt:qty*pk.size,kind:'ml'};}return null;}
 function batchMath(code,prodName,qty,qtyUnit){const yld=bomYieldOf(code,prodName);const packs=bomPacksOf(code,prodName);const bQ=batchBase(qty,qtyUnit,packs);const bY=batchBase(yld.qty,yld.unit,packs);let rounds=null;if(bQ&&bY&&bQ.kind===bY.kind&&bY.amt>0)rounds=bQ.amt/bY.amt;else if(String(qtyUnit)===String(yld.unit)&&yld.qty>0)rounds=Number(qty)/yld.qty;let packCounts=[];if(rounds!==null&&bY){const totalBase=rounds*bY.amt;packCounts=packs.map(pk=>{let count=null;if(bY.kind==='g'&&pk.sizeUnit==='กรัม')count=Math.floor(totalBase/pk.size);if(bY.kind==='ml'&&pk.sizeUnit==='มล.')count=Math.floor(totalBase/pk.size);return {...pk,count};});}return {yield:yld,packs:packs,rounds:rounds,packCounts:packCounts};}
@@ -594,7 +544,7 @@ async function deleteBOM(code,mat){
     alert('❌ ลบไม่สำเร็จ: '+(res.error||'เซิร์ฟเวอร์ไม่ตอบ')+'\n\nสาเหตุที่พบบ่อยที่สุด: Code.gs ที่ Deploy อยู่ใน Apps Script เป็นเวอร์ชันเก่า ยังไม่มีคำสั่งลบ (deleteRow)\nวิธีแก้: เอาไฟล์ Code.gs V24 ไปวางทับใน Apps Script แล้วกด Deploy → New deployment แล้วเอา URL /exec ใหม่ไปวางที่เมนู “ตั้งค่าเชื่อม Sheet”');
     return;
   }
-  await loadAll(); // โหลดข้อมูลจริงจากชีตกลับมาตรวจ
+  await loadAll('BOM');; // โหลดข้อมูลจริงจากชีตกลับมาตรวจ
   const stillThere=dataFor('BOM').some(x=>x.code===code&&x.material===mat);
   if(stillThere){alert('❌ ชีตบอกว่าลบสำเร็จ แต่โหลดกลับมายังเจอแถวเดิม — ลองรีเฟรชหน้าเว็บ 1 ครั้ง ถ้ายังอยู่ แปลว่า URL ที่เชื่อมอยู่ชี้ไป Deployment เก่า ให้ Deploy ใหม่แล้ววาง URL ใหม่');return;}
   toast('ลบแล้วจริง: '+b.material+' ออกจากสูตร '+b.product+' (ลบออกจากชีต BOM แล้ว)');
@@ -671,7 +621,7 @@ async function saveStkPopup(){
   if(!STK_EDIT_CODE){res=await bomApi('saveRow',{sheet:'Stock',row:row});}
   else{res=await bomApi('updateRow',{sheet:'Stock',key:{code:STK_EDIT_CODE},row:row});}
   if(!res.ok){err.textContent='❌ บันทึกไม่สำเร็จ: '+(res.error||'');return;}
-  await loadAll();
+  await loadAll('Stock');;
   const ok=dataFor('Stock').some(s=>String(s.code)===code&&String(s.name)===name);
   if(!ok){err.textContent='❌ ชีตตอบว่าสำเร็จแต่โหลดกลับมาไม่เจอวัตถุดิบนี้ — ลองรีเฟรชหน้า 1 ครั้ง';return;}
   toast(!STK_EDIT_CODE?('เพิ่มวัตถุดิบแล้ว: '+code+' — '+name):('บันทึกการแก้ไขแล้ว: '+code+' — '+name));closeStkPopup();render();
@@ -706,7 +656,7 @@ async function saveRecvPopup(){
   if(!API){s.qty=newQty;s.status=row.status;toast('รับเข้าแล้ว: '+s.name+' +'+add+' '+s.unit+(sup!=='ไม่ระบุ'?' (จาก '+sup+')':''));closeRecvPopup();render();return;}
   const res=await bomApi('updateRow',{sheet:'Stock',key:{code:s.code},row:row});
   if(!res.ok){err.textContent='❌ รับเข้าไม่สำเร็จ: '+(res.error||'');return;}
-  await loadAll();toast('รับเข้าแล้ว: '+s.name+' +'+add+' '+s.unit+(sup!=='ไม่ระบุ'?' (จาก '+sup+')':''));closeRecvPopup();render();
+  await loadAll('Stock');await loadAll('Purchases');;toast('รับเข้าแล้ว: '+s.name+' +'+add+' '+s.unit+(sup!=='ไม่ระบุ'?' (จาก '+sup+')':''));closeRecvPopup();render();
 }
 async function deleteStk(code){
   const s=dataFor('Stock').find(x=>String(x.code)===String(code));if(!s)return alert('ไม่เจอวัตถุดิบนี้');
@@ -716,7 +666,7 @@ async function deleteStk(code){
   toast('กำลังลบออกจากชีต Stock...');
   const res=await bomApi('deleteRow',{sheet:'Stock',key:{code:code}});
   if(!res.ok){alert('❌ ลบไม่สำเร็จ: '+(res.error||'เซิร์ฟเวอร์ไม่ตอบ')+'\n\nถ้าข้อความบอกว่าไม่รู้จักคำสั่ง ให้ Deploy Code.gs V24 ใหม่ (New deployment) แล้ววาง URL ใหม่ที่เมนูตั้งค่าเชื่อม Sheet');return;}
-  await loadAll();
+  await loadAll('Stock');;
   const still=dataFor('Stock').some(x=>String(x.code)===String(code));
   if(still){alert('❌ ชีตบอกว่าลบสำเร็จ แต่โหลดกลับมายังเจอวัตถุดิบนี้ — URL ที่เชื่อมอยู่อาจชี้ไป Deployment เก่า ให้ Deploy ใหม่แล้ววาง URL ใหม่');return;}
   toast('ลบวัตถุดิบแล้วจริง: '+code+' — '+s.name);
@@ -776,7 +726,7 @@ async function saveCustPopup(){
   if(!CUST_EDIT_NAME){res=await bomApi('saveRow',{sheet:'Customers',row:row});}
   else{res=await bomApi('updateRow',{sheet:'Customers',key:{name:CUST_EDIT_NAME},row:row});}
   if(!res.ok){err.textContent='❌ บันทึกไม่สำเร็จ: '+(res.error||'');return;}
-  await loadAll();
+  await loadAll('Customers');;
   const ok=dataFor('Customers').some(c=>String(c.name)===name&&c.phone===phone);
   if(!ok){err.textContent='❌ ชีตตอบว่าสำเร็จแต่โหลดกลับมาไม่เจอลูกค้าคนนี้ — ลองรีเฟรชหน้า 1 ครั้ง';return;}
   toast(!CUST_EDIT_NAME?('เพิ่มลูกค้าแล้ว: '+name):('บันทึกการแก้ไขแล้ว: '+name));closeCustPopup();render();
@@ -788,7 +738,7 @@ async function deleteCustomer(name){
   toast('กำลังลบออกจากชีต Customers...');
   const res=await bomApi('deleteRow',{sheet:'Customers',key:{name:name}});
   if(!res.ok){alert('❌ ลบไม่สำเร็จ: '+(res.error||'เซิร์ฟเวอร์ไม่ตอบ')+'\n\nถ้าข้อความบอกว่าไม่รู้จักคำสั่ง ให้ Deploy Code.gs V24 ใหม่ (New deployment) แล้ววาง URL ใหม่ที่เมนูตั้งค่าเชื่อม Sheet');return;}
-  await loadAll();
+  await loadAll('Customers');;
   const still=dataFor('Customers').some(x=>String(x.name)===String(name));
   if(still){alert('❌ ชีตบอกว่าลบสำเร็จ แต่โหลดกลับมายังเจอลูกค้าคนนี้ — URL ที่เชื่อมอยู่อาจชี้ไป Deployment เก่า ให้ Deploy ใหม่แล้ววาง URL ใหม่');return;}
   toast('ลบลูกค้าแล้วจริง: '+name);
@@ -846,7 +796,7 @@ async function saveSupPopup(){
   if(!SUP_EDIT_NAME){res=await bomApi('saveRow',{sheet:'Suppliers',row:row});}
   else{res=await bomApi('updateRow',{sheet:'Suppliers',key:{name:SUP_EDIT_NAME},row:row});}
   if(!res.ok){err.textContent='❌ บันทึกไม่สำเร็จ: '+(res.error||'');return;}
-  await loadAll();
+  await loadAll('Suppliers');;
   const ok=dataFor('Suppliers').some(s=>String(s.name)===name&&s.phone===phone);
   if(!ok){err.textContent='❌ ชีตตอบว่าสำเร็จแต่โหลดกลับมาไม่เจอซัพพลายเออร์นี้ — ลองรีเฟรชหน้า 1 ครั้ง';return;}
   toast(!SUP_EDIT_NAME?('เพิ่มซัพพลายเออร์แล้ว: '+name):('บันทึกการแก้ไขแล้ว: '+name));closeSupPopup();render();
@@ -858,7 +808,7 @@ async function deleteSupplier(name){
   toast('กำลังลบออกจากชีต Suppliers...');
   const res=await bomApi('deleteRow',{sheet:'Suppliers',key:{name:name}});
   if(!res.ok){alert('❌ ลบไม่สำเร็จ: '+(res.error||'เซิร์ฟเวอร์ไม่ตอบ')+'\n\nถ้าข้อความบอกว่าไม่รู้จักคำสั่ง ให้ Deploy Code.gs V24 ใหม่ (New deployment) แล้ววาง URL ใหม่ที่เมนูตั้งค่าเชื่อม Sheet');return;}
-  await loadAll();
+  await loadAll('Suppliers');;
   const still=dataFor('Suppliers').some(x=>String(x.name)===String(name));
   if(still){alert('❌ ชีตบอกว่าลบสำเร็จ แต่โหลดกลับมายังเจอซัพพลายเออร์นี้ — URL ที่เชื่อมอยู่อาจชี้ไป Deployment เก่า ให้ Deploy ใหม่แล้ววาง URL ใหม่');return;}
   toast('ลบซัพพลายเออร์แล้วจริง: '+name);
@@ -891,14 +841,14 @@ async function syncAccountingIncome(month,silent){
   if(!API){if(ex)Object.assign(ex,row);else DEMO.Accounting.push(row);if(!silent)toast('ดึงยอดรายรับเดือน '+month+' แล้ว: '+money(income));render();return true;}
   const res=ex?await bomApi('updateRow',{sheet:'Accounting',key:{month:month},row:row}):await bomApi('saveRow',{sheet:'Accounting',row:row});
   if(!res.ok){if(!silent)alert('❌ ดึงยอดไม่สำเร็จ: '+(res.error||''));return false;}
-  await loadAll();if(!silent)toast('ดึงยอดรายรับเดือน '+month+' แล้ว: '+money(income));return true;
+  await loadAll('Accounting');;if(!silent)toast('ดึงยอดรายรับเดือน '+month+' แล้ว: '+money(income));return true;
 }
 async function syncAllAccounting(){
   const months=[...new Set(dataFor('Orders').map(o=>String(o.date||'').slice(0,7)).filter(m=>m))].sort();
   if(!months.length){alert('ยังไม่มีออเดอร์ให้ดึงยอด');return;}
   let done=0,lockedN=0;
   for(const m of months){if(monthLocked(m)){lockedN++;continue;}await syncAccountingIncome(m,true);done++;}
-  await loadAll();
+  await loadAll('Accounting');;
   toast('ดึงยอดรายรับแล้ว '+done+' เดือน'+(lockedN?' (ข้ามเดือนที่ล็อค '+lockedN+' เดือน)':'')+' — ดูยอดที่หน้าบัญชี');
 }
 function isLocked(v){return v===true||String(v).toLowerCase()==='true';}
@@ -975,7 +925,7 @@ async function saveAccPopup(){
   if(!ACC_EDIT_MONTH){res=await bomApi('saveRow',{sheet:'Accounting',row:row});}
   else{res=await bomApi('updateRow',{sheet:'Accounting',key:{month:ACC_EDIT_MONTH},row:row});}
   if(!res.ok){err.textContent='❌ บันทึกไม่สำเร็จ: '+(res.error||'');return;}
-  await loadAll();
+  await loadAll('Accounting');;
   const ok=dataFor('Accounting').some(a=>String(a.month)===month&&Number(a.income)===income);
   if(!ok){err.textContent='❌ ชีตตอบว่าสำเร็จแต่โหลดกลับมาไม่เจอยอดเดือนนี้ — ลองรีเฟรชหน้า 1 ครั้ง';return;}
   toast(!ACC_EDIT_MONTH?('เพิ่มยอดเดือนแล้ว: '+month):('บันทึกการแก้ไขแล้ว: '+month));closeAccPopup();render();
@@ -986,7 +936,7 @@ async function toggleLock(month,lock,el){
   if(!API){a.locked=lock;toast(lock?('ล็อคยอดเดือน '+month+' แล้ว'):('ปลดล็อคเดือน '+month+' แล้ว'));render();return;}
   const res=await bomApi('updateRow',{sheet:'Accounting',key:{month:month},row:{locked:lock}});
   if(!res.ok){if(el)el.checked=!lock;alert('❌ '+(lock?'ล็อค':'ปลดล็อค')+'ไม่สำเร็จ: '+(res.error||''));return;}
-  await loadAll();toast(lock?('ล็อคยอดเดือน '+month+' แล้ว'):('ปลดล็อคเดือน '+month+' แล้ว'));
+  await loadAll('Accounting');;toast(lock?('ล็อคยอดเดือน '+month+' แล้ว'):('ปลดล็อคเดือน '+month+' แล้ว'));
 }
 async function deleteAcc(month){
   const a=dataFor('Accounting').find(x=>String(x.month)===String(month));if(!a)return alert('ไม่เจอยอดเดือนนี้');
@@ -996,7 +946,7 @@ async function deleteAcc(month){
   toast('กำลังลบออกจากชีต Accounting...');
   const res=await bomApi('deleteRow',{sheet:'Accounting',key:{month:month}});
   if(!res.ok){alert('❌ ลบไม่สำเร็จ: '+(res.error||'เซิร์ฟเวอร์ไม่ตอบ')+'\n\nถ้าข้อความบอกว่าไม่รู้จักคำสั่ง ให้ Deploy Code.gs V24 ใหม่ (New deployment) แล้ววาง URL ใหม่ที่เมนูตั้งค่าเชื่อม Sheet');return;}
-  await loadAll();
+  await loadAll('Accounting');;
   const still=dataFor('Accounting').some(x=>String(x.month)===String(month));
   if(still){alert('❌ ชีตบอกว่าลบสำเร็จ แต่โหลดกลับมายังเจอยอดเดือนนี้ — URL ที่เชื่อมอยู่อาจชี้ไป Deployment เก่า ให้ Deploy ใหม่แล้ววาง URL ใหม่');return;}
   toast('ลบยอดเดือนแล้วจริง: '+month);
@@ -1059,7 +1009,7 @@ async function saveUserPopup(){
   if(USER_EDIT<0){res=await bomApi('saveRow',{sheet:'Users',row:row});}
   else{res=await bomApi('updateRow',{sheet:'Users',key:{user:USER_ORIG},row:row});}
   if(!res.ok){err.textContent='❌ บันทึกไม่สำเร็จ: '+(res.error||'');return;}
-  await loadAll();
+  await loadAll('Users');;
   const ok=usersList().some(u=>String(u.user).toLowerCase()===user&&u.name===name);
   if(!ok){err.textContent='❌ ชีตตอบว่าสำเร็จแต่โหลดกลับมาไม่เจอผู้ใช้นี้ — ลองรีเฟรชหน้า 1 ครั้ง';return;}
   toast(USER_EDIT<0?('เพิ่มผู้ใช้แล้ว: '+name):('บันทึกการแก้ไขแล้ว: '+name));closeUserPopup();render();
@@ -1072,7 +1022,7 @@ async function deleteUser(i){
   toast('กำลังลบออกจากชีต Users...');
   const res=await bomApi('deleteRow',{sheet:'Users',key:{user:u.user}});
   if(!res.ok){alert('❌ ลบไม่สำเร็จ: '+(res.error||'เซิร์ฟเวอร์ไม่ตอบ')+'\n\nถ้าข้อความบอกว่าไม่รู้จักคำสั่ง ให้ Deploy Code.gs V24 ใหม่ (New deployment) แล้ววาง URL ใหม่ที่เมนูตั้งค่าเชื่อม Sheet');return;}
-  await loadAll();
+  await loadAll('Users');;
   const still=usersList().some(x=>String(x.user).toLowerCase()===String(u.user).toLowerCase());
   if(still){alert('❌ ชีตบอกว่าลบสำเร็จ แต่โหลดกลับมายังเจอผู้ใช้นี้ — URL ที่เชื่อมอยู่อาจชี้ไป Deployment เก่า ให้ Deploy ใหม่แล้ววาง URL ใหม่');return;}
   toast('ลบผู้ใช้แล้วจริง: '+u.name);
@@ -1106,7 +1056,7 @@ async function saveFactory(){
   if(taxId&&!/^\d{13}$/.test(taxId)){msg.textContent='⚠️ เลขประจำตัวผู้เสียภาษีต้องเป็นตัวเลข 13 หลัก';return;}
   FACTORY={title:title,company:company,taxId:taxId,address:address,phone:phone};
   localStorage.setItem('ok1_factory',JSON.stringify(FACTORY));
-  if(API){const has=dataFor('Factory')&&dataFor('Factory').length;const res=await bomApi(has?'updateRow':'saveRow',{sheet:'Factory',key:{id:'main'},row:{id:'main',title:title,company:company,taxId:taxId,address:address,phone:phone}});if(!res.ok){toast('⚠️ บันทึกในเบราว์เซอร์แล้ว แต่บันทึกขึ้น Sheet ไม่สำเร็จ: '+(res.error||''));}else{await loadAll();}}
+  if(API){const has=dataFor('Factory')&&dataFor('Factory').length;const res=await bomApi(has?'updateRow':'saveRow',{sheet:'Factory',key:{id:'main'},row:{id:'main',title:title,company:company,taxId:taxId,address:address,phone:phone}});if(!res.ok){toast('⚠️ บันทึกในเบราว์เซอร์แล้ว แต่บันทึกขึ้น Sheet ไม่สำเร็จ: '+(res.error||''));}else{await loadAll('Factory');;}}
   applyFactoryTitle();toast('บันทึกตั้งค่าโรงงานแล้ว — ทุกเครื่องเห็นชื่อนี้ เอกสารทุกใบจะใช้หัวใหม่นี้');render();
 }
 function pageDatabase(){
@@ -1122,12 +1072,12 @@ function pageDatabase(){
   <div class="card"><h3>ขั้นตอนที่ 1 — สำรองข้อมูลเดิมก่อน (แนะนำให้ทำทุกครั้ง)</h3><p class="muted">โหลดไฟล์สำรองเก็บไว้ก่อนล้าง — ถ้าล้างผิดธุรกิจ จะได้มีไฟล์เก่าไว้ดูย้อนหลัง (ไฟล์นี้เอาไว้ดู ไม่ได้เอากลับเข้าระบบอัตโนมัติ)</p><button class="btn gold" onclick="backupDatabase()">⬇️ สำรองข้อมูลเดิม (ไฟล์ JSON)</button> <span id="dbBackupMsg" class="muted"></span></div>
   <div class="card"><h3>ขั้นตอนที่ 2 — เลือกวิธีตั้งฐานข้อมูลใหม่</h3>
   <label><input type="radio" name="dbMode" value="same" checked> <b>ล้างข้อมูลใน Sheet เดิม</b> — ใช้ Google Sheet ไฟล์เดิม แต่ลบข้อมูลธุรกิจเก่าออกหมด (เหมาะกับเปลี่ยนธุรกิจ แต่ใช้ Sheet เดิม)</label><br><br>
-  <label><input type="radio" name="dbMode" value="new"> <b>เชื่อม Sheet ใหม่</b> — ไปสร้าง Google Sheet ไฟล์ใหม่ + วาง Code.gs V25 + รัน setupSheets() แล้วเอา URL ใหม่มาใส่ (เหมาะกับแยกธุรกิจละไฟล์ Sheet)</label>
+  <label><input type="radio" name="dbMode" value="tx"> <b>ล้างเฉพาะรายการเคลื่อนไหว — เก็บมาตรฐานไว้</b> — ใช้ตอนทดสอบระบบซ้ำ / เริ่มรอบธุรกิจใหม่: ล้างออเดอร์ • ผลิต • บรรจุ • สั่งซื้อ • เอกสาร • บัญชี • Logs ส่วน <b>สินค้า • วัตถุดิบ • สูตร BOM • ลูกค้า • ซัพพลายเออร์ • ประเภทบรรจุ • หน่วย • โรงงาน • ผู้ใช้ ไม่ถูกล้าง</b> สต็อกคงเหลือกลับเป็น 0 (ใช้ได้เลย ไม่ต้องตั้งมาตรฐานใหม่)</label><br><br>   <label><input type="radio" name="dbMode" value="new"> <b>เชื่อม Sheet ใหม่</b> — ไปสร้าง Google Sheet ไฟล์ใหม่ + วาง Code.gs V25 + รัน setupSheets() แล้วเอา URL ใหม่มาใส่ (เหมาะกับแยกธุรกิจละไฟล์ Sheet)</label>
   <div id="dbNewUrlBox" style="display:none;margin-top:10px"><label>URL Web App ของ Sheet ใหม่ (Apps Script)</label><input id="dbNewUrl" placeholder="https://script.google.com/macros/s/XXXX/exec"><p class="muted" style="margin-top:6px">Sheet ใหม่ต้องรัน setupSheets() ก่อน — ถ้า Sheet ใหม่ยังมีข้อมูลตัวอย่างติดมา ระบบจะล้างให้ในขั้นตอนที่ 3 ด้วย</p></div></div>
   <div class="card"><h3>ขั้นตอนที่ 3 — เลือกสิ่งที่จะล้าง</h3>
   <label><input type="checkbox" id="dbClearFactory" checked> <b>ล้างตั้งค่าโรงงานด้วย</b> — ชื่อโปรแกรม / ชื่อบริษัท / เลขภาษี / ที่อยู่ / เบอร์โทร กลับเป็นค่าเริ่มต้น แล้วไปตั้งใหม่ที่เมนูตั้งค่าโรงงาน</label><br><br>
   <label><input type="checkbox" checked disabled> <b>เก็บผู้ใช้ไว้เสมอ</b> — บัญชี owner / admin / staff / accounting ไม่ถูกล้าง (กันล็อกอินไม่ได้)</label>
-  <p class="muted" style="margin-top:8px">สิ่งที่จะถูกล้าง: ออเดอร์ • ลูกค้า • สินค้า • สต็อกวัตถุดิบ • สูตร BOM • ผลิต • ซัพพลายเออร์ • บัญชี • เอกสาร • <b>ชีท Logs (ล้างหมด)</b> • <b>ชีท Dashboard (คงแถวตัวชี้วัดไว้ แต่ค่ากลับเป็น 0)</b></p></div>
+  <p class="muted" style="margin-top:8px">ถ้าเลือก “ล้างข้อมูลใน Sheet เดิม” (เริ่มใหม่หมด) สิ่งที่จะถูกล้าง: ออเดอร์ • ลูกค้า • สินค้า • สต็อกวัตถุดิบ • สูตร BOM • ผลิต • ซัพพลายเออร์ • บัญชี • เอกสาร • <b>ชีท Logs (ล้างหมด)</b> • <b>ชีท Dashboard (คงแถวตัวชี้วัดไว้ แต่ค่ากลับเป็น 0)</b></p></div>
   <div class="card" style="border:2px solid #a00"><h3 style="color:#a00">⚠️ ยืนยันการล้างข้อมูล</h3><p class="muted">การล้าง<b>เอากลับคืนไม่ได้</b> — พิมพ์คำว่า <b>เริ่มใหม่</b> ในช่องด้านล่าง แล้วกดปุ่ม (สำรองข้อมูลที่ขั้นตอนที่ 1 ก่อน ถ้ายังไม่ได้สำรอง)</p>
   <div><label>พิมพ์ “เริ่มใหม่” เพื่อยืนยัน</label><input id="dbConfirm" placeholder="เริ่มใหม่" oninput="document.getElementById('dbGoBtn').disabled=(this.value.trim()!=='เริ่มใหม่')"></div><br>
   <button class="btn danger" id="dbGoBtn" disabled onclick="startNewDatabase()">🗄️ เริ่มฐานข้อมูลใหม่</button> <span id="dbMsg"></span></div>`:''}`;
@@ -1182,7 +1132,7 @@ async function savePkgPopup(){
   const res=await bomApi(PKG_EDIT?'updateRow':'saveRow',{sheet:'Packages',key:{name:PKG_EDIT||name},row:{name:name,menus:menus,note:note}});
   if(!res.ok){err.textContent='❌ บันทึกไม่สำเร็จ: '+(res.error||'');return;}
   if(PKG_EDIT&&name!==PKG_EDIT){const movers=usersList().filter(u=>String(u.role)===String(PKG_EDIT));for(const u of movers){await bomApi('updateRow',{sheet:'Users',key:{user:u.user},row:{user:u.user,pass:u.pass,role:name,name:u.name}});}toast('เปลี่ยนชื่อแพ็กเกจแล้ว — ย้ายผู้ใช้ '+movers.length+' คนไปแพ็กเกจใหม่แล้ว');}
-  closePkgPopup();toast('บันทึกแพ็กเกจแล้ว');await loadAll();
+  closePkgPopup();toast('บันทึกแพ็กเกจแล้ว');await loadAll('Packages');await loadAll('Users');;
 }
 async function deletePkg(name){
   const inUse=usersList().filter(u=>String(u.role)===String(name));
@@ -1191,7 +1141,7 @@ async function deletePkg(name){
   if(!API){DEMO.Packages=DEMO.Packages.filter(pk=>String(pk.name)!==String(name));toast('ลบแพ็กเกจแล้ว (โหมดทดลอง)');render();return;}
   const res=await bomApi('deleteRow',{sheet:'Packages',key:{name:name}});
   if(!res.ok){alert('❌ ลบไม่สำเร็จ: '+(res.error||''));return;}
-  toast('ลบแพ็กเกจแล้ว');await loadAll();
+  toast('ลบแพ็กเกจแล้ว');await loadAll('Packages');;
 }
 function backupDatabase(){
   const data={};
@@ -1213,6 +1163,13 @@ async function startNewDatabase(){
   if(!confirm('เริ่มฐานข้อมูลใหม่จริงใช่ไหม?\nข้อมูลธุรกิจเดิมทั้งหมดจะหายถาวร'+(clearFactory?' + ตั้งค่าโรงงานจะถูกล้างด้วย':'')+'\nผู้ใช้เดิมยังล็อกอินได้เหมือนเดิม'))return;
   msg.textContent=' กำลังตั้งฐานข้อมูลใหม่...';
   const sheets=['Orders','Products','Stock','Customers','Suppliers','Production','Accounting','BOM','Documents','Dashboard','Logs'];
+  if(mode==='tx'){
+    if(!API){['Orders','Production','Packing','Purchases','Documents','Accounting'].forEach(s=>{if(DEMO[s])DEMO[s]=[];});DEMO.Dashboard={income:0,expense:0,orders:0,lowStock:0};(DEMO.Stock||[]).forEach(s=>{s.qty=0;s.status=(Number(s.min)||0)>0?'วัตถุดิบใกล้หมด':'ปกติ';});(DEMO.Products||[]).forEach(pr=>{pr.stock=0;});toast('ล้างรายการเคลื่อนไหวแล้ว (โหมดทดลอง) — มาตรฐานยังอยู่ครบ สต็อกกลับเป็น 0');render();return;}
+    msg.textContent=' กำลังล้างรายการเคลื่อนไหว (เก็บมาตรฐานไว้)...';
+    const res=await bomApi('resetTransactions',{confirm:'RESET'});
+    if(!res.ok){if(String(res.error||'').indexOf('ไม่รู้จักคำสั่ง')>=0){alert('❌ ชีตยังใช้ Code.gs ตัวเก่า — ให้อัปโหลด Code.gs V31 แล้ว Deploy → New deployment แล้ววาง URL ใหม่ที่เมนูตั้งค่าเชื่อม Sheet ก่อน');msg.textContent='';return;}alert('❌ ล้างรายการเคลื่อนไหวไม่สำเร็จ: '+(res.error||''));msg.textContent='';return;}
+    await loadAll();msg.textContent='✅ '+(res.message||'ล้างรายการเคลื่อนไหวแล้ว');toast('ล้างรายการเคลื่อนไหวแล้ว — มาตรฐานยังอยู่ครบ');return;
+  }
   if(mode==='new'){
     const url=document.getElementById('dbNewUrl').value.trim();
     if(!url){msg.textContent='⚠️ ใส่ URL Web App ของ Sheet ใหม่ก่อน';return;}
@@ -1318,7 +1275,7 @@ async function saveOrdPopup(){
   if(!ORD_EDIT_NO){row.date=new Date().toISOString().slice(0,10);row.no='ORD-'+Math.floor(Math.random()*900+100);res=await bomApi('saveRow',{sheet:'Orders',row:row});}
   else{res=await bomApi('updateRow',{sheet:'Orders',key:{no:ORD_EDIT_NO},row:row});}
   if(!res.ok){err.textContent='❌ บันทึกไม่สำเร็จ: '+(res.error||'');return;}
-  await loadAll();
+  await loadAll('Orders');;
   const no=ORD_EDIT_NO||row.no;
   const ok=dataFor('Orders').some(o=>String(o.no)===String(no)&&o.status===st);
   if(!ok){err.textContent='❌ ชีตตอบว่าสำเร็จแต่โหลดกลับมาไม่เจอออเดอร์นี้ — ลองรีเฟรชหน้า 1 ครั้ง';return;}
@@ -1335,7 +1292,7 @@ async function advanceStatus(no){
   if(!API){o.status=nx;if(['ส่งแล้ว','สำเร็จ'].indexOf(nx)>=0){await syncAccountingIncome(String(o.date||'').slice(0,7),true);toast('เลื่อนสถานะเป็น '+nx+' — รายรับเข้าบัญชีแล้ว');}else toast('เลื่อนสถานะเป็น '+nx);render();return;}
   const res=await bomApi('updateRow',{sheet:'Orders',key:{no:no},row:{status:nx}});
   if(!res.ok){alert('❌ เลื่อนสถานะไม่สำเร็จ: '+(res.error||''));return;}
-  await loadAll();
+  await loadAll('Orders');;
   if(['ส่งแล้ว','สำเร็จ'].indexOf(nx)>=0){await syncAccountingIncome(String(o.date||'').slice(0,7),true);toast('เลื่อนสถานะเป็น '+nx+' — รายรับเข้าบัญชีแล้ว');}
   else toast('เลื่อนสถานะเป็น '+nx);
 }
@@ -1347,7 +1304,7 @@ async function deleteOrder(no){
   toast('กำลังลบออกจากชีต Orders...');
   const res=await bomApi('deleteRow',{sheet:'Orders',key:{no:no}});
   if(!res.ok){alert('❌ ลบไม่สำเร็จ: '+(res.error||'เซิร์ฟเวอร์ไม่ตอบ')+'\n\nถ้าข้อความบอกว่าไม่รู้จักคำสั่ง ให้ Deploy Code.gs V24 ใหม่ (New deployment) แล้ววาง URL ใหม่ที่เมนูตั้งค่าเชื่อม Sheet');return;}
-  await loadAll();
+  await loadAll('Orders');;
   if(['ส่งแล้ว','สำเร็จ'].indexOf(o.status)>=0)await syncAccountingIncome(String(o.date||'').slice(0,7),true);
   const still=dataFor('Orders').some(x=>String(x.no)===String(no));
   if(still){alert('❌ ชีตบอกว่าลบสำเร็จ แต่โหลดกลับมายังเจอออเดอร์นี้ — URL ที่เชื่อมอยู่อาจชี้ไป Deployment เก่า ให้ Deploy ใหม่แล้ววาง URL ใหม่');return;}
@@ -1380,7 +1337,7 @@ async function addProduction(){
   const res=await bomApi('saveRow',{sheet:'Production',row:row});
   if(!res.ok){msg.textContent='❌ บันทึกผลิตไม่สำเร็จ: '+(res.error||'');return;}
   await applyStockDeduction(check);
-  await loadAll();msg.textContent=' สั่งผลิต '+p+' '+q+' หน่วยแล้ว — ตัดสต็อกตามสูตรแล้ว';toast('สั่งผลิตแล้ว + ตัดสต็อกแล้ว');
+  await loadAll('Production');await loadAll('Stock');;msg.textContent=' สั่งผลิต '+p+' '+q+' หน่วยแล้ว — ตัดสต็อกตามสูตรแล้ว';toast('สั่งผลิตแล้ว + ตัดสต็อกแล้ว');
 }
 function useStock(i){toast('วัตถุดิบที่ต้องใช้แล้ว (ทดลอง)');}
 function exportCSV(){const rows=dataFor('Orders');let csv='วันที่,เลขที่,ลูกค้า,สินค้า,จำนวน,ยอด,สถานะ\n'+rows.map(o=>[o.date,o.no,o.customer,o.product,o.qty,o.total,o.status].join(',')).join('\n');const b=new Blob(['\ufeff'+csv],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='OK1-Orders-2026-11.csv';a.click();document.getElementById('exMsg').textContent=' ดาวน์โหลดแล้ว';}
@@ -1392,15 +1349,15 @@ function pageUnits(){if(FILTER.status!=='ทั้งหมด')FILTER.status='�
 let UNIT_EDIT_CODE='';
 function openUnitPopup(mode,code){const err=document.getElementById('unitPopErr');err.textContent='';if(mode==='edit'){const u=dataFor('Units').find(x=>String(x.code)===String(code));if(!u)return alert('ไม่เจอหน่วยนี้');UNIT_EDIT_CODE=u.code;document.getElementById('popUnitCode').value=u.code;document.getElementById('popUnitCode').disabled=true;document.getElementById('popUnitName').value=u.name;document.getElementById('popUnitNote').value=u.note||'';document.getElementById('unitPopTitle').textContent='✏️ แก้ไขหน่วยวัด: '+u.name;document.getElementById('unitPopHint').textContent='กำลังแก้ไข: '+u.name;document.getElementById('unitPopSaveBtn').textContent='💾 บันทึกการแก้ไข';}else{UNIT_EDIT_CODE='';document.getElementById('popUnitCode').value='U-'+String(Date.now()).slice(-4);document.getElementById('popUnitCode').disabled=false;document.getElementById('popUnitName').value='';document.getElementById('popUnitNote').value='';document.getElementById('unitPopTitle').textContent='➕ เพิ่มหน่วยวัด';document.getElementById('unitPopHint').textContent='หน่วยใหม่จะขึ้นให้เลือกในทุกช่อง “หน่วย” ทันที';document.getElementById('unitPopSaveBtn').textContent='💾 เพิ่มหน่วยวัด';}document.getElementById('unitModal').classList.add('open');setTimeout(()=>document.getElementById('popUnitName').focus(),50);}
 function closeUnitPopup(){document.getElementById('unitModal').classList.remove('open');UNIT_EDIT_CODE='';}
-async function saveUnit(){const code=document.getElementById('popUnitCode').value.trim();const name=document.getElementById('popUnitName').value.trim();const note=document.getElementById('popUnitNote').value.trim();const err=document.getElementById('unitPopErr');err.textContent='';if(!code||!name){err.textContent='⚠️ กรอก รหัสหน่วย / ชื่อหน่วย ให้ครบก่อน';return;}const rows=dataFor('Units');if(!UNIT_EDIT_CODE&&rows.some(u=>String(u.name).toLowerCase()===name.toLowerCase())){err.textContent='⚠️ มีหน่วย “'+name+'” อยู่แล้ว';return;}const row={code:code,name:name,note:note};if(!API){if(!UNIT_EDIT_CODE){DEMO.Units.push(row);}else{const k=DEMO.Units.findIndex(u=>String(u.code)===String(UNIT_EDIT_CODE));if(k>=0)DEMO.Units[k]=row;}toast('บันทึกหน่วยวัดแล้ว: '+name);closeUnitPopup();render();return;}const res=UNIT_EDIT_CODE?await bomApi('updateRow',{sheet:'Units',key:{code:UNIT_EDIT_CODE},row:row}):await bomApi('saveRow',{sheet:'Units',row:row});if(!res.ok){err.textContent='❌ บันทึกไม่สำเร็จ: '+(res.error||'');return;}toast('บันทึกหน่วยวัดแล้ว: '+name);closeUnitPopup();await loadAll();}
-async function deleteUnit(code){const u=dataFor('Units').find(x=>String(x.code)===String(code));if(!u)return;if(!confirm('ลบหน่วย “'+u.name+'” ใช่ไหม?'))return;if(!API){DEMO.Units=DEMO.Units.filter(x=>String(x.code)!==String(code));}else{const r=await bomApi('deleteRow',{sheet:'Units',key:{code:code}});if(!r.ok)return alert('ลบไม่สำเร็จ: '+(r.error||''));await loadAll();}toast('ลบหน่วยแล้ว: '+u.name);render();}
+async function saveUnit(){const code=document.getElementById('popUnitCode').value.trim();const name=document.getElementById('popUnitName').value.trim();const note=document.getElementById('popUnitNote').value.trim();const err=document.getElementById('unitPopErr');err.textContent='';if(!code||!name){err.textContent='⚠️ กรอก รหัสหน่วย / ชื่อหน่วย ให้ครบก่อน';return;}const rows=dataFor('Units');if(!UNIT_EDIT_CODE&&rows.some(u=>String(u.name).toLowerCase()===name.toLowerCase())){err.textContent='⚠️ มีหน่วย “'+name+'” อยู่แล้ว';return;}const row={code:code,name:name,note:note};if(!API){if(!UNIT_EDIT_CODE){DEMO.Units.push(row);}else{const k=DEMO.Units.findIndex(u=>String(u.code)===String(UNIT_EDIT_CODE));if(k>=0)DEMO.Units[k]=row;}toast('บันทึกหน่วยวัดแล้ว: '+name);closeUnitPopup();render();return;}const res=UNIT_EDIT_CODE?await bomApi('updateRow',{sheet:'Units',key:{code:UNIT_EDIT_CODE},row:row}):await bomApi('saveRow',{sheet:'Units',row:row});if(!res.ok){err.textContent='❌ บันทึกไม่สำเร็จ: '+(res.error||'');return;}toast('บันทึกหน่วยวัดแล้ว: '+name);closeUnitPopup();await loadAll('Units');;}
+async function deleteUnit(code){const u=dataFor('Units').find(x=>String(x.code)===String(code));if(!u)return;if(!confirm('ลบหน่วย “'+u.name+'” ใช่ไหม?'))return;if(!API){DEMO.Units=DEMO.Units.filter(x=>String(x.code)!==String(code));}else{const r=await bomApi('deleteRow',{sheet:'Units',key:{code:code}});if(!r.ok)return alert('ลบไม่สำเร็จ: '+(r.error||''));await loadAll('Units');;}toast('ลบหน่วยแล้ว: '+u.name);render();}
 
 function pageMaterials(){if(FILTER.status!=='ทั้งหมด')FILTER.status='ทั้งหมด';const rows=filterRows(dataFor('Materials'),['name','supplier','unit']);const canManage=(ROLE==='owner'||ROLE==='admin');const addBtn=canManage?`<button class="btn gold" onclick="openMatPopup('add')">➕ เพิ่มวัตถุดิบมาตรฐาน</button>`:`<p class="muted">🔒 เพิ่ม / แก้ไข / ลบวัตถุดิบมาตรฐานได้เฉพาะเจ้าของกับแอดมิน</p>`;return `<h1>📋 วัตถุดิบ (มาตรฐาน)</h1>${searchBar([])}<div class="card">${addBtn}<p class="muted" style="margin-top:8px">มาตรฐานกลางของวัตถุดิบ — ใช้ใน <b>BOM</b> (เลือกวัตถุดิบใส่สูตร), <b>สต็อกวัตถุดิบ</b> (ของคงเหลือจริง), และ <b>ซัพพลายเออร์</b> (เจ้านี้มีวัตถุดิบอะไร / สั่งครั้งละเท่าไหร่) แก้ตรงนี้ครั้งเดียว ทุกหน้าเห็นตรงกัน หมายเหตุ: <b>ชื่อวัตถุดิบล็อคไม่ให้แก้</b> กันสูตร/สต็อกหลงตัว ถ้าชื่อผิดให้ลบแล้วสร้างใหม่<br>ถ้าวัตถุดิบซื้อมาหน่วยหนึ่ง แต่สูตรใช้หน่วยตวง (เช่น ซื้อเป็นขวด 500 กรัม สูตรใช้เป็นช้อนโต๊ะ) ให้ใส่ <b>เทียบหน่วยตวง</b> ไว้ — ระบบจะแปลงเป็นกรัม/มล. ตอนคำนวณสูตรและตัดสต็อกให้เอง ไม่ต้องแปลงมือ กันสูตร/สต็อกหลงตัว ถ้าชื่อผิดให้ลบแล้วสร้างใหม่</p></div><div class="card"><h3>รายการ (${rows.length})</h3>${table(['รหัส','ชื่อวัตถุดิบ','หน่วย','ซัพพลายเออร์หลัก','สั่งซื้อครั้งละ','เทียบหน่วยตวง','หมายเหตุ',canManage?'จัดการ':''],rows.map(m=>[m.code,m.name,m.unit||'',m.supplier||'<span class="muted">— ยังไม่ใส่ —</span>',(Number(m.orderQty)||0)+' '+(m.unit||''),(m.convFrom&&Number(m.convQty)>0?'1 '+m.convFrom+' = '+Number(m.convQty)+' '+(m.convUnit||'กรัม'):'<span class="muted">—</span>'),m.note||'',canManage?`<button class="btn small gold" onclick="openMatPopup('edit','${m.code}')">✏️ แก้ไข</button> <button class="btn small danger" onclick="deleteMat('${m.code}')">🗑️ ลบ</button>`:'' ]))}</div>`;}
 let MAT_EDIT_CODE='';
 function openMatPopup(mode,code){const err=document.getElementById('matPopErr');err.textContent='';const supSel=document.getElementById('popMatSupplier');supSel.innerHTML=`<option value="">— ยังไม่ใส่ซัพพลายเออร์ —</option>`+dataFor('Suppliers').map(s=>`<option>${s.name}</option>`).join('');if(mode==='edit'){const m=dataFor('Materials').find(x=>String(x.code)===String(code));if(!m)return alert('ไม่เจอวัตถุดิบนี้');MAT_EDIT_CODE=m.code;document.getElementById('popMatCode').value=m.code;document.getElementById('popMatCode').disabled=true;document.getElementById('popMatName').value=m.name;document.getElementById('popMatName').disabled=true;document.getElementById('popMatUnit').value=m.unit||'กก.';supSel.value=m.supplier||'';document.getElementById('popMatOrderQty').value=m.orderQty??0;document.getElementById('popMatNote').value=m.note||'';document.getElementById('popMatConvFrom').value=m.convFrom||'';document.getElementById('popMatConvQty').value=m.convQty??0;document.getElementById('popMatConvUnit').value=m.convUnit||'กรัม';document.getElementById('matPopTitle').textContent='✏️ แก้ไขวัตถุดิบ: '+m.name;document.getElementById('matPopHint').textContent='กำลังแก้ไข: '+m.name+' • ชื่อวัตถุดิบล็อคไว้ กันสูตร/สต็อกหลงตัว';document.getElementById('matPopSaveBtn').textContent='💾 บันทึกการแก้ไข';}else{MAT_EDIT_CODE='';document.getElementById('popMatCode').value='MT-'+String(Date.now()).slice(-4);document.getElementById('popMatCode').disabled=false;document.getElementById('popMatName').value='';document.getElementById('popMatName').disabled=false;document.getElementById('popMatUnit').value='กก.';supSel.value='';document.getElementById('popMatOrderQty').value=0;document.getElementById('popMatNote').value='';document.getElementById('popMatConvFrom').value='';document.getElementById('popMatConvQty').value=0;document.getElementById('popMatConvUnit').value='กรัม';document.getElementById('matPopTitle').textContent='➕ เพิ่มวัตถุดิบมาตรฐาน';document.getElementById('matPopHint').textContent='สร้างมาตรฐานอย่างเดียว ยังไม่เพิ่มของคงเหลือ — ถ้าต้องการของคงเหลือด้วย ให้เพิ่มผ่าน Popup BOM หรือเมนู “สต็อกวัตถุดิบ”';document.getElementById('matPopSaveBtn').textContent='💾 เพิ่มวัตถุดิบมาตรฐาน';}document.getElementById('matModal').classList.add('open');setTimeout(()=>document.getElementById('popMatName').focus(),50);}
 function closeMatPopup(){document.getElementById('matModal').classList.remove('open');MAT_EDIT_CODE='';}
-async function saveMat(){const code=document.getElementById('popMatCode').value.trim();const name=document.getElementById('popMatName').value.trim();const unit=(document.getElementById('popMatUnit').value||'กก.').trim()||'กก.';const supplier=document.getElementById('popMatSupplier').value;const orderQty=Number(document.getElementById('popMatOrderQty').value||0);const note=document.getElementById('popMatNote').value.trim();const convFrom=(document.getElementById('popMatConvFrom').value||'').trim();const convQty=Number(document.getElementById('popMatConvQty').value||0);const convUnit=document.getElementById('popMatConvUnit').value||'กรัม';const err=document.getElementById('matPopErr');err.textContent='';if(!code||!name){err.textContent='⚠️ กรอก รหัส / ชื่อวัตถุดิบ ให้ครบก่อน';return;}const rows=dataFor('Materials');if(!MAT_EDIT_CODE&&rows.some(m=>String(m.name).toLowerCase()===name.toLowerCase())){err.textContent='⚠️ มีวัตถุดิบชื่อ “'+name+'” ในมาตรฐานแล้ว';return;}const row={code:code,name:name,unit:unit,supplier:supplier,orderQty:orderQty,note:note,convFrom:convFrom,convQty:convQty,convUnit:convUnit};if(!API){if(!MAT_EDIT_CODE){DEMO.Materials.push(row);}else{const k=DEMO.Materials.findIndex(m=>String(m.code)===String(MAT_EDIT_CODE));if(k>=0)DEMO.Materials[k]=row;}toast('บันทึกวัตถุดิบแล้ว: '+name);closeMatPopup();render();return;}const res=MAT_EDIT_CODE?await bomApi('updateRow',{sheet:'Materials',key:{code:MAT_EDIT_CODE},row:row}):await bomApi('saveRow',{sheet:'Materials',row:row});if(!res.ok){err.textContent='❌ บันทึกไม่สำเร็จ: '+(res.error||'');return;}toast('บันทึกวัตถุดิบแล้ว: '+name);closeMatPopup();await loadAll();}
-async function deleteMat(code){const m=dataFor('Materials').find(x=>String(x.code)===String(code));if(!m)return;if(!confirm('ลบวัตถุดิบมาตรฐาน “'+m.name+'” ใช่ไหม?\nสูตร BOM / สต็อกที่เคยใช้ชื่อนี้จะยังอยู่ แต่จะไม่ขึ้นในรายการมาตรฐานอีก'))return;if(!API){DEMO.Materials=DEMO.Materials.filter(x=>String(x.code)!==String(code));}else{const r=await bomApi('deleteRow',{sheet:'Materials',key:{code:code}});if(!r.ok)return alert('ลบไม่สำเร็จ: '+(r.error||''));await loadAll();}toast('ลบวัตถุดิบมาตรฐานแล้ว: '+m.name);render();}
+async function saveMat(){const code=document.getElementById('popMatCode').value.trim();const name=document.getElementById('popMatName').value.trim();const unit=(document.getElementById('popMatUnit').value||'กก.').trim()||'กก.';const supplier=document.getElementById('popMatSupplier').value;const orderQty=Number(document.getElementById('popMatOrderQty').value||0);const note=document.getElementById('popMatNote').value.trim();const convFrom=(document.getElementById('popMatConvFrom').value||'').trim();const convQty=Number(document.getElementById('popMatConvQty').value||0);const convUnit=document.getElementById('popMatConvUnit').value||'กรัม';const err=document.getElementById('matPopErr');err.textContent='';if(!code||!name){err.textContent='⚠️ กรอก รหัส / ชื่อวัตถุดิบ ให้ครบก่อน';return;}const rows=dataFor('Materials');if(!MAT_EDIT_CODE&&rows.some(m=>String(m.name).toLowerCase()===name.toLowerCase())){err.textContent='⚠️ มีวัตถุดิบชื่อ “'+name+'” ในมาตรฐานแล้ว';return;}const row={code:code,name:name,unit:unit,supplier:supplier,orderQty:orderQty,note:note,convFrom:convFrom,convQty:convQty,convUnit:convUnit};if(!API){if(!MAT_EDIT_CODE){DEMO.Materials.push(row);}else{const k=DEMO.Materials.findIndex(m=>String(m.code)===String(MAT_EDIT_CODE));if(k>=0)DEMO.Materials[k]=row;}toast('บันทึกวัตถุดิบแล้ว: '+name);closeMatPopup();render();return;}const res=MAT_EDIT_CODE?await bomApi('updateRow',{sheet:'Materials',key:{code:MAT_EDIT_CODE},row:row}):await bomApi('saveRow',{sheet:'Materials',row:row});if(!res.ok){err.textContent='❌ บันทึกไม่สำเร็จ: '+(res.error||'');return;}toast('บันทึกวัตถุดิบแล้ว: '+name);closeMatPopup();await loadAll('Materials');;}
+async function deleteMat(code){const m=dataFor('Materials').find(x=>String(x.code)===String(code));if(!m)return;if(!confirm('ลบวัตถุดิบมาตรฐาน “'+m.name+'” ใช่ไหม?\nสูตร BOM / สต็อกที่เคยใช้ชื่อนี้จะยังอยู่ แต่จะไม่ขึ้นในรายการมาตรฐานอีก'))return;if(!API){DEMO.Materials=DEMO.Materials.filter(x=>String(x.code)!==String(code));}else{const r=await bomApi('deleteRow',{sheet:'Materials',key:{code:code}});if(!r.ok)return alert('ลบไม่สำเร็จ: '+(r.error||''));await loadAll('Materials');;}toast('ลบวัตถุดิบมาตรฐานแล้ว: '+m.name);render();}
 
 let PURCHASE_PREFILL=null;
 function orderFromSupplier(supName,matName){const sup=dataFor('Suppliers').find(s=>String(s.name)===String(supName));const mat=dataFor('Materials').find(m=>String(m.name)===String(matName));if(!sup||!mat)return;PURCHASE_PREFILL={supplier:sup.name,material:mat.name};CURRENT='purchases';render();setTimeout(()=>openPurchasePopup('add'),60);}
@@ -1409,20 +1366,20 @@ let PUR_EDIT_CODE='';
 function openPurchasePopup(mode,code){const err=document.getElementById('purPopErr');err.textContent='';document.getElementById('popPurSupplier').innerHTML=dataFor('Suppliers').map(s=>`<option>${s.name}</option>`).join('');document.getElementById('popPurMaterial').innerHTML=dataFor('Materials').map(m=>`<option>${m.name}</option>`).join('');if(mode==='edit'){const r=dataFor('Purchases').find(x=>String(x.code)===String(code));if(!r)return alert('ไม่เจอใบสั่งซื้อนี้');if(r.status==='ได้รับแล้ว')return alert('ใบสั่งซื้อนี้รับของแล้ว แก้ไขไม่ได้ — ถ้าผิดให้ลบแล้วสร้างใหม่');PUR_EDIT_CODE=r.code;document.getElementById('popPurCode').value=r.code;document.getElementById('popPurCode').disabled=true;document.getElementById('popPurDate').value=r.date||'';document.getElementById('popPurSupplier').value=r.supplier||'';document.getElementById('popPurMaterial').value=r.material||'';document.getElementById('popPurQty').value=r.qty??0;document.getElementById('popPurUnit').value=r.unit||'กก.';document.getElementById('popPurPrice').value=r.price??0;document.getElementById('popPurNote').value=r.note||'';document.getElementById('purPopTitle').textContent='✏️ แก้ไขใบสั่งซื้อ: '+r.code;document.getElementById('purPopHint').textContent='กำลังแก้ไขใบสั่งซื้อที่ยังไม่ได้รับของ';document.getElementById('purPopSaveBtn').textContent='💾 บันทึกการแก้ไข';}else{PUR_EDIT_CODE='';document.getElementById('popPurCode').value='PO-'+String(Date.now()).slice(-4);document.getElementById('popPurCode').disabled=false;document.getElementById('popPurDate').value=new Date().toISOString().slice(0,10);document.getElementById('popPurNote').value='';document.getElementById('purPopTitle').textContent='➕ สั่งซื้อวัตถุดิบ';document.getElementById('purPopHint').textContent='สั่งซื้ออย่างเดียว ยังไม่เพิ่มสต็อก — ของมาส่งแล้วค่อยกด “✅ รับของแล้ว” ที่แถวนั้น';document.getElementById('purPopSaveBtn').textContent='💾 บันทึกใบสั่งซื้อ';if(PURCHASE_PREFILL){document.getElementById('popPurSupplier').value=PURCHASE_PREFILL.supplier;document.getElementById('popPurMaterial').value=PURCHASE_PREFILL.material;PURCHASE_PREFILL=null;}}purMatChange();document.getElementById('purModal').classList.add('open');setTimeout(()=>document.getElementById('popPurQty').focus(),50);}
 function closePurchasePopup(){document.getElementById('purModal').classList.remove('open');PUR_EDIT_CODE='';PURCHASE_PREFILL=null;}
 function purMatChange(){const mat=document.getElementById('popPurMaterial').value;const m=dataFor('Materials').find(x=>String(x.name)===String(mat));if(!m)return;document.getElementById('popPurUnit').value=m.unit||'กก.';if(!PUR_EDIT_CODE){const q=Number(m.orderQty)||0;if(q>0)document.getElementById('popPurQty').value=q;}}
-async function savePurchase(){const code=document.getElementById('popPurCode').value.trim();const date=document.getElementById('popPurDate').value||new Date().toISOString().slice(0,10);const supplier=document.getElementById('popPurSupplier').value;const material=document.getElementById('popPurMaterial').value;const qty=Number(document.getElementById('popPurQty').value||0);const unit=(document.getElementById('popPurUnit').value||'กก.').trim()||'กก.';const price=Number(document.getElementById('popPurPrice').value||0);const note=document.getElementById('popPurNote').value.trim();const err=document.getElementById('purPopErr');err.textContent='';if(!code||!supplier||!material){err.textContent='⚠️ เลือก ซัพพลายเออร์ / วัตถุดิบ ให้ครบก่อน';return;}if(!(qty>0)){err.textContent='⚠️ ใส่จำนวนมากกว่า 0';return;}const row={code:code,date:date,supplier:supplier,material:material,qty:qty,unit:unit,price:price,total:qty*price,status:'สั่งซื้อแล้ว',receivedDate:'',note:note};if(!API){if(!PUR_EDIT_CODE){DEMO.Purchases.push(row);}else{const k=DEMO.Purchases.findIndex(r=>String(r.code)===String(PUR_EDIT_CODE));if(k>=0)DEMO.Purchases[k]={...DEMO.Purchases[k],...row};}toast('บันทึกใบสั่งซื้อแล้ว: '+material+' '+qty+' '+unit);closePurchasePopup();render();return;}const res=PUR_EDIT_CODE?await bomApi('updateRow',{sheet:'Purchases',key:{code:PUR_EDIT_CODE},row:row}):await bomApi('saveRow',{sheet:'Purchases',row:row});if(!res.ok){err.textContent='❌ บันทึกไม่สำเร็จ: '+(res.error||'');return;}toast('บันทึกใบสั่งซื้อแล้ว: '+material+' '+qty+' '+unit);closePurchasePopup();await loadAll();}
-async function receivePurchase(code){const r=dataFor('Purchases').find(x=>String(x.code)===String(code));if(!r)return;if(r.status==='ได้รับแล้ว')return alert('รับของใบนี้ไปแล้ว');if(!confirm('รับของแล้วใช่ไหม?\n'+r.material+' '+r.qty+' '+r.unit+' จาก '+r.supplier+'\nจำนวนนี้จะบวกเข้าสต็อกวัตถุดิบทันที'))return;const today=new Date().toISOString().slice(0,10);if(!API){const s=DEMO.Stock.find(x=>String(x.name)===String(r.material));if(s){s.qty=Number(s.qty||0)+Number(r.qty||0);s.status=Number(s.qty)<Number(s.min||0)?'วัตถุดิบใกล้หมด':'ปกติ';}else{DEMO.Stock.push({code:'RM-'+String(Date.now()).slice(-4),name:r.material,qty:Number(r.qty||0),unit:r.unit,min:0,status:'ปกติ',exp:'-'});}r.status='ได้รับแล้ว';r.receivedDate=today;toast('รับของแล้ว: '+r.material+' +'+r.qty+' '+r.unit+' → เข้าสต็อกแล้ว');render();return;}const s=(LIVE&&LIVE.Stock?LIVE.Stock:dataFor('Stock')).find(x=>String(x.name)===String(r.material));if(s){const nq=Number(s.qty||0)+Number(r.qty||0);const rr=await bomApi('updateRow',{sheet:'Stock',key:{code:s.code},row:{qty:nq,status:nq<Number(s.min||0)?'วัตถุดิบใกล้หมด':'ปกติ'}});if(!rr.ok)return alert('บวกสต็อกไม่สำเร็จ: '+(rr.error||''));s.qty=nq;s.status=nq<Number(s.min||0)?'วัตถุดิบใกล้หมด':'ปกติ';}else{const ns={code:'RM-'+String(Date.now()).slice(-4),name:r.material,qty:Number(r.qty||0),unit:r.unit,min:0,status:'ปกติ',exp:'-'};const rr=await bomApi('saveRow',{sheet:'Stock',row:ns});if(!rr.ok)return alert('สร้างแถวสต็อกไม่สำเร็จ: '+(rr.error||''));(LIVE&&LIVE.Stock?LIVE.Stock:dataFor('Stock')).push(ns);}const rp=await bomApi('updateRow',{sheet:'Purchases',key:{code:code},row:{status:'ได้รับแล้ว',receivedDate:today}});if(!rp.ok)return alert('อัปเดตสถานะใบสั่งซื้อไม่สำเร็จ: '+(rp.error||''));r.status='ได้รับแล้ว';r.receivedDate=today;toast('รับของแล้ว: '+r.material+' +'+r.qty+' '+r.unit+' → เข้าสต็อกแล้ว');await loadAll();}
-async function deletePurchase(code){const r=dataFor('Purchases').find(x=>String(x.code)===String(code));if(!r)return;if(!confirm('ลบใบสั่งซื้อ “'+r.code+' — '+r.material+'” ใช่ไหม?'+(r.status==='ได้รับแล้ว'?'\n⚠️ ใบนี้รับของแล้ว — ลบแค่ประวัติ สต็อกจะไม่ถูกหักคืน':'')))return;if(!API){DEMO.Purchases=DEMO.Purchases.filter(x=>String(x.code)!==String(code));}else{const res=await bomApi('deleteRow',{sheet:'Purchases',key:{code:code}});if(!res.ok)return alert('ลบไม่สำเร็จ: '+(res.error||''));await loadAll();}toast('ลบใบสั่งซื้อแล้ว: '+r.code);render();}
+async function savePurchase(){const code=document.getElementById('popPurCode').value.trim();const date=document.getElementById('popPurDate').value||new Date().toISOString().slice(0,10);const supplier=document.getElementById('popPurSupplier').value;const material=document.getElementById('popPurMaterial').value;const qty=Number(document.getElementById('popPurQty').value||0);const unit=(document.getElementById('popPurUnit').value||'กก.').trim()||'กก.';const price=Number(document.getElementById('popPurPrice').value||0);const note=document.getElementById('popPurNote').value.trim();const err=document.getElementById('purPopErr');err.textContent='';if(!code||!supplier||!material){err.textContent='⚠️ เลือก ซัพพลายเออร์ / วัตถุดิบ ให้ครบก่อน';return;}if(!(qty>0)){err.textContent='⚠️ ใส่จำนวนมากกว่า 0';return;}const row={code:code,date:date,supplier:supplier,material:material,qty:qty,unit:unit,price:price,total:qty*price,status:'สั่งซื้อแล้ว',receivedDate:'',note:note};if(!API){if(!PUR_EDIT_CODE){DEMO.Purchases.push(row);}else{const k=DEMO.Purchases.findIndex(r=>String(r.code)===String(PUR_EDIT_CODE));if(k>=0)DEMO.Purchases[k]={...DEMO.Purchases[k],...row};}toast('บันทึกใบสั่งซื้อแล้ว: '+material+' '+qty+' '+unit);closePurchasePopup();render();return;}const res=PUR_EDIT_CODE?await bomApi('updateRow',{sheet:'Purchases',key:{code:PUR_EDIT_CODE},row:row}):await bomApi('saveRow',{sheet:'Purchases',row:row});if(!res.ok){err.textContent='❌ บันทึกไม่สำเร็จ: '+(res.error||'');return;}toast('บันทึกใบสั่งซื้อแล้ว: '+material+' '+qty+' '+unit);closePurchasePopup();await loadAll('Purchases');}
+async function receivePurchase(code){const r=dataFor('Purchases').find(x=>String(x.code)===String(code));if(!r)return;if(r.status==='ได้รับแล้ว')return alert('รับของใบนี้ไปแล้ว');if(!confirm('รับของแล้วใช่ไหม?\n'+r.material+' '+r.qty+' '+r.unit+' จาก '+r.supplier+'\nจำนวนนี้จะบวกเข้าสต็อกวัตถุดิบทันที'))return;const today=new Date().toISOString().slice(0,10);if(!API){const s=DEMO.Stock.find(x=>String(x.name)===String(r.material));if(s){s.qty=Number(s.qty||0)+Number(r.qty||0);s.status=Number(s.qty)<Number(s.min||0)?'วัตถุดิบใกล้หมด':'ปกติ';}else{DEMO.Stock.push({code:'RM-'+String(Date.now()).slice(-4),name:r.material,qty:Number(r.qty||0),unit:r.unit,min:0,status:'ปกติ',exp:'-'});}r.status='ได้รับแล้ว';r.receivedDate=today;toast('รับของแล้ว: '+r.material+' +'+r.qty+' '+r.unit+' → เข้าสต็อกแล้ว');render();return;}const s=(LIVE&&LIVE.Stock?LIVE.Stock:dataFor('Stock')).find(x=>String(x.name)===String(r.material));if(s){const nq=Number(s.qty||0)+Number(r.qty||0);const rr=await bomApi('updateRow',{sheet:'Stock',key:{code:s.code},row:{qty:nq,status:nq<Number(s.min||0)?'วัตถุดิบใกล้หมด':'ปกติ'}});if(!rr.ok)return alert('บวกสต็อกไม่สำเร็จ: '+(rr.error||''));s.qty=nq;s.status=nq<Number(s.min||0)?'วัตถุดิบใกล้หมด':'ปกติ';}else{const ns={code:'RM-'+String(Date.now()).slice(-4),name:r.material,qty:Number(r.qty||0),unit:r.unit,min:0,status:'ปกติ',exp:'-'};const rr=await bomApi('saveRow',{sheet:'Stock',row:ns});if(!rr.ok)return alert('สร้างแถวสต็อกไม่สำเร็จ: '+(rr.error||''));(LIVE&&LIVE.Stock?LIVE.Stock:dataFor('Stock')).push(ns);}const rp=await bomApi('updateRow',{sheet:'Purchases',key:{code:code},row:{status:'ได้รับแล้ว',receivedDate:today}});if(!rp.ok)return alert('อัปเดตสถานะใบสั่งซื้อไม่สำเร็จ: '+(rp.error||''));r.status='ได้รับแล้ว';r.receivedDate=today;toast('รับของแล้ว: '+r.material+' +'+r.qty+' '+r.unit+' → เข้าสต็อกแล้ว');await loadAll('Purchases');await loadAll('Stock');;}
+async function deletePurchase(code){const r=dataFor('Purchases').find(x=>String(x.code)===String(code));if(!r)return;if(!confirm('ลบใบสั่งซื้อ “'+r.code+' — '+r.material+'” ใช่ไหม?'+(r.status==='ได้รับแล้ว'?'\n⚠️ ใบนี้รับของแล้ว — ลบแค่ประวัติ สต็อกจะไม่ถูกหักคืน':'')))return;if(!API){DEMO.Purchases=DEMO.Purchases.filter(x=>String(x.code)!==String(code));}else{const res=await bomApi('deleteRow',{sheet:'Purchases',key:{code:code}});if(!res.ok)return alert('ลบไม่สำเร็จ: '+(res.error||''));await loadAll('Purchases');;}toast('ลบใบสั่งซื้อแล้ว: '+r.code);render();}
 
 function pagePacking(){if(FILTER.status!=='ทั้งหมด')FILTER.status='ทั้งหมด';const pts=filterRows(dataFor('PackTypes'),['product','container']);const pks=filterRows(dataFor('Packing'),['product','container']);const canManage=(ROLE==='owner'||ROLE==='admin');const addType=canManage?`<button class="btn gold" onclick="openPackTypePopup('add')">➕ เพิ่มประเภทบรรจุภัณฑ์</button>`:`<p class="muted">🔒 เพิ่ม / แก้ไข / ลบประเภทบรรจุภัณฑ์ได้เฉพาะเจ้าของกับแอดมิน</p>`;const addPack=canManage?`<button class="btn gold" onclick="openPackingPopup('add')">➕ บรรจุสินค้า</button>`:`<p class="muted">🔒 บรรจุสินค้าได้เฉพาะเจ้าของกับแอดมิน</p>`;return `<h1>🏷️ บรรจุสินค้า</h1>${searchBar([])}<div class="card">${addType}<p class="muted" style="margin-top:8px"><b>ประเภทบรรจุภัณฑ์</b> = แบบบรรจุของแต่ละสินค้า เช่น หมูหยอง → กระปุก 250 กรัม / กระปุก 350 กรัม กำหนดไว้ครั้งเดียว ตอนบรรจุแค่เลือกแบบแล้วใส่จำนวนผลผลิต</p></div><div class="card"><h3>ประเภทบรรจุภัณฑ์ (${pts.length})</h3>${table(['รหัส','สินค้า','ภาชนะ','ขนาด',canManage?'จัดการ':''],pts.map(x=>[x.code,x.product,x.container,Number(x.size)+' '+(x.sizeUnit||''),canManage?`<button class="btn small gold" onclick="openPackTypePopup('edit','${x.code}')">✏️ แก้ไข</button> <button class="btn small danger" onclick="deletePackType('${x.code}')">🗑️ ลบ</button>`:'' ]))}</div><div class="card">${addPack}<p class="muted" style="margin-top:8px"><b>บรรจุสินค้า</b> = เอาผลผลิต (กก. / ลิตร) มาบรรจุเป็นสินค้าพร้อมขาย — บันทึกแล้ว <b>สต็อกสินค้า (หน้า สินค้า)</b> เพิ่มขึ้นทันที แก้รายการบรรจุไม่ได้ — ถ้าผิดให้ลบแล้วบรรจุใหม่ (สต็อกจะถูกหักคืน)</p></div><div class="card"><h3>รายการบรรจุ (${pks.length})</h3>${table(['วันที่','รหัส','สินค้า','ผลผลิตที่นำมาบรรจุ','บรรจุเป็น','จำนวนที่ได้',canManage?'จัดการ':''],pks.map(x=>[x.date,x.code,x.product,Number(x.bulkQty)+' '+(x.bulkUnit||''),x.container+' '+Number(x.size)+' '+(x.sizeUnit||''),Number(x.packs)+' ใบ',canManage?`<button class="btn small danger" onclick="deletePacking('${x.code}')">🗑️ ลบ</button>`:'' ]))}</div>`;}
 let PKT_EDIT_CODE='';
 function openPackTypePopup(mode,code){const err=document.getElementById('pktPopErr');err.textContent='';document.getElementById('popPktProduct').innerHTML=dataFor('Products').map(pr=>`<option>${pr.name}</option>`).join('');if(mode==='edit'){const x=dataFor('PackTypes').find(v=>String(v.code)===String(code));if(!x)return alert('ไม่เจอประเภทบรรจุภัณฑ์นี้');PKT_EDIT_CODE=x.code;document.getElementById('popPktCode').value=x.code;document.getElementById('popPktCode').disabled=true;document.getElementById('popPktProduct').value=x.product;document.getElementById('popPktContainer').value=x.container;document.getElementById('popPktSize').value=x.size;document.getElementById('popPktSizeUnit').value=x.sizeUnit||'กรัม';document.getElementById('popPktNote').value=x.note||'';document.getElementById('pktPopTitle').textContent='✏️ แก้ไขประเภทบรรจุภัณฑ์';document.getElementById('pktPopHint').textContent='กำลังแก้ไข: '+x.product+' — '+x.container+' '+x.size+' '+x.sizeUnit;document.getElementById('pktPopSaveBtn').textContent='💾 บันทึกการแก้ไข';}else{PKT_EDIT_CODE='';document.getElementById('popPktCode').value='PK-'+String(Date.now()).slice(-4);document.getElementById('popPktCode').disabled=false;document.getElementById('popPktContainer').value='กระปุก';document.getElementById('popPktSize').value=250;document.getElementById('popPktSizeUnit').value='กรัม';document.getElementById('popPktNote').value='';document.getElementById('pktPopTitle').textContent='➕ เพิ่มประเภทบรรจุภัณฑ์';document.getElementById('pktPopHint').textContent='เช่น สินค้าหมูหยอง → กระปุก 250 กรัม';document.getElementById('pktPopSaveBtn').textContent='💾 เพิ่มประเภทบรรจุภัณฑ์';}document.getElementById('packTypeModal').classList.add('open');setTimeout(()=>document.getElementById('popPktContainer').focus(),50);}
 function closePackTypePopup(){document.getElementById('packTypeModal').classList.remove('open');PKT_EDIT_CODE='';}
-async function savePackType(){const code=document.getElementById('popPktCode').value.trim();const product=document.getElementById('popPktProduct').value;const container=(document.getElementById('popPktContainer').value||'').trim();const size=Number(document.getElementById('popPktSize').value||0);const sizeUnit=(document.getElementById('popPktSizeUnit').value||'กรัม').trim()||'กรัม';const note=document.getElementById('popPktNote').value.trim();const err=document.getElementById('pktPopErr');err.textContent='';if(!code||!product||!container){err.textContent='⚠️ กรอก รหัส / สินค้า / ภาชนะ ให้ครบก่อน';return;}if(!(size>0)){err.textContent='⚠️ ใส่ขนาดมากกว่า 0';return;}const rows=dataFor('PackTypes');if(!PKT_EDIT_CODE&&rows.some(x=>String(x.product)===String(product)&&String(x.container)===String(container)&&Number(x.size)===size&&String(x.sizeUnit)===String(sizeUnit))){err.textContent='⚠️ มีประเภทบรรจุภัณฑ์นี้ของสินค้านี้แล้ว';return;}const row={code:code,product:product,container:container,size:size,sizeUnit:sizeUnit,note:note};if(!API){if(!PKT_EDIT_CODE){DEMO.PackTypes.push(row);}else{const k=DEMO.PackTypes.findIndex(x=>String(x.code)===String(PKT_EDIT_CODE));if(k>=0)DEMO.PackTypes[k]=row;}toast('บันทึกประเภทบรรจุภัณฑ์แล้ว: '+product+' — '+container+' '+size+' '+sizeUnit);closePackTypePopup();render();return;}const res=PKT_EDIT_CODE?await bomApi('updateRow',{sheet:'PackTypes',key:{code:PKT_EDIT_CODE},row:row}):await bomApi('saveRow',{sheet:'PackTypes',row:row});if(!res.ok){err.textContent='❌ บันทึกไม่สำเร็จ: '+(res.error||'');return;}toast('บันทึกประเภทบรรจุภัณฑ์แล้ว: '+product+' — '+container+' '+size+' '+sizeUnit);closePackTypePopup();await loadAll();}
-async function deletePackType(code){const x=dataFor('PackTypes').find(v=>String(v.code)===String(code));if(!x)return;if(!confirm('ลบประเภทบรรจุภัณฑ์ “'+x.product+' — '+x.container+' '+x.size+' '+x.sizeUnit+'” ใช่ไหม?'))return;if(!API){DEMO.PackTypes=DEMO.PackTypes.filter(v=>String(v.code)!==String(code));}else{const r=await bomApi('deleteRow',{sheet:'PackTypes',key:{code:code}});if(!r.ok)return alert('ลบไม่สำเร็จ: '+(r.error||''));await loadAll();}toast('ลบประเภทบรรจุภัณฑ์แล้ว');render();}
+async function savePackType(){const code=document.getElementById('popPktCode').value.trim();const product=document.getElementById('popPktProduct').value;const container=(document.getElementById('popPktContainer').value||'').trim();const size=Number(document.getElementById('popPktSize').value||0);const sizeUnit=(document.getElementById('popPktSizeUnit').value||'กรัม').trim()||'กรัม';const note=document.getElementById('popPktNote').value.trim();const err=document.getElementById('pktPopErr');err.textContent='';if(!code||!product||!container){err.textContent='⚠️ กรอก รหัส / สินค้า / ภาชนะ ให้ครบก่อน';return;}if(!(size>0)){err.textContent='⚠️ ใส่ขนาดมากกว่า 0';return;}const rows=dataFor('PackTypes');if(!PKT_EDIT_CODE&&rows.some(x=>String(x.product)===String(product)&&String(x.container)===String(container)&&Number(x.size)===size&&String(x.sizeUnit)===String(sizeUnit))){err.textContent='⚠️ มีประเภทบรรจุภัณฑ์นี้ของสินค้านี้แล้ว';return;}const row={code:code,product:product,container:container,size:size,sizeUnit:sizeUnit,note:note};if(!API){if(!PKT_EDIT_CODE){DEMO.PackTypes.push(row);}else{const k=DEMO.PackTypes.findIndex(x=>String(x.code)===String(PKT_EDIT_CODE));if(k>=0)DEMO.PackTypes[k]=row;}toast('บันทึกประเภทบรรจุภัณฑ์แล้ว: '+product+' — '+container+' '+size+' '+sizeUnit);closePackTypePopup();render();return;}const res=PKT_EDIT_CODE?await bomApi('updateRow',{sheet:'PackTypes',key:{code:PKT_EDIT_CODE},row:row}):await bomApi('saveRow',{sheet:'PackTypes',row:row});if(!res.ok){err.textContent='❌ บันทึกไม่สำเร็จ: '+(res.error||'');return;}toast('บันทึกประเภทบรรจุภัณฑ์แล้ว: '+product+' — '+container+' '+size+' '+sizeUnit);closePackTypePopup();await loadAll('PackTypes');;}
+async function deletePackType(code){const x=dataFor('PackTypes').find(v=>String(v.code)===String(code));if(!x)return;if(!confirm('ลบประเภทบรรจุภัณฑ์ “'+x.product+' — '+x.container+' '+x.size+' '+x.sizeUnit+'” ใช่ไหม?'))return;if(!API){DEMO.PackTypes=DEMO.PackTypes.filter(v=>String(v.code)!==String(code));}else{const r=await bomApi('deleteRow',{sheet:'PackTypes',key:{code:code}});if(!r.ok)return alert('ลบไม่สำเร็จ: '+(r.error||''));await loadAll('PackTypes');;}toast('ลบประเภทบรรจุภัณฑ์แล้ว');render();}
 function openPackingPopup(mode){const err=document.getElementById('pkgPopErr');err.textContent='';document.getElementById('popPkgCode').value='PKG-'+String(Date.now()).slice(-4);document.getElementById('popPkgCode').disabled=false;document.getElementById('popPkgDate').value=new Date().toISOString().slice(0,10);document.getElementById('popPkgProduct').innerHTML=dataFor('Products').map(pr=>`<option>${pr.name}</option>`).join('');document.getElementById('popPkgBulkQty').value=0;document.getElementById('popPkgBulkUnit').value='กก.';document.getElementById('popPkgPacks').value=0;document.getElementById('popPkgNote').value='';document.getElementById('pkgPopTitle').textContent='➕ บรรจุสินค้า';document.getElementById('pkgPopHint').textContent='บันทึกแล้ว สต็อกสินค้าพร้อมขาย (หน้า สินค้า) จะเพิ่มขึ้นตามจำนวนที่บรรจุได้';document.getElementById('pkgPopSaveBtn').textContent='💾 บันทึกการบรรจุ + เพิ่มสต็อกสินค้า';pkgProductChange();document.getElementById('packingModal').classList.add('open');setTimeout(()=>document.getElementById('popPkgBulkQty').focus(),50);}
 function closePackingPopup(){document.getElementById('packingModal').classList.remove('open');}
 function pkgProductChange(){const prod=document.getElementById('popPkgProduct').value;const pr=dataFor('Products').find(x=>String(x.name)===String(prod));document.getElementById('popPkgStock').textContent=pr?('สต็อกปัจจุบัน: '+Number(pr.stock||0)+' '+(pr.unit||'')):'—';const types=dataFor('PackTypes').filter(x=>String(x.product)===String(prod));document.getElementById('popPkgPackType').innerHTML=types.length?types.map(x=>`<option value="${x.code}">${x.container} ${x.size} ${x.sizeUnit}</option>`).join(''):`<option value="">— ยังไม่มีประเภทบรรจุภัณฑ์ของสินค้านี้ — เพิ่มด้านบนก่อน —</option>`;packingCalc();}
 function packingCalc(){const bulk=Number(document.getElementById('popPkgBulkQty').value||0);const bulkUnit=document.getElementById('popPkgBulkUnit').value;const typeCode=document.getElementById('popPkgPackType').value;const type=dataFor('PackTypes').find(x=>String(x.code)===String(typeCode));if(!type||!(bulk>0))return;let packs=null;if(bulkUnit==='กก.'&&type.sizeUnit==='กรัม')packs=Math.floor(bulk*1000/Number(type.size));else if(bulkUnit==='ลิตร'&&type.sizeUnit==='มล.')packs=Math.floor(bulk*1000/Number(type.size));else if(bulkUnit===type.sizeUnit)packs=Math.floor(bulk/Number(type.size));if(packs!==null)document.getElementById('popPkgPacks').value=packs;}
-async function savePacking(){const code=document.getElementById('popPkgCode').value.trim();const date=document.getElementById('popPkgDate').value||new Date().toISOString().slice(0,10);const product=document.getElementById('popPkgProduct').value;const bulkQty=Number(document.getElementById('popPkgBulkQty').value||0);const bulkUnit=(document.getElementById('popPkgBulkUnit').value||'กก.').trim()||'กก.';const typeCode=document.getElementById('popPkgPackType').value;const packs=Number(document.getElementById('popPkgPacks').value||0);const note=document.getElementById('popPkgNote').value.trim();const err=document.getElementById('pkgPopErr');err.textContent='';const type=dataFor('PackTypes').find(x=>String(x.code)===String(typeCode));if(!code||!product){err.textContent='⚠️ เลือกสินค้าก่อน';return;}if(!type){err.textContent='⚠️ สินค้านี้ยังไม่มีประเภทบรรจุภัณฑ์ — เพิ่มที่การ์ดด้านบนก่อน';return;}if(!(bulkQty>0)){err.textContent='⚠️ ใส่ผลผลิตที่นำมาบรรจุมากกว่า 0';return;}if(!(packs>0)){err.textContent='⚠️ ใส่จำนวนที่บรรจุได้มากกว่า 0';return;}const row={code:code,date:date,product:product,bulkQty:bulkQty,bulkUnit:bulkUnit,container:type.container,size:type.size,sizeUnit:type.sizeUnit,packs:packs,note:note};if(!API){DEMO.Packing.push(row);const pr=DEMO.Products.find(x=>String(x.name)===String(product));if(pr)pr.stock=Number(pr.stock||0)+packs;toast('บรรจุแล้ว: '+product+' '+packs+' ใบ → สต็อกสินค้าเป็น '+(pr?Number(pr.stock||0):'?')+' '+(pr?pr.unit||'':' '));closePackingPopup();render();return;}const res=await bomApi('saveRow',{sheet:'Packing',row:row});if(!res.ok){err.textContent='❌ บันทึกการบรรจุไม่สำเร็จ: '+(res.error||'');return;}const pr=(LIVE&&LIVE.Products?LIVE.Products:dataFor('Products')).find(x=>String(x.name)===String(product));if(pr){const ns=Number(pr.stock||0)+packs;const rp=await bomApi('updateRow',{sheet:'Products',key:{code:pr.code},row:{stock:ns}});if(!rp.ok){err.textContent='❌ บันทึกการบรรจุแล้ว แต่บวกสต็อกสินค้าไม่สำเร็จ: '+(rp.error||'');return;}pr.stock=ns;toast('บรรจุแล้ว: '+product+' '+packs+' ใบ → สต็อกสินค้าเป็น '+ns+' '+(pr.unit||''));}else{toast('บันทึกการบรรจุแล้ว: '+product+' '+packs+' ใบ (ไม่เจอสินค้าในทะเบียน เลยไม่ได้บวกสต็อก)');}closePackingPopup();await loadAll();}
-async function deletePacking(code){const x=dataFor('Packing').find(v=>String(v.code)===String(code));if(!x)return;if(!confirm('ลบรายการบรรจุ “'+x.product+' '+x.packs+' ใบ” ใช่ไหม?\nสต็อกสินค้าจะถูกหักคืน '+x.packs+' ใบ'))return;if(!API){DEMO.Packing=DEMO.Packing.filter(v=>String(v.code)!==String(code));const pr=DEMO.Products.find(v=>String(v.name)===String(x.product));if(pr)pr.stock=Math.max(0,Number(pr.stock||0)-Number(x.packs||0));toast('ลบรายการบรรจุแล้ว — สต็อกสินค้าถูกหักคืน');render();return;}const res=await bomApi('deleteRow',{sheet:'Packing',key:{code:code}});if(!res.ok)return alert('ลบไม่สำเร็จ: '+(res.error||''));const pr=(LIVE&&LIVE.Products?LIVE.Products:dataFor('Products')).find(v=>String(v.name)===String(x.product));if(pr){const ns=Math.max(0,Number(pr.stock||0)-Number(x.packs||0));await bomApi('updateRow',{sheet:'Products',key:{code:pr.code},row:{stock:ns}});pr.stock=ns;}toast('ลบรายการบรรจุแล้ว — สต็อกสินค้าถูกหักคืน');await loadAll();}
+async function savePacking(){const code=document.getElementById('popPkgCode').value.trim();const date=document.getElementById('popPkgDate').value||new Date().toISOString().slice(0,10);const product=document.getElementById('popPkgProduct').value;const bulkQty=Number(document.getElementById('popPkgBulkQty').value||0);const bulkUnit=(document.getElementById('popPkgBulkUnit').value||'กก.').trim()||'กก.';const typeCode=document.getElementById('popPkgPackType').value;const packs=Number(document.getElementById('popPkgPacks').value||0);const note=document.getElementById('popPkgNote').value.trim();const err=document.getElementById('pkgPopErr');err.textContent='';const type=dataFor('PackTypes').find(x=>String(x.code)===String(typeCode));if(!code||!product){err.textContent='⚠️ เลือกสินค้าก่อน';return;}if(!type){err.textContent='⚠️ สินค้านี้ยังไม่มีประเภทบรรจุภัณฑ์ — เพิ่มที่การ์ดด้านบนก่อน';return;}if(!(bulkQty>0)){err.textContent='⚠️ ใส่ผลผลิตที่นำมาบรรจุมากกว่า 0';return;}if(!(packs>0)){err.textContent='⚠️ ใส่จำนวนที่บรรจุได้มากกว่า 0';return;}const row={code:code,date:date,product:product,bulkQty:bulkQty,bulkUnit:bulkUnit,container:type.container,size:type.size,sizeUnit:type.sizeUnit,packs:packs,note:note};if(!API){DEMO.Packing.push(row);const pr=DEMO.Products.find(x=>String(x.name)===String(product));if(pr)pr.stock=Number(pr.stock||0)+packs;toast('บรรจุแล้ว: '+product+' '+packs+' ใบ → สต็อกสินค้าเป็น '+(pr?Number(pr.stock||0):'?')+' '+(pr?pr.unit||'':' '));closePackingPopup();render();return;}const res=await bomApi('saveRow',{sheet:'Packing',row:row});if(!res.ok){err.textContent='❌ บันทึกการบรรจุไม่สำเร็จ: '+(res.error||'');return;}const pr=(LIVE&&LIVE.Products?LIVE.Products:dataFor('Products')).find(x=>String(x.name)===String(product));if(pr){const ns=Number(pr.stock||0)+packs;const rp=await bomApi('updateRow',{sheet:'Products',key:{code:pr.code},row:{stock:ns}});if(!rp.ok){err.textContent='❌ บันทึกการบรรจุแล้ว แต่บวกสต็อกสินค้าไม่สำเร็จ: '+(rp.error||'');return;}pr.stock=ns;toast('บรรจุแล้ว: '+product+' '+packs+' ใบ → สต็อกสินค้าเป็น '+ns+' '+(pr.unit||''));}else{toast('บันทึกการบรรจุแล้ว: '+product+' '+packs+' ใบ (ไม่เจอสินค้าในทะเบียน เลยไม่ได้บวกสต็อก)');}closePackingPopup();await loadAll('Packing');await loadAll('Products');;}
+async function deletePacking(code){const x=dataFor('Packing').find(v=>String(v.code)===String(code));if(!x)return;if(!confirm('ลบรายการบรรจุ “'+x.product+' '+x.packs+' ใบ” ใช่ไหม?\nสต็อกสินค้าจะถูกหักคืน '+x.packs+' ใบ'))return;if(!API){DEMO.Packing=DEMO.Packing.filter(v=>String(v.code)!==String(code));const pr=DEMO.Products.find(v=>String(v.name)===String(x.product));if(pr)pr.stock=Math.max(0,Number(pr.stock||0)-Number(x.packs||0));toast('ลบรายการบรรจุแล้ว — สต็อกสินค้าถูกหักคืน');render();return;}const res=await bomApi('deleteRow',{sheet:'Packing',key:{code:code}});if(!res.ok)return alert('ลบไม่สำเร็จ: '+(res.error||''));const pr=(LIVE&&LIVE.Products?LIVE.Products:dataFor('Products')).find(v=>String(v.name)===String(x.product));if(pr){const ns=Math.max(0,Number(pr.stock||0)-Number(x.packs||0));await bomApi('updateRow',{sheet:'Products',key:{code:pr.code},row:{stock:ns}});pr.stock=ns;}toast('ลบรายการบรรจุแล้ว — สต็อกสินค้าถูกหักคืน');await loadAll('Packing');await loadAll('Products');;}
 </script></body></html>
