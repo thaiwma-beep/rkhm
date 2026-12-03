@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="th"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>OK1 ERP — ระบบจัดการธุรกิจ • Glassy Sidebar V62 — รหัสวัตถุดิบมาตรฐานเดียว RM- + รหัสสินค้าอัตโนมัติ P-</title>
+<title>OK1 ERP — ระบบจัดการธุรกิจ • Glassy Sidebar V64 — เริ่มใหม่หมดล้าง Materials ด้วย • แหล่งวัตถุดิบเดียว = สต็อก • ขั้นตอน 6 สต็อก → 7 BOM</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:'Segoe UI',Tahoma,sans-serif;background:linear-gradient(135deg,#e9e1ff 0%,#f4f1ff 35%,#ffe9f0 70%,#e6f7ff 100%);background-attachment:fixed;color:#22123e}
 a{color:#5b2ea6}header{background:#22123e;color:#fff;padding:14px 18px;display:flex;justify-content:space-between;gap:12px;align-items:center;position:sticky;top:0;z-index:10;flex-wrap:wrap}
@@ -270,7 +270,7 @@ function factoryHeader(){
   return lines.join('\n')+'\n------------------------------\n';
 }
 function factoryFooter(){return (FACTORY.company||FACTORY.title);}
-function applyFactoryTitle(){document.title=FACTORY.title+' — ระบบจัดการธุรกิจ • Glassy Sidebar V62 — รหัสวัตถุดิบมาตรฐานเดียว RM- + รหัสสินค้าอัตโนมัติ P-';
+function applyFactoryTitle(){document.title=FACTORY.title+' — ระบบจัดการธุรกิจ • Glassy Sidebar V64 — เริ่มใหม่หมดล้าง Materials ด้วย • แหล่งวัตถุดิบเดียว = สต็อก • ขั้นตอน 6 สต็อก → 7 BOM';
   const tb=document.getElementById('topBarTitle');if(tb)tb.textContent=FACTORY.title;
   const lg=document.getElementById('loginTitle');if(lg)lg.textContent=FACTORY.title;}
 applyFactoryTitle();
@@ -333,7 +333,7 @@ const NAV=[
  {k:'packages',t:'แพ็กเกจสิทธิ์',i:'📦',g:'ตั้งค่า'},
 ];
 function logout(){if(!confirm('ออกจากระบบใช่ไหม?'))return;sessionStorage.removeItem('ok1_session');CURRENT_USER=null;LAST_SAVE='';LAST_ADDED='';document.getElementById('loginUser').value='';document.getElementById('loginPass').value='';document.body.classList.remove('navopen');applySession();}
-function renderNav(){let g='';document.getElementById('nav').innerHTML=`<div class="glassbrand">🏢 ${FACTORY.title}</div><button class="glassclose" onclick="document.body.classList.remove('navopen')">✕</button><button class="logout" onclick="logout()">🚪 ออกจากระบบ</button><div class="glassver">✨ Glassy Sidebar • V62 — รหัสวัตถุดิบมาตรฐานเดียว RM- + รหัสสินค้าอัตโนมัติ P-</div>`+NAV.filter(n=>canSeeMenu(n.k)).map(n=>{let h='';if(n.g!==g){g=n.g;h=`<h4>${g.toUpperCase()}</h4>`;}return h+`<button class="${CURRENT===n.k?'active':''}" onclick="go('${n.k}')">${n.i} ${n.t}</button>`;}).join('');}
+function renderNav(){let g='';document.getElementById('nav').innerHTML=`<div class="glassbrand">🏢 ${FACTORY.title}</div><button class="glassclose" onclick="document.body.classList.remove('navopen')">✕</button><button class="logout" onclick="logout()">🚪 ออกจากระบบ</button><div class="glassver">✨ Glassy Sidebar • V64 — เริ่มใหม่หมดล้าง Materials ด้วย • แหล่งวัตถุดิบเดียว = สต็อก • ขั้นตอน 6 สต็อก → 7 BOM</div>`+NAV.filter(n=>canSeeMenu(n.k)).map(n=>{let h='';if(n.g!==g){g=n.g;h=`<h4>${g.toUpperCase()}</h4>`;}return h+`<button class="${CURRENT===n.k?'active':''}" onclick="go('${n.k}')">${n.i} ${n.t}</button>`;}).join('');}
 function go(k){if(!canSeeMenu(k)){toast('⛔ แพ็กเกจของคุณไม่มีเมนูนี้');return;}CURRENT=k;document.body.classList.remove('navopen');render();}
 function render(){refreshUnitList();if(!applySession())return;if(!canSeeMenu(CURRENT))CURRENT='dashboard';renderNav();if(LAST_SAVE){document.getElementById('page').innerHTML='';} const el=document.getElementById('page');if(CURRENT==='dashboard')el.innerHTML=pageDashboard();else if(CURRENT==='orders')el.innerHTML=pageOrders();else if(CURRENT==='products')el.innerHTML=pageProducts();else if(CURRENT==='documents')el.innerHTML=pageDocuments();else if(CURRENT==='bom')el.innerHTML=pageBOM();else if(CURRENT==='stock')el.innerHTML=pageStock();else if(CURRENT==='materials')el.innerHTML=pageMaterials();else if(CURRENT==='units')el.innerHTML=pageUnits();else if(CURRENT==='customers')el.innerHTML=pageCustomers();else if(CURRENT==='suppliers')el.innerHTML=pageSuppliers();else if(CURRENT==='purchases')el.innerHTML=pagePurchases();else if(CURRENT==='production')el.innerHTML=pageProduction();else if(CURRENT==='packing')el.innerHTML=pagePacking();else if(CURRENT==='accounting')el.innerHTML=pageAccounting();else if(CURRENT==='users')el.innerHTML=pageUsers();else if(CURRENT==='factory')el.innerHTML=pageFactory();else if(CURRENT==='database')el.innerHTML=pageDatabase();else if(CURRENT==='packages')el.innerHTML=pagePackages();else if(CURRENT==='settings')el.innerHTML=pageSettings();if(CURRENT==='database'){document.querySelectorAll('input[name="dbMode"]').forEach(r=>{r.onchange=dbModeChange;});dbModeChange();}
   if(SEARCH_FOCUS&&FILTER.q){const sb=document.getElementById('searchBox');if(sb){sb.focus();try{sb.setSelectionRange(sb.value.length,sb.value.length);}catch(e){}}}
@@ -528,17 +528,17 @@ let BOM_MODE='add';let BOM_STAGE=[];let LAST_BOM_SAVE='';let BOM_ORIG_MAT='';
 function allUnits(){const base=['กก.','กรัม','ลิตร','มล.','ใบ','ถุง','กล่อง','ชิ้น','มัด','ขวด','กระปุก','แพ็ค','ลัง','ก้อน','ตัน','กระสอบ','ถัง'];const fromData=[];['Products','Stock','BOM','Orders'].forEach(k=>{dataFor(k).forEach(r=>{if(r.unit)fromData.push(String(r.unit));});});return [...new Set([...fromData,...base])];}
 function refreshUnitList(){const dl=document.getElementById('unitList');if(!dl)return;const std=dataFor('Units').map(u=>u.name).filter(Boolean);const names=std.length?[...new Set([...std,...allUnits()])]:allUnits();dl.innerHTML=names.map(u=>`<option value="${u}">`).join('');}
 let MATERIALS_MIGRATED=false;
-async function nextMatCode(){const nums=[...dataFor('Stock'),...dataFor('Materials')].map(s=>{const m=String(s.code||'').match(/RM-(\d+)/);return m?Number(m[1]):0;});return 'RM-'+String((nums.length?Math.max(...nums):0)+1).padStart(3,'0');}
+function nextMatCode(){const nums=[...dataFor('Stock'),...dataFor('Materials')].map(s=>{const m=String(s.code||'').match(/RM-(\d+)/);return m?Number(m[1]):0;});return 'RM-'+String((nums.length?Math.max(...nums):0)+1).padStart(3,'0');}
 function nextProdCode(){const nums=dataFor('Products').map(s=>{const m=String(s.code||'').match(/P-(\d+)/);return m?Number(m[1]):0;});return 'P-'+String((nums.length?Math.max(...nums):0)+1).padStart(4,'0');}
 async function ensureMaterials(){if(MATERIALS_MIGRATED)return;MATERIALS_MIGRATED=true;const mats=dataFor('Materials');const stk=dataFor('Stock');if(!mats.length&&stk.length){const seen={};let n=0;for(const s of stk){if(!s.name||seen[s.name])continue;seen[s.name]=1;n++;const row={code:(String(s.code||'').startsWith('RM-')?s.code:nextMatCode()),name:s.name,unit:s.unit||'กก.',supplier:'',orderQty:Number(s.min)||0,note:'ย้ายจาก Stock อัตโนมัติ'};if(!API)DEMO.Materials.push(row);else{const r=await bomApi('saveRow',{sheet:'Materials',row:row});if(r.ok)LIVE.Materials.push(row);}}if(API)toast('ย้ายวัตถุดิบ '+n+' รายการจาก Stock เป็นมาตรฐานแล้ว — แก้ซัพพลายเออร์ได้ที่เมนู “วัตถุดิบ (มาตรฐาน)”');} await alignMaterialCodes();}
-async function alignMaterialCodes(){if(!API)return;const mats=[...dataFor('Materials')];const stk=dataFor('Stock');let changed=false;for(const m of mats){if(!String(m.code||'').startsWith('MT-'))continue;const s=stk.find(x=>String(x.name)===String(m.name));if(s&&String(s.code||'').startsWith('RM-')){const r=await bomApi('updateRow',{sheet:'Materials',key:{code:m.code},row:{...m,code:s.code}});if(r.ok){m.code=s.code;changed=true;}}else if(!s){const nc=nextMatCode();const r=await bomApi('updateRow',{sheet:'Materials',key:{code:m.code},row:{...m,code:nc}});if(r.ok){m.code=nc;const r2=await bomApi('saveRow',{sheet:'Stock',row:{code:nc,name:m.name,qty:0,unit:m.unit||'กก.',min:0,status:'ปกติ',exp:'-'}});if(r2.ok&&LIVE&&LIVE.Stock)LIVE.Stock.push({code:nc,name:m.name,qty:0,unit:m.unit||'กก.',min:0,status:'ปกติ',exp:'-'});changed=true;}}}if(changed){toast('จัดมาตรฐานรหัสวัตถุดิบแล้ว — รหัส MT- เก่าถูกเปลี่ยนเป็น RM- ให้ตรงกับสต็อก');render();}}
-function matOptions(current){const mats=[...new Set([...dataFor('Materials').map(s=>s.name),...dataFor('Stock').map(s=>s.name)].filter(Boolean))].sort();if(current&&!mats.includes(current))mats.unshift(current);return `<option value="">— เลือกวัตถุดิบ —</option>`+mats.map(m=>`<option value="${m}">${m}</option>`).join('')+`<option value="__NEW__">➕ เพิ่มวัตถุดิบใหม่...</option>`;}
+async function alignMaterialCodes(){if(!API)return;const mats=[...dataFor('Materials')];const stk=dataFor('Stock');let changed=false;for(const m of mats){if(!String(m.code||'').startsWith('MT-'))continue;const s=stk.find(x=>String(x.name)===String(m.name));if(s&&String(s.code||'').startsWith('RM-')){const r=await bomApi('updateRow',{sheet:'Materials',key:{code:m.code},row:{...m,code:s.code}});if(r.ok){m.code=s.code;changed=true;}}else if(!s){const nc=nextMatCode();const r=await bomApi('updateRow',{sheet:'Materials',key:{code:m.code},row:{...m,code:nc}});if(r.ok){m.code=nc;const r2=await bomApi('saveRow',{sheet:'Stock',row:{code:nc,name:m.name,qty:0,unit:m.unit||'กก.',min:0,status:'ปกติ',exp:'-'}});if(r2.ok&&LIVE&&LIVE.Stock)LIVE.Stock.push({code:nc,name:m.name,qty:0,unit:m.unit||'กก.',min:0,status:'ปกติ',exp:'-'});changed=true;}}}for(const m of [...dataFor('Materials')]){if(dataFor('Stock').some(x=>String(x.name)===String(m.name)))continue;const r3=await bomApi('saveRow',{sheet:'Stock',row:{code:m.code,name:m.name,qty:0,unit:m.unit||'กก.',min:0,status:'ปกติ',exp:'-'}});if(r3.ok){if(LIVE&&LIVE.Stock)LIVE.Stock.push({code:m.code,name:m.name,qty:0,unit:m.unit||'กก.',min:0,status:'ปกติ',exp:'-'});changed=true;}}if(changed){toast('จัดมาตรฐานวัตถุดิบแล้ว — รหัสตรงกับสต็อก และรายการที่ขาดถูกเติมให้แล้ว');render();}}
+function matOptions(current){const mats=[...new Set(dataFor('Stock').map(s=>s.name).filter(Boolean))].sort();if(current&&!mats.includes(current))mats.unshift(current);return `<option value="">— เลือกวัตถุดิบ —</option>`+mats.map(m=>`<option value="${m}">${m}</option>`).join('')+`<option value="__NEW__">➕ เพิ่มวัตถุดิบใหม่...</option>`;}
 function openBOMPopup(mode,code,mat){
   const pr=dataFor('Products').find(x=>x.code===code)||{code:code,name:''};
   BOM_MODE=mode;BOM_STAGE=[];
   document.getElementById('popProd').value=pr.name||'';
   document.getElementById('popCode').value=code;
-  document.getElementById('popMat').innerHTML=matOptions(mode==='edit'?mat:'');document.getElementById('newMatBox').style.display='none';if(mode!=='edit'&&dataFor('Materials').filter(s=>s.name).length===0){document.getElementById('bomPopHint').textContent='ยังไม่มีวัตถุดิบมาตรฐาน — เพิ่มวัตถุดิบตัวแรกด้านล่างได้เลย แล้วค่อยกด “ใส่ตัวนี้ลงในสูตร”';setTimeout(openNewMaterialBox,80);}
+  document.getElementById('popMat').innerHTML=matOptions(mode==='edit'?mat:'');document.getElementById('newMatBox').style.display='none';if(mode!=='edit'&&dataFor('Stock').filter(s=>s.name).length===0){document.getElementById('bomPopHint').textContent='ยังไม่มีวัตถุดิบมาตรฐาน — เพิ่มวัตถุดิบตัวแรกด้านล่างได้เลย แล้วค่อยกด “ใส่ตัวนี้ลงในสูตร”';setTimeout(openNewMaterialBox,80);}
   if(mode==='edit'){
     const rows=dataFor('BOM');const i=rows.findIndex(b=>b.code===code&&b.material===mat);if(i<0)return alert('ไม่เจอสูตรนี้');
     BOM_EDIT=i;const b=rows[i];BOM_ORIG_MAT=b.material;
@@ -1119,7 +1119,7 @@ async function saveFactory(){
 }
 function pageDatabase(){
   const isOwner=(ROLE==='owner');
-  const sheets=['Orders','Products','Stock','Customers','Suppliers','Production','Accounting','BOM','Documents','Dashboard','Logs'];
+  const sheets=['Orders','Products','Stock','Materials','Customers','Suppliers','Production','Accounting','BOM','Documents','Dashboard','Logs'];
   const counts=(sheets.concat(['Factory','Packages'])).map(s=>s+': '+dataFor(s).length+' แถว').join(' • ');
   const dbName=API?'เชื่อม Google Sheet แล้ว (URL ที่บันทึกไว้)':'โหมดทดลอง (Demo) — ข้อมูลอยู่ในเบราว์เซอร์นี้เท่านั้น';
   return `<h1>🗄️ ฐานข้อมูลใหม่</h1><p class="muted">ใช้ตอนจะเอาระบบนี้ไปใช้กับ<b>อีกธุรกิจหนึ่ง</b> — ล้างข้อมูลธุรกิจเดิมออกให้หมด แล้วเริ่มนับหนึ่งใหม่ (ลูกค้า / สินค้า / สต็อก / ออเดอร์ / ผลิต / บัญชี กลับเป็น 0)</p>
@@ -1148,8 +1148,8 @@ function businessSetupChecklist(){
     {label:'3. ลูกค้า — เพิ่มรายชื่อลูกค้าที่จะขายให้',done:dataFor('Customers').length>0,go:'customers'},
     {label:'4. ซัพพลายเออร์ — เพิ่มเจ้าที่สั่งวัตถุดิบ',done:dataFor('Suppliers').length>0,go:'suppliers'},
     {label:'5. สินค้า — เพิ่มสินค้าพร้อมราคา',done:dataFor('Products').length>0,go:'products'},
-    {label:'6. สูตร BOM — ใส่สูตรผลิตของแต่ละสินค้า (ผลิตถึงจะตัดสต็อกถูก)',done:dataFor('BOM').length>0,go:'bom'},
-    {label:'7. สต็อกวัตถุดิบ — รับวัตถุดิบเข้าให้มีของพอผลิต',done:dataFor('Stock').length>0,go:'stock'},
+    {label:'6. สต็อกวัตถุดิบ — รับวัตถุดิบเข้าให้มีของพอผลิต',done:dataFor('Stock').length>0,go:'stock'},
+    {label:'7. สูตร BOM — ใส่สูตรผลิตของแต่ละสินค้า (ผลิตถึงจะตัดสต็อกถูก)',done:dataFor('BOM').length>0,go:'bom'},
   ];
   const doneN=steps.filter(s=>s.done).length;
   const bar='<div style="background:#eee;border-radius:8px;height:12px;overflow:hidden;margin:8px 0"><div style="width:'+Math.round(doneN/steps.length*100)+'%;height:100%;background:#5b2d8e"></div></div>';
