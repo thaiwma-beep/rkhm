@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="th"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>OK1 ERP — ระบบจัดการธุรกิจ • Glassy Sidebar V65 — ดรอปดาวน์หน่วยเป็น Select จริง • เพิ่มหน่วยใหม่จากดรอปดาวน์ได้ • ข้อความ Code.gs เก่าอัปเดตเป็น V34</title>
+<title>OK1 ERP — ระบบจัดการธุรกิจ • Glassy Sidebar V66 — ฟอร์ม INV ตรงแบบฟอร์ม PDF ทางการ • ต้นฉบับ+สำเนา • วันที่แบบไทย</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:'Segoe UI',Tahoma,sans-serif;background:linear-gradient(135deg,#e9e1ff 0%,#f4f1ff 35%,#ffe9f0 70%,#e6f7ff 100%);background-attachment:fixed;color:#22123e}
 a{color:#5b2ea6}header{background:#22123e;color:#fff;padding:14px 18px;display:flex;justify-content:space-between;gap:12px;align-items:center;position:sticky;top:0;z-index:10;flex-wrap:wrap}
@@ -114,6 +114,33 @@ position:fixed;inset:0;z-index:120;background:rgba(34,18,62,.45);align-items:cen
 #navOverlay{display:none;position:fixed;inset:0;top:58px;background:rgba(34,18,62,.25);z-index:15}
 body.navopen #navOverlay{display:block}
 #hamburger{display:inline-flex !important}
+.invform{color:#111;background:#fff;text-align:left}
+.invpage{position:relative;padding:8px 8px 12px;margin:0 auto 18px;max-width:680px;background:#fff}
+.invpage+.invpage{border-top:1px dashed #bbb;padding-top:24px}
+.inv-corner{position:absolute;top:0;right:0;width:56px;height:56px}
+.inv-corner i{position:absolute;top:0;right:0;width:0;height:0;border-style:solid;border-width:0 56px 56px 0;border-color:transparent #2b9fd8 transparent transparent}
+.inv-corner b{position:absolute;top:5px;right:9px;color:#fff;font-size:18px;font-weight:800}
+.inv-title{text-align:center;color:#2b9fd8;font-size:19px;font-weight:800;line-height:1.35;margin:2px 0 14px}
+.inv-title small{display:block;color:#2b9fd8;font-size:13px;font-weight:600}
+.inv-cols{display:flex;gap:16px;justify-content:space-between;font-size:13px;line-height:1.75}
+.inv-meta{white-space:nowrap}
+.inv-meta .k{color:#2b9fd8;display:inline-block;min-width:66px}
+.inv-cust{font-size:13px;line-height:1.75;margin-top:10px}
+.inv-cust .k{color:#2b9fd8}
+table.inv-items{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
+table.inv-items th,table.inv-items td{border-bottom:1px solid #999;padding:6px 4px;text-align:left;vertical-align:top}
+table.inv-items th{font-weight:700}
+table.inv-items td.num,table.inv-items th.num{text-align:right}
+.inv-totals{margin:8px 0 0 auto;font-size:13px;line-height:1.9;border-collapse:collapse}
+.inv-totals td{padding:1px 4px}
+.inv-totals .k{color:#2b9fd8}
+.inv-totals td.num{text-align:right;white-space:nowrap}
+.inv-baht{font-size:13px;margin-top:2px}
+.inv-sign{display:flex;justify-content:space-between;gap:24px;margin-top:52px;font-size:13px;line-height:1.8}
+.inv-sign .sig{flex:1}
+.inv-sign .line{border-bottom:1px solid #111;height:26px}
+.inv-sign .stamp{height:52px;border:1px dashed #bbb;margin-bottom:4px;display:flex;align-items:center;justify-content:center;color:#999;font-size:11px}
+#docBody.is-form{white-space:normal;padding:0;margin:0}
 </style></head><body>
 <div id="loginScreen"><div class="login-card">
 <h1>OK1 <span style="color:#5b2ea6">ERP</span></h1><div class="sub">ระบบจัดการธุรกิจ</div>
@@ -270,7 +297,7 @@ function factoryHeader(){
   return lines.join('\n')+'\n------------------------------\n';
 }
 function factoryFooter(){return (FACTORY.company||FACTORY.title);}
-function applyFactoryTitle(){document.title=FACTORY.title+' — ระบบจัดการธุรกิจ • Glassy Sidebar V65 — ดรอปดาวน์หน่วยเป็น Select จริง • เพิ่มหน่วยใหม่จากดรอปดาวน์ได้ • ข้อความ Code.gs เก่าอัปเดตเป็น V34';
+function applyFactoryTitle(){document.title=FACTORY.title+' — ระบบจัดการธุรกิจ • Glassy Sidebar V66 — ฟอร์ม INV ตรงแบบฟอร์ม PDF ทางการ • ต้นฉบับ+สำเนา • วันที่แบบไทย';
   const tb=document.getElementById('topBarTitle');if(tb)tb.textContent=FACTORY.title;
   const lg=document.getElementById('loginTitle');if(lg)lg.textContent=FACTORY.title;}
 applyFactoryTitle();
@@ -333,7 +360,7 @@ const NAV=[
  {k:'packages',t:'แพ็กเกจสิทธิ์',i:'📦',g:'ตั้งค่า'},
 ];
 function logout(){if(!confirm('ออกจากระบบใช่ไหม?'))return;sessionStorage.removeItem('ok1_session');CURRENT_USER=null;LAST_SAVE='';LAST_ADDED='';document.getElementById('loginUser').value='';document.getElementById('loginPass').value='';document.body.classList.remove('navopen');applySession();}
-function renderNav(){let g='';document.getElementById('nav').innerHTML=`<div class="glassbrand">🏢 ${FACTORY.title}</div><button class="glassclose" onclick="document.body.classList.remove('navopen')">✕</button><button class="logout" onclick="logout()">🚪 ออกจากระบบ</button><div class="glassver">✨ Glassy Sidebar • V65 — ดรอปดาวน์หน่วยเป็น Select จริง • เพิ่มหน่วยใหม่จากดรอปดาวน์ได้ • ข้อความ Code.gs เก่าอัปเดตเป็น V34</div>`+NAV.filter(n=>canSeeMenu(n.k)).map(n=>{let h='';if(n.g!==g){g=n.g;h=`<h4>${g.toUpperCase()}</h4>`;}return h+`<button class="${CURRENT===n.k?'active':''}" onclick="go('${n.k}')">${n.i} ${n.t}</button>`;}).join('');}
+function renderNav(){let g='';document.getElementById('nav').innerHTML=`<div class="glassbrand">🏢 ${FACTORY.title}</div><button class="glassclose" onclick="document.body.classList.remove('navopen')">✕</button><button class="logout" onclick="logout()">🚪 ออกจากระบบ</button><div class="glassver">✨ Glassy Sidebar • V66 — ฟอร์ม INV ตรงแบบฟอร์ม PDF ทางการ • ต้นฉบับ+สำเนา • วันที่แบบไทย</div>`+NAV.filter(n=>canSeeMenu(n.k)).map(n=>{let h='';if(n.g!==g){g=n.g;h=`<h4>${g.toUpperCase()}</h4>`;}return h+`<button class="${CURRENT===n.k?'active':''}" onclick="go('${n.k}')">${n.i} ${n.t}</button>`;}).join('');}
 function go(k){if(!canSeeMenu(k)){toast('⛔ แพ็กเกจของคุณไม่มีเมนูนี้');return;}CURRENT=k;document.body.classList.remove('navopen');render();}
 function render(){refreshUnitList();if(!applySession())return;if(!canSeeMenu(CURRENT))CURRENT='dashboard';renderNav();if(LAST_SAVE){document.getElementById('page').innerHTML='';} const el=document.getElementById('page');if(CURRENT==='dashboard')el.innerHTML=pageDashboard();else if(CURRENT==='orders')el.innerHTML=pageOrders();else if(CURRENT==='products')el.innerHTML=pageProducts();else if(CURRENT==='documents')el.innerHTML=pageDocuments();else if(CURRENT==='bom')el.innerHTML=pageBOM();else if(CURRENT==='stock')el.innerHTML=pageStock();else if(CURRENT==='materials')el.innerHTML=pageMaterials();else if(CURRENT==='units')el.innerHTML=pageUnits();else if(CURRENT==='customers')el.innerHTML=pageCustomers();else if(CURRENT==='suppliers')el.innerHTML=pageSuppliers();else if(CURRENT==='purchases')el.innerHTML=pagePurchases();else if(CURRENT==='production')el.innerHTML=pageProduction();else if(CURRENT==='packing')el.innerHTML=pagePacking();else if(CURRENT==='accounting')el.innerHTML=pageAccounting();else if(CURRENT==='users')el.innerHTML=pageUsers();else if(CURRENT==='factory')el.innerHTML=pageFactory();else if(CURRENT==='database')el.innerHTML=pageDatabase();else if(CURRENT==='packages')el.innerHTML=pagePackages();else if(CURRENT==='settings')el.innerHTML=pageSettings();if(CURRENT==='database'){document.querySelectorAll('input[name="dbMode"]').forEach(r=>{r.onchange=dbModeChange;});dbModeChange();}
   if(SEARCH_FOCUS&&FILTER.q){const sb=document.getElementById('searchBox');if(sb){sb.focus();try{sb.setSelectionRange(sb.value.length,sb.value.length);}catch(e){}}}
@@ -449,6 +476,10 @@ function thaiInt(n){if(!n)return 'ศูนย์';const groups=[];let x=Math.fl
 function bahtText(n){n=Math.round(Number(n||0)*100)/100;const ip=Math.floor(n);const sat=Math.round((n-ip)*100);return thaiInt(ip)+'บาท'+(sat===0?'ถ้วน':thaiNum(sat)+'สตางค์');}
 function nextDocNo(prefix,dateStr){const ym=((dateStr||'').slice(0,7).replace('-',''))||new Date().toISOString().slice(0,7).replace('-','');let max=0;dataFor('Documents').forEach(d=>{if(String(d.type)!==prefix)return;const no=String(d.no||d.title||'');const m2=no.match(new RegExp('^'+prefix+'(\\d{6})(\\d+)$'));if(m2&&m2[1]===ym)max=Math.max(max,Number(m2[2]));});return prefix+ym+String(max+1).padStart(4,'0');}
 function docBuyerItems(o,c,total,net,vat){const unitPrice=o.qty?total/Number(o.qty):0;return `ลูกค้า: ${o.customer}\nที่อยู่: ${(c.addr||'')+(c.province?(' '+c.province):'')||'—'}\nเลขประจำตัวผู้เสียภาษี: ${c.taxId||'—'}\nเบอร์มือถือ: ${c.phone||'—'}\n------------------------------\n#  รายละเอียด  จำนวน  ราคาต่อหน่วย  ยอดรวม\n1  ${o.product}  ${o.qty} ${o.unit||''}  ${fmt2(unitPrice)}  ${fmt2(total)}\n(${bahtText(total)})\n------------------------------\nรวมเป็นเงิน: ${fmt2(total)} บาท\nภาษีมูลค่าเพิ่ม 7%: ${fmt2(vat)} บาท\nราคาไม่รวมภาษีมูลค่าเพิ่ม: ${fmt2(net)} บาท\nจำนวนเงินรวมทั้งสิ้น: ${fmt2(total)} บาท\n------------------------------\n`;}
+function fmtDateTH(d){if(!d)return'';const s=String(d);const m=s.match(/(\d{4})-(\d{2})-(\d{2})/);if(m)return m[3]+'/'+m[2]+'/'+m[1];return s;}
+function escHtml(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function invFormPage(o,c,no,total,net,vat,copyLabel,copyNo){const unitPrice=o.qty?total/Number(o.qty):0;const comp=escHtml(FACTORY.company||FACTORY.title||'');const cust=escHtml(o.customer||'');const custAddr=escHtml(((c.addr||'')+(c.province?(' '+c.province):''))||'—');const compAddr=escHtml(FACTORY.address||'');const seller=escHtml(o.seller||'—');return `<div class="invpage"><div class="inv-corner"><i></i><b>${copyNo}</b></div><div class="inv-title">ใบส่งสินค้า/ใบแจ้งหนี้/ใบกำกับภาษี<small>(${copyLabel} / เอกสารออกเป็นชุด)</small></div><div class="inv-cols"><div><b>${comp}</b> (สำนักงานใหญ่)${compAddr?('<br>'+compAddr):''}<br>เลขประจำตัวผู้เสียภาษี: ${escHtml(FACTORY.taxId||'—')}<br>เบอร์มือถือ: ${escHtml(FACTORY.phone||'—')}</div><div class="inv-meta"><span class="k">เลขที่</span>${escHtml(no)}<br><span class="k">วันที่</span>${fmtDateTH(o.date)}<br><span class="k">ครบกำหนด</span>${fmtDateTH(o.deliverDate||o.date)}<br><span class="k">ผู้ขาย</span>${seller}</div></div><div class="inv-cust"><span class="k">ลูกค้า</span><br><b>${cust}</b> (สำนักงานใหญ่)<br>${custAddr}<br>เลขประจำตัวผู้เสียภาษี: ${escHtml(c.taxId||'—')}</div><table class="inv-items"><tr><th style="width:28px">#</th><th>รายละเอียด</th><th class="num">จำนวน</th><th class="num">ราคาต่อหน่วย</th><th class="num">ยอดรวม</th></tr><tr><td>1</td><td>${escHtml(o.product||'')}</td><td class="num">${fmt2(o.qty||0)} ${escHtml(o.unit||'')}</td><td class="num">${fmt2(unitPrice)}</td><td class="num">${fmt2(total)}</td></tr></table><table class="inv-totals"><tr><td class="k">รวมเป็นเงิน</td><td class="num">${fmt2(total)} บาท</td></tr><tr><td class="k">ภาษีมูลค่าเพิ่ม 7%</td><td class="num">${fmt2(vat)} บาท</td></tr><tr><td class="k">ราคาไม่รวมภาษีมูลค่าเพิ่ม</td><td class="num">${fmt2(net)} บาท</td></tr><tr><td class="k">จำนวนเงินรวมทั้งสิ้น</td><td class="num">${fmt2(total)} บาท</td></tr></table><div class="inv-baht">(${escHtml(bahtText(total))})</div><div class="inv-sign"><div class="sig">ในนาม ${cust} จำกัด<div class="line"></div>ผู้รับสินค้า / บริการ<div class="line"></div>วันที่</div><div class="sig">ในนาม ${comp} จำกัด<div class="stamp">พื้นที่ประทับตรา</div><div class="line"></div>ผู้อนุมัติ<div class="line"></div>วันที่ ${fmtDateTH(o.date)}</div></div></div>`;}
+function buildInvDocHTML(o){const c=dataFor('Customers').find(x=>String(x.name)===String(o.customer))||{};const no=nextDocNo('INV',o.date);const total=Number(o.total||0);const net=total/1.07;const vat=total-net;return `<div class="invform">${invFormPage(o,c,no,total,net,vat,'ต้นฉบับ','1')}${invFormPage(o,c,no,total,net,vat,'สำเนา','2')}</div>`;}
 function buildInvDoc(o){const c=dataFor('Customers').find(x=>String(x.name)===String(o.customer))||{};const no=nextDocNo('INV',o.date);const total=Number(o.total||0);const net=total/1.07;const vat=total-net;return factoryHeader()+`ใบส่งสินค้า/ใบแจ้งหนี้/ใบกำกับภาษี\n(เอกสารออกเป็นชุด)\nต้นฉบับ\nเลขที่: ${no}\nวันที่: ${o.date||''}\nครบกำหนด: ${o.deliverDate||o.date||''}\n${o.seller?('ผู้ขาย: '+o.seller+'\n'):''}------------------------------\n`+docBuyerItems(o,c,total,net,vat)+`ในนาม ${o.customer}          ในนาม ${FACTORY.company||FACTORY.title}\nผู้รับสินค้า / บริการ  วันที่          ผู้อนุมัติ  วันที่\n............................  ............  ............................  ............\n(พิมพ์ 2 ชุด: ต้นฉบับ + สำเนา)`;}
 function buildReceiptDoc(o){const c=dataFor('Customers').find(x=>String(x.name)===String(o.customer))||{};const no=nextDocNo('RE',o.date);const invDoc=dataFor('Documents').find(d=>String(d.type)==='INV'&&String(d.ref)===String(o.no));const total=Number(o.total||0);const net=total/1.07;const vat=total-net;return factoryHeader()+`ใบเสร็จรับเงิน\nต้นฉบับ\nเลขที่: ${no}\nวันที่: ${o.date||''}\nอ้างอิง: ${invDoc?invDoc.no:'— (ออกใบแจ้งหนี้ INV ก่อน แล้วใส่เลขที่ INV ตรงนี้)'}\n${o.seller?('ผู้ขาย: '+o.seller+'\n'):''}------------------------------\n`+docBuyerItems(o,c,total,net,vat)+`การชำระเงินจะสมบูรณ์เมื่อบริษัทได้รับเงินเรียบร้อยแล้ว\nวิธีชำระเงิน: [ ] เงินสด  [ ] เช็ค  [ ] โอนเงิน  [ ] บัตรเครดิต\nธนาคาร: ________________  ประเภทบัญชี: ________________\nเลขที่บัญชี: ________________  วันที่: ____________  จำนวนเงิน: ${fmt2(total)} บาท\n------------------------------\nในนาม ${o.customer}          ในนาม ${FACTORY.company||FACTORY.title}\nผู้จ่ายเงิน  วันที่          ผู้รับเงิน  วันที่\n............................  ............  ............................  ............\n(พิมพ์ 2 ชุด: ต้นฉบับ + สำเนา)`;}
 let LAST_CREDIT_AMT=0;
@@ -491,7 +522,7 @@ else if(kind==='delivery'){doc=buildDeliveryDoc(item);title='ใบส่งส�
 else if(kind==='order'){doc=buildOrderDoc(item);title='ใบสั่งขาย — '+(item.no||'');}
 else{doc=buildProductionDoc(item);title='ใบสั่งผลิต — '+(item.product||'');}
 CURRENT_DOC=doc;
-document.getElementById('docTitle').textContent=title;document.getElementById('docBody').textContent=CURRENT_DOC;
+document.getElementById('docTitle').textContent=title;if(kind==='inv'){const db=document.getElementById('docBody');db.classList.add('is-form');db.innerHTML=buildInvDocHTML(item);}else{const db=document.getElementById('docBody');db.classList.remove('is-form');db.textContent=CURRENT_DOC;}
 document.getElementById('docNote').textContent=CURRENT_DOC_META?('👁️ ตัวอย่าง '+title.split(' — ')[0]+' — เลขที่ '+CURRENT_DOC_META.no+' (ยังไม่บันทึก) ตรวจให้ถูกก่อนกด “ออกเอกสาร + บันทึกเลขที่” — กดแล้วเลขที่นี้จะถูกจองไว้ ใช้ซ้ำไม่ได้'):('👁️ นี่คือตัวอย่างเอกสารก่อนโหลด — ตรวจให้ถูกต้องก่อนกดดาวน์โหลด PNG หรือคัดลอก');
 const ib=document.getElementById('docIssueBtn');if(ib)ib.style.display=CURRENT_DOC_META?'inline-block':'none';
 document.getElementById('docModal').classList.add('open');}
