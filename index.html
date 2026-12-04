@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="th"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>OK1 ERP — ระบบจัดการธุรกิจ • Glassy Sidebar V69 — ลายเซ็นผู้อนุมัติย้ายเข้าไปในกล่องพื้นที่ประทับตรา • ตรวจยืนยันว่าลายเซ็นถูกบันทึกจริง (เตือนทันทีถ้า Code.gs เก่า)</title>
+<title>OK1 ERP — ระบบจัดการธุรกิจ • Glassy Sidebar V70 — แก้บันทึกผู้ใช้ล้มเหลว "ไม่เจอแถวที่จะแก้ไข": ค้นหาแถวแบบไม่สนตัวพิมพ์เล็ก/ใหญ่และช่องว่าง + รายงานค่าที่มีจริงในชีทกลับมาในข้อความผิดพลาด + โหลดรายชื่อใหม่แล้วลองบันทึกซ้ำอัตโนมัติ 1 ครั้ง</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:'Segoe UI',Tahoma,sans-serif;background:linear-gradient(135deg,#e9e1ff 0%,#f4f1ff 35%,#ffe9f0 70%,#e6f7ff 100%);background-attachment:fixed;color:#22123e}
 a{color:#5b2ea6}header{background:#22123e;color:#fff;padding:14px 18px;display:flex;justify-content:space-between;gap:12px;align-items:center;position:sticky;top:0;z-index:10;flex-wrap:wrap}
@@ -299,7 +299,7 @@ function factoryHeader(){
   return lines.join('\n')+'\n------------------------------\n';
 }
 function factoryFooter(){return (FACTORY.company||FACTORY.title);}
-function applyFactoryTitle(){document.title=FACTORY.title+' — ระบบจัดการธุรกิจ • Glassy Sidebar V69 — ลายเซ็นผู้อนุมัติย้ายเข้าไปในกล่องพื้นที่ประทับตรา • ตรวจยืนยันว่าลายเซ็นถูกบันทึกจริง (เตือนทันทีถ้า Code.gs เก่า)';
+function applyFactoryTitle(){document.title=FACTORY.title+' — ระบบจัดการธุรกิจ • Glassy Sidebar V70 — แก้บันทึกผู้ใช้ล้มเหลว "ไม่เจอแถวที่จะแก้ไข": ค้นหาแถวแบบไม่สนตัวพิมพ์เล็ก/ใหญ่และช่องว่าง + รายงานค่าที่มีจริงในชีทกลับมาในข้อความผิดพลาด + โหลดรายชื่อใหม่แล้วลองบันทึกซ้ำอัตโนมัติ 1 ครั้ง';
   const tb=document.getElementById('topBarTitle');if(tb)tb.textContent=FACTORY.title;
   const lg=document.getElementById('loginTitle');if(lg)lg.textContent=FACTORY.title;}
 applyFactoryTitle();
@@ -362,7 +362,7 @@ const NAV=[
  {k:'packages',t:'แพ็กเกจสิทธิ์',i:'📦',g:'ตั้งค่า'},
 ];
 function logout(){if(!confirm('ออกจากระบบใช่ไหม?'))return;sessionStorage.removeItem('ok1_session');CURRENT_USER=null;LAST_SAVE='';LAST_ADDED='';document.getElementById('loginUser').value='';document.getElementById('loginPass').value='';document.body.classList.remove('navopen');applySession();}
-function renderNav(){let g='';document.getElementById('nav').innerHTML=`<div class="glassbrand">🏢 ${FACTORY.title}</div><button class="glassclose" onclick="document.body.classList.remove('navopen')">✕</button><button class="logout" onclick="logout()">🚪 ออกจากระบบ</button><div class="glassver">✨ Glassy Sidebar • V69 — ลายเซ็นผู้อนุมัติย้ายเข้าไปในกล่องพื้นที่ประทับตรา • ตรวจยืนยันว่าลายเซ็นถูกบันทึกจริง (เตือนทันทีถ้า Code.gs เก่า)</div>`+NAV.filter(n=>canSeeMenu(n.k)).map(n=>{let h='';if(n.g!==g){g=n.g;h=`<h4>${g.toUpperCase()}</h4>`;}return h+`<button class="${CURRENT===n.k?'active':''}" onclick="go('${n.k}')">${n.i} ${n.t}</button>`;}).join('');}
+function renderNav(){let g='';document.getElementById('nav').innerHTML=`<div class="glassbrand">🏢 ${FACTORY.title}</div><button class="glassclose" onclick="document.body.classList.remove('navopen')">✕</button><button class="logout" onclick="logout()">🚪 ออกจากระบบ</button><div class="glassver">✨ Glassy Sidebar • V70 — แก้บันทึกผู้ใช้ล้มเหลว "ไม่เจอแถวที่จะแก้ไข": ค้นหาแถวแบบไม่สนตัวพิมพ์เล็ก/ใหญ่และช่องว่าง + รายงานค่าที่มีจริงในชีทกลับมาในข้อความผิดพลาด + โหลดรายชื่อใหม่แล้วลองบันทึกซ้ำอัตโนมัติ 1 ครั้ง</div>`+NAV.filter(n=>canSeeMenu(n.k)).map(n=>{let h='';if(n.g!==g){g=n.g;h=`<h4>${g.toUpperCase()}</h4>`;}return h+`<button class="${CURRENT===n.k?'active':''}" onclick="go('${n.k}')">${n.i} ${n.t}</button>`;}).join('');}
 function go(k){if(!canSeeMenu(k)){toast('⛔ แพ็กเกจของคุณไม่มีเมนูนี้');return;}CURRENT=k;document.body.classList.remove('navopen');render();}
 function render(){refreshUnitList();if(!applySession())return;if(!canSeeMenu(CURRENT))CURRENT='dashboard';renderNav();if(LAST_SAVE){document.getElementById('page').innerHTML='';} const el=document.getElementById('page');if(CURRENT==='dashboard')el.innerHTML=pageDashboard();else if(CURRENT==='orders')el.innerHTML=pageOrders();else if(CURRENT==='products')el.innerHTML=pageProducts();else if(CURRENT==='documents')el.innerHTML=pageDocuments();else if(CURRENT==='bom')el.innerHTML=pageBOM();else if(CURRENT==='stock')el.innerHTML=pageStock();else if(CURRENT==='materials')el.innerHTML=pageMaterials();else if(CURRENT==='units')el.innerHTML=pageUnits();else if(CURRENT==='customers')el.innerHTML=pageCustomers();else if(CURRENT==='suppliers')el.innerHTML=pageSuppliers();else if(CURRENT==='purchases')el.innerHTML=pagePurchases();else if(CURRENT==='production')el.innerHTML=pageProduction();else if(CURRENT==='packing')el.innerHTML=pagePacking();else if(CURRENT==='accounting')el.innerHTML=pageAccounting();else if(CURRENT==='users')el.innerHTML=pageUsers();else if(CURRENT==='factory')el.innerHTML=pageFactory();else if(CURRENT==='database')el.innerHTML=pageDatabase();else if(CURRENT==='packages')el.innerHTML=pagePackages();else if(CURRENT==='settings')el.innerHTML=pageSettings();if(CURRENT==='database'){document.querySelectorAll('input[name="dbMode"]').forEach(r=>{r.onchange=dbModeChange;});dbModeChange();}
   if(SEARCH_FOCUS&&FILTER.q){const sb=document.getElementById('searchBox');if(sb){sb.focus();try{sb.setSelectionRange(sb.value.length,sb.value.length);}catch(e){}}}
@@ -1109,7 +1109,7 @@ async function saveUserPopup(){
   }
   let res;
   if(USER_EDIT<0){res=await bomApi('saveRow',{sheet:'Users',row:row});}
-  else{res=await bomApi('updateRow',{sheet:'Users',key:{user:USER_ORIG},row:row});}
+  else{res=await bomApi('updateRow',{sheet:'Users',key:{user:USER_ORIG},row:row});if(!res.ok&&String(res.error||'').indexOf('ไม่เจอแถว')>=0){await loadAll('Users');const fresh=usersList()[USER_EDIT];if(fresh&&String(fresh.user)!==String(USER_ORIG)){USER_ORIG=fresh.user;res=await bomApi('updateRow',{sheet:'Users',key:{user:USER_ORIG},row:row});}}}
   if(!res.ok){err.textContent='❌ บันทึกไม่สำเร็จ: '+(res.error||'');return;}
   await loadAll('Users');;
   const ok=usersList().some(u=>String(u.user).toLowerCase()===user&&u.name===name);
